@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.0.0-rc.5")]
+[assembly: AssemblyInformationalVersion("1.1.0")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -201,7 +201,7 @@ public class Setup {
   if(!Full&&Exact)e["KYTY_WINDOW_MAXIMIZED"]="0";
   return e;
  }
- public string Args(){return "--game \""+Path.GetFullPath(Game).TrimEnd('\\')+"\" --screen-width "+Width+" --screen-height "+Height+" --redzone"+(Full?" --fullscreen":"")+(Fifo?" --present-mode Fifo":"");}
+ public string Args(){return "--game \""+Path.GetFullPath(Game).TrimEnd('\\')+"\" --screen-width "+Width+" --screen-height "+Height+" --user-name PuckLabs --redzone"+(Full?" --fullscreen":"")+(Fifo?" --present-mode Fifo":"");}
  public class Config {public Params emu {get;set;}}
  public class Params {public Dictionary<string,string> env {get;set;}}
 }
@@ -476,7 +476,7 @@ public static class Core {
   progress("Scarico "+p.Engine+" per "+p.Upscale+" da GitHub…");
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.0.0-rc.5";req.Timeout=60000;req.ReadWriteTimeout=60000;
+   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.1.0";req.Timeout=60000;req.ReadWriteTimeout=60000;
    using(var resp=(HttpWebResponse)req.GetResponse()){
     string host=resp.ResponseUri.Host.ToLowerInvariant();
     if(resp.ResponseUri.Scheme!="https"||(host!="github.com"&&!host.EndsWith(".githubusercontent.com")))throw new IOException("Origine del pacchetto non valida.");

@@ -370,7 +370,7 @@ partial class Launcher {
  async void Prepare(bool play,bool direct=false){
   if(busy)return;
   if(play&&!Core.ValidGame(p.Game)){Go(8);Pop(B("Play"),new[]{"Importa PKG…","Scegli cartella…","Scegli eboot.bin…"},i=>{if(i==0)ChoosePkg();else if(i==1)ChooseFolder();else ChooseGame();});return;}
-  if(play&&Core.Busy()){Go(3);Tell("Kyty è già in esecuzione. Controlla la sessione prima di riavviare.",true);return;}
+  if(play&&Core.Busy()){Go(3);Tell("NHL è già aperto.",true);return;}
   if(play){
    long mb=Core.FreeRamMB();
    long commit=Core.FreeCommitMB();

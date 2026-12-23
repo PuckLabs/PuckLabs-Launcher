@@ -75,6 +75,12 @@ class TestBench{
    string storage=Path.Combine(Environment.CurrentDirectory,"bench-"+Guid.NewGuid().ToString("N"));
    var c=GPU("AMD Radeon RX 7900 XT|1002|20420|744c");
    var p=Setup.Preset(c,3);p.Game=Core.DefaultGame();p.Auto=false;
+   foreach(string renderer in new[]{"Nativo","FSR 4"}){
+    var namedProfile=new Setup{Game=Path.Combine(storage,"local game"),Upscale=renderer};
+    string cmd=namedProfile.Args();
+    Check(cmd.Contains(" --user-name PuckLabs ")&&!cmd.Contains("--user-id"),"local display name only "+renderer);
+    Check(cmd.StartsWith("--game \""+namedProfile.Game+"\" "),"preserve game argument "+renderer);
+   }
    var plan=new BenchPlan(c,p,3,true,storage);p=plan.Target(p);
    Check(plan.Matches(p)&&p.Fifo&&p.Upscale=="FSR 2"&&plan.State.Level==0&&!p.Auto&&p.Gen==0&&p.Fps==60&&p.Height==2160,"AMD start");
    var sample=args.Length>=2?Replay(args[0],p):Scenario(plan,p,300,170).Sample;
@@ -391,6 +397,8 @@ class TestBench{
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.9").Version=="1.0.0-rc.10","RC 10 follows RC 9");
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.10")==null,"same or older RC ignored");
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
+    Check(ReleaseFeed.Select("["+feedRow("1.1.0")+"]","1.0.0-rc.5").Version=="1.1.0","first stable upgrade from RC5");
+    Check(ReleaseFeed.Select("["+feedRow("1.1.0")+","+feedRow("1.2.0-rc.1")+"]","1.1.0")==null,"stay stable after upgrade");
     string mixedFeed="["+feedRow("2.0.0-rc.1")+","+feedRow("1.1.0")+","+stable+"]";
     Check(ReleaseFeed.Select(mixedFeed,"1.0.0").Version=="1.1.0","stable channel skips future RC");
     Check(ReleaseFeed.Select(mixedFeed,"1.1.0")==null,"stable channel ignores RC-only update");
