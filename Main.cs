@@ -183,11 +183,17 @@ partial class Launcher {
   selected=replay?-1:3;changed=true;chosenLog="";Draw();
   if(replay&&p.CanShowUhd60(c))Hint(5);
  }
+ void Career4K(){
+  if(busy||!Setup.OffersReplay4K(c))return;
+  p=Setup.CareerProfile(c,p.Game,p.Auto);
+  selected=-1;changed=true;chosenLog="";Draw();
+ }
  void DrawIce(){
   bool available=Setup.OffersReplay4K(c);
-  B("Replay4K").Visibility=B("Ice4K").Visibility=available?Visibility.Visible:Visibility.Collapsed;
+  B("Career4K").Visibility=B("Replay4K").Visibility=B("Ice4K").Visibility=available?Visibility.Visible:Visibility.Collapsed;
   bool ready=available&&p.CanShowUhd60(c);
   Paint(B("Ice4K"),ready&&p.MatchesIce(false));
+  Paint(B("Career4K"),ready&&p.MatchesCareer());
   Paint(B("Replay4K"),ready&&p.MatchesIce(true));
  }
  void Alter(){if(rendering)return;changed=true;selected=-1;Draw();}
@@ -203,6 +209,9 @@ partial class Launcher {
   if(which==6&&c.Radeon&&p.Fifo){Tip("FIFO e AFMF","Stai usando FIFO a 60 FPS. Per provare AFMF imposta 60 FPS standard e verifica l’indicatore in Adrenalin. Lo stato globale del driver non conferma l’attivazione in partita.","Apri Adrenalin");return;}
   if(which==6&&c.Radeon){Tip("AMD Fluid Motion Frames","AFMF "+AfState()+". Per NHL scegli schermo intero e VSync disattivato. In Adrenalin controlla il profilo di kyty_emulator.exe. Lo stato globale non garantisce frame generati in partita.","Apri Adrenalin");return;}
   if(which==6&&c.RTX){Tip("DLSS Frame Generation","Richiede DLSS e una RTX 40 o 50. Per 3× e 4× serve la serie 50. Richiede la pianificazione GPU con accelerazione hardware (HAGS). Il driver decide quali modalità sono utilizzabili.");return;}
+  if((which==0||which==5)&&p.MatchesCareer()&&p.CanShowUhd60(c)){
+   Tip("Be a Pro in 4K","FSR 2 Qualità, FIFO a 60 FPS e nitidezza a zero. Il gioco regola il ritmo dei replay e della panchina.","Vedi sessioni");return;
+  }
   if(which==5&&p.UnlockScenes){Tip("Replay e panchina","Prova fino a 60 FPS anche nei replay, in panchina e nei menu. In Be a Pro il gioco si è chiuso dopo «Finish Game». Prima di provare, crea una copia dei salvataggi in Sessioni.","Vedi sessioni");return;}
   if(which==4){Tip("Nitidezza RCAS","Il filtro agisce sull’immagine finale, quando il percorso di presentazione lo supporta. Parti da 10–20%. Un valore alto può creare aloni sulle linee della pista.");return;}
   if((which==5||which==0&&!p.TemporaryUhd&&!(p.Height==2160&&DesktopMode.Suitable(c)))&&p.Fifo){Tip("Sincronizzazione FIFO","I fotogrammi attendono il ciclo del display. La latenza dei comandi può cambiare. Per disattivare FIFO scegli 60 FPS in Obiettivo in partita.","Vedi sessioni");return;}
@@ -416,13 +425,22 @@ partial class Launcher {
   if(play&&!direct&&p.UnlockScenes){
    bool saves=Directory.Exists(Path.Combine(Core.Run(p),"_SaveData"));
    string question="Replay sperimentale. In Be a Pro il gioco si è chiuso dopo «Finish Game» senza salvare il risultato.";
-   if(saves)question+="\n\nPer creare prima una copia della carriera scegli No e poi «Crea copia dei salvataggi».";
-   if(!Confirm(question+"\n\nAvviare comunque con i replay sbloccati?")){
-    if(saves)Go(3);
-    return;
+   if(p.ReplayUhd()&&Setup.OffersReplay4K(c)){
+    const string choices="Sì avvia con Replay. No prepara 4K Carriera senza avviare o salvare le impostazioni. Annulla torna al launcher.";
+    var answer=MessageBox.Show(w,UiLanguage.Tr(question)+"\n\n"+UiLanguage.Tr(choices)+
+     (saves?"\n"+UiLanguage.Tr("Per fare una copia prima di giocare, scegli Annulla e poi «Crea copia dei salvataggi»."):""),
+     "PuckLabs",MessageBoxButton.YesNoCancel,MessageBoxImage.Warning,MessageBoxResult.Cancel);
+    if(answer==MessageBoxResult.No){Career4K();Go(0);return;}
+    if(answer!=MessageBoxResult.Yes){if(saves)Go(3);return;}
+   }else{
+    if(saves)question+="\n\nPer creare prima una copia della carriera scegli No e poi «Crea copia dei salvataggi».";
+    if(!Confirm(question+"\n\nAvviare comunque con i replay sbloccati?")){
+     if(saves)Go(3);
+     return;
+    }
    }
   }
-  if(play&&!direct&&p.MatchesIce(true)&&!p.CanShowUhd60(c)&&!p.TemporaryUhd){
+  if(play&&!direct&&(p.MatchesIce(true)||p.MatchesCareer())&&!p.CanShowUhd60(c)&&!p.TemporaryUhd){
    if(!Confirm("Il desktop attuale non permette di visualizzare il 4K a 60 FPS. Formato disponibile fino a "+Fit()+" @ "+c.Hz+" Hz. Avviare comunque con questo formato?"))return;
   }
   if(play&&p.TemporaryUhd&&!DesktopMode.OffersUhd(c)){
@@ -524,7 +542,7 @@ partial class Launcher {
   foreach(var z in new[]{1,2,3,5,6,7}){int i=z;On("Opt"+i,()=>Pick(i));B("Opt"+i).MouseEnter+=(o,e)=>Hint(i);}
   BindLanguage();BindDrop();BindPackage();BindHealth();BindBench();BindCustom();Get<Slider>("Sharp").ValueChanged+=(o,e)=>Adjust(1,e.NewValue);
   Get<Slider>("Sharp").MouseEnter+=(o,e)=>Hint(4);
-  On("Ice4K",()=>Ice4K());On("Replay4K",()=>Ice4K(false,true));On("Restore",()=>Load());On("Save",()=>Store());
+  On("Career4K",Career4K);On("Ice4K",()=>Ice4K());On("Replay4K",()=>Ice4K(false,true));On("Restore",()=>Load());On("Save",()=>Store());
   On("Profile",()=>Pop(B("Profile"),new[]{ProfileLabel(1),ProfileLabel(2),ProfileLabel(3)},i=>Select(i+1),profile-1));
   On("HelpButton",()=>{var name=helpAction;if(name=="Usa 4K temporaneo"){p.TemporaryUhd=true;p.Full=true;p.Exact=false;Alter();Hint(7);}else if(name=="Apri Adrenalin")OpenAMD();else Go(name=="Vedi sessioni"?3:1);});
   On("Check",()=>Prepare(false));On("Play",()=>Prepare(true));On("Detect",()=>Detect());On("AMD",()=>OpenAMD());
@@ -544,7 +562,7 @@ partial class Launcher {
   On("GraphMode",()=>Pop(B("GraphMode"),new[]{"Azione · circa 5 s per barra","Tutto · circa 1 s per barra"},i=>{
    allSamples=i==1;if(chartInfo!=null)Plot(chartInfo);
   },allSamples?1:0));
-  On("DiagSelect",()=>ChooseLog());On("DiagRefresh",()=>ReadLog());On("DiagLink",()=>Go(diagDestination));
+  On("DiagSelect",()=>ChooseLog());On("DiagRefresh",()=>ReadLog());On("DiagLink",()=>{if(busy)return;int pageTarget=diagDestination;if(offerCareer)Career4K();Go(pageTarget);});
   On("DiagSafe",()=>{
    if(busy||!c.Known)return;
    if(changed&&!Confirm("Sostituire le modifiche non salvate con il profilo di prova a 1080p?"))return;
@@ -588,6 +606,19 @@ partial class Launcher {
         if(!p.MatchesIce(true)||B("Replay4K").Visibility!=Visibility.Visible||AutoNow)
          throw new Exception("UHD replay profile "+code);
         if(B("CLate").IsEnabled)throw new Exception("Unsafe deferred flip "+code);
+        Career4K();
+        // A hidden test window has no screen coordinates. Measure the
+        // controls at their natural width inside the 614 px panel.
+        var title=T("GraphicsTitle");
+        var buttons=(StackPanel)B("Career4K").Parent;
+        var panel=(Border)((Grid)title.Parent).Parent;
+        var room=new Size(Double.PositiveInfinity,36);
+        title.Measure(room);buttons.Measure(room);
+        var inset=panel.Padding.Left+panel.Padding.Right+panel.BorderThickness.Left+panel.BorderThickness.Right;
+        double width=((Grid)panel.Parent).ColumnDefinitions[0].Width.Value;
+        if(title.DesiredSize.Width<=0||buttons.DesiredSize.Width<=0||title.DesiredSize.Width+buttons.DesiredSize.Width+inset+8>width)
+         throw new Exception("UHD buttons overlap "+code+" "+title.DesiredSize.Width+" / "+buttons.DesiredSize.Width+" / "+width);
+        if(!p.MatchesCareer()||p.MatchesIce(false)||p.MatchesIce(true)||AutoNow||B("Career4K").Visibility!=Visibility.Visible)throw new Exception("UHD Career "+code);
         Ice4K();
         if(!B("CLate").IsEnabled)throw new Exception("Standard late flip selection "+code);
         if(!p.MatchesIce(false))throw new Exception("UHD standard profile "+code);
@@ -607,11 +638,12 @@ partial class Launcher {
        if(!T("DSceneMin").Text.Contains("30")||!T("DSceneMin").ToolTip.ToString().Contains("37")||!T("DChange").Text.EndsWith("1")||!diagnosis.Contains("120 ms"))
         throw new Exception("Scene report "+code);
        chart.Line("Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027");
+       chart.Line("Launcher career=unchanged");
        chart.Line("Launcher exit=0x00000141");
        ShowDiagnosis(chart,"QA");
-       if(diagDestination!=0||!T("DHeadline").Text.Contains("Finish Game")||!diagnosis.Contains("Finish Game True"))throw new Exception("Finish fault "+code);
+       if(T("DTitle").ToolTip==null||diagDestination!=0||!T("DHeadline").Text.Contains("Finish Game")||!diagnosis.Contains("Finish Game True"))throw new Exception("Finish fault "+code);
        ShowDiagnosis(null,"QA");
-       if(diagDestination!=3)throw new Exception("Stale destination "+code);
+       if(diagDestination!=3||offerCareer||T("DTitle").ToolTip!=null)throw new Exception("Stale destination "+code);
        if(T("DSceneMin").Text!=""||T("DChange").Text!="")throw new Exception("Stale scene values "+code);
       }
       for(int i=0;i<tabs.Length;i++){Go(i);w.Measure(new Size(1050,754));w.Arrange(new Rect(0,0,1050,754));w.UpdateLayout();}

@@ -100,10 +100,11 @@ class TestBench{
    s.Line("NHL27HITCHWHY t=26.10 dt=112.2ms rate=1"+suffix);
   s.Line("NHL27HITCHWHY t=26.15 dt=50ms rate=1 chg=0");
   Check(s.ChangeOver50==0,"ignore bad change ages, gaps outside one second and exact 50 ms");
-  s.Line("NHL27HITCHWHY t=26.25 dt=100ms rate=1 chg=1000");
+  s.Line("NHL27HITCHWHY t=26.25 dt=100ms rate=1 chg=1000 g_read=0.0+0.0+33.1/3/33.1 q_wait=0.0+44.9+0.0/3/32.3 d_pipe=25");
   s.Line("NHL27HITCHWHY t=26.40 dt=100.1ms rate=0 chg=0");
   s.Line("NHL27HITCHWHY t=26.40 dt=100.1ms rate=0 chg=0");
   s.Line("NHL27HITCHWHY t=26.38 dt=240.1ms rate=0 chg=130");
+  Check(s.ChangeHitches.Reads==1&&s.ChangeHitches.Queue==1&&s.ChangeHitches.Pipeline==0,"readback and queue can overlap, exclude exact 25 ms");
   Check(s.ChangeOver50==2&&s.ChangeOver100==1&&s.ChangePeak==100.1,"rate changes in both directions, strict thresholds and distinct timestamps");
   s.Line("NHL27WHYSUM t=30.00 win=5.00 frames=299 slow=0 rate=1 mixed=0 dt=5000");
   s.Line("NHL27WHYSUM t=35.00 win=5.00 frames=3300 slow=0 rate=1 mixed=0 dt=5000");
@@ -134,6 +135,23 @@ class TestBench{
   Check(replay.MatchesIce(true)&&!standard.MatchesIce(true)&&standard.MatchesIce(false)&&!replay.MatchesIce(false),"separate UHD buttons");
   Check(!replay.Auto&&replay.Game==p.Game&&replay.TemporaryUhd==standard.TemporaryUhd&&replay.InternalW==2259&&replay.InternalH==1271,"balanced UHD replay dimensions and user options");
   Check(opts["KYTY_NHL_RES_SCALE"]=="0.8824"&&opts["KYTY_FORCE_FLIP_RATE"]=="0"&&opts["KYTY_FSR_SHARPNESS"]=="0.15"&&opts["KYTY_DLSSG"]=="0"&&opts["KYTY_READBACK_QUEUE"]=="0"&&!plan.Matches(replay),"replay GPU settings and opt-in");
+  var career=Setup.CareerProfile(c,replay.Game,replay.Auto);
+  var careerEnv=career.Env(c);
+  Check(career.MatchesCareer()&&!standard.MatchesCareer()&&!replay.MatchesCareer()&&!career.MatchesIce(false),"career button is distinct");
+  Check(career.Game==replay.Game&&career.Auto==replay.Auto&&career.TemporaryUhd==standard.TemporaryUhd,"career retains game and download options");
+  career.Game=storage;
+  Check(career.InternalW==2560&&career.InternalH==1440&&career.Height==2160&&career.Args().Contains("--present-mode Fifo"),"career output and input");
+  Check(careerEnv["KYTY_NHL_RES_SCALE"]=="1.0000"&&careerEnv["KYTY_FSR1"]=="0"&&careerEnv["KYTY_FSR_SHARPNESS"]=="0.00","career render and sharpening");
+  Check(!careerEnv.ContainsKey("KYTY_FORCE_FLIP_RATE")&&!careerEnv.ContainsKey("KYTY_LATE_FLIP_NOW")&&careerEnv["KYTY_READBACK_QUEUE"]=="0","career frame timing");
+  Check(SessionInfo.CareerLine(null,null)=="Launcher career=unknown","career reading unavailable");
+  var careerInfo=new SessionInfo();
+  Check(careerInfo.CareerNote=="","legacy log has no career comparison");
+  careerInfo.Line("Launcher career=changed malicious");
+  Check(careerInfo.CareerNote=="","ignore malformed career signal");
+  foreach(string status in new[]{"changed","unchanged","unknown"}){
+   careerInfo.Line("Launcher career="+status);
+   Check(careerInfo.CareerStatus==status&&careerInfo.CareerNote.Contains("Continue")&&careerInfo.SessionSummary.Contains(careerInfo.CareerNote),"qualified career comparison "+status);
+  }
   var late=replay.Copy();
   late.DeferLateFlip=true;
   bool badTiming=false;try{late.Env(c);}catch(Exception){badTiming=true;}
@@ -702,6 +720,7 @@ class TestBench{
       Directory.GetFileSystemEntries(updateHome,".pl-*").Length==0,"update remains contained and removes staging "+kind);
     }
    }
+   CareerTests.Run(Check);
    Console.WriteLine("OK "+n+" checks");return 0;
   }catch(Exception e){Console.Error.WriteLine(e);return 1;}
  }

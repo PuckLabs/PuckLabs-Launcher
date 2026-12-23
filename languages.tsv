@@ -954,3 +954,17 @@ Avviare comunque con i replay sbloccati?	Start with unlocked replays anyway?	Tro
 Errore già osservato dopo «Finish Game»	Error previously seen after “Finish Game”	Bereits nach „Finish Game“ beobachteter Fehler
 Il risultato potrebbe non essere stato salvato. Controlla la carriera. Per riprovare, scegli 60 FPS con FIFO senza Replay in Grafica.	The result may not have been saved. Check your career. To try again, choose 60 FPS FIFO without Replay in Graphics.	Das Ergebnis wurde eventuell nicht gespeichert. Prüfe deine Karriere. Wähle zum erneuten Versuch unter Grafik 60 FPS FIFO ohne Replay.
 Apri grafica	Open graphics	Grafik öffnen
+4K · Carriera	4K · Career	4K · Karriere
+Ripristina	Reset	Zurücksetzen
+FSR 2 Qualità, FIFO a 60 FPS e nitidezza a zero. Il gioco regola il ritmo dei replay e della panchina.	FSR 2 Quality, 60 FPS FIFO and no sharpening. The game controls replay and bench frame rates.	FSR 2 Qualität, 60 FPS FIFO und keine Nachschärfung. Das Spiel regelt die Bildrate bei Wiederholungen und auf der Bank.
+Be a Pro in 4K	Be a Pro in 4K	Be a Pro in 4K
+Carriera modificata	Career changed	Karriere geändert
+Carriera invariata	Career unchanged	Karriere unverändert
+Carriera da verificare	Check career	Karriere prüfen
+Una carriera esistente è cambiata. Verifica il risultato con Continue.	An existing career changed. Check the result using Continue.	Eine vorhandene Karriere wurde geändert. Prüfe das Ergebnis über Continue.
+Nessuna modifica alle carriere già presenti. Controlla il risultato con Continue.	Existing careers have not changed. Check the result using Continue.	Vorhandene Karrieren sind unverändert. Prüfe das Ergebnis über Continue.
+Confronto della carriera non disponibile. Controlla con Continue.	Career comparison unavailable. Check using Continue.	Karrierevergleich nicht verfügbar. Prüfe den Stand über Continue.
+Controlla il risultato con Continue. Il pulsante prepara il profilo Carriera senza avviare il gioco o salvare le impostazioni.	Check the result using Continue. The button prepares the Career profile without starting the game or saving your settings.	Prüfe das Ergebnis über Continue. Die Schaltfläche wählt das Karriereprofil, ohne das Spiel zu starten oder die Einstellungen zu speichern.
+Prova 4K Carriera	Try 4K Career	4K Karriere testen
+Sì avvia con Replay. No prepara 4K Carriera senza avviare o salvare le impostazioni. Annulla torna al launcher.	Yes starts with Replay. No selects 4K Career without starting or saving your settings. Cancel returns to the launcher.	Ja startet mit Wiederholungen. Nein wählt 4K Karriere, ohne das Spiel zu starten oder die Einstellungen zu speichern. Abbrechen führt zurück zum Launcher.
+Per fare una copia prima di giocare, scegli Annulla e poi «Crea copia dei salvataggi».	To back up your saves first, select Cancel and then “Back up saves”.	Zum Sichern der Spielstände wähle Abbrechen und dann „Spielstände sichern“.

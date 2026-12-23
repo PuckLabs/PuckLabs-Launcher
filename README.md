@@ -4,7 +4,7 @@ Amo l’hockey e la modalità che mi mancava di più su PC era **Be a Pro**. Vol
 
 PuckLabs è un launcher per Windows che riconosce la scheda video, propone un profilo grafico e prepara i componenti per avviare il gioco. A fine partita puoi rivedere i dati della sessione e confrontare le prestazioni dei diversi profili.
 
-**[Scarica PuckLabs 1.1.3 per Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.1.3/PuckLabs-1.1.3-win-x64.zip)** · [Note della versione](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.1.3)
+**[Scarica PuckLabs 1.1.4 per Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.1.4/PuckLabs-1.1.4-win-x64.zip)** · [Note della versione](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.1.4)
 
 Lo ZIP contiene solo il launcher. Ti serve una copia compatibile del gioco. Al momento PuckLabs riconosce la versione `01.003.001` di `PPSA34063`.
 
@@ -19,28 +19,49 @@ Per iniziare una carriera, scegli **Be a Pro Career → New**. Con **Continue** 
 
 Il launcher è disponibile in italiano, inglese e tedesco. La lingua del gioco rimane invariata.
 
-## Cosa ho cambiato nella 1.1.3
+## Be a Pro nella 1.1.4
 
-Quando torno in panchina in **Be a Pro** mi accorgo subito del cambio di ritmo. Per questo ho aggiunto **Grafica → 4K · Replay** sulle Radeon con almeno 15 GiB di memoria video e 22 GiB di RAM di sistema rilevati. Usa FSR 2 Bilanciata, nitidezza al 15% e FIFO. Il gioco parte da circa 2259 × 1271 pixel e ricostruisce l’immagine a 3840 × 2160.
+Con la 1.1.3 ho finito una partita e ho perso il risultato appena ho premuto **Finish Game**. Nella 1.1.4 ho aggiunto un profilo per la carriera. Sul ghiaccio punto ancora a 60 FPS e lascio a panchina e replay la loro cadenza originale.
 
-Il profilo punta a 60 FPS anche nei replay. Il motore applica la stessa scelta a panchina e menu. Se preferisci più dettaglio sulle maglie o se il ritmo ti sembra irregolare, torna a **4K · 60 FPS FIFO**. Ripristina FSR 2 Qualità e lascia al gioco la gestione delle scene. Premi **Salva** per ritrovare la tua scelta al prossimo avvio.
+Se hai una Radeon compatibile, apri **Grafica → 4K · Carriera**, poi premi **Salva**. Uso FSR 2 Qualità da 2560 × 1440 a 3840 × 2160, FIFO a 60 FPS e nitidezza a zero. Il pulsante compare sulle Radeon rilevate con almeno 15 GiB di memoria video e 22 GiB di RAM di sistema.
 
-In **Diagnosi** trovi il minimo rilevato dopo la prima fase di gioco. Passa il mouse sul valore per vedere quando è successo, quanti campioni sono scesi sotto 30 FPS e la media più bassa sui tratti di circa cinque secondi di panchina, replay e menu. Accanto alla cache trovi gli scatti oltre 50 ms registrati nel primo secondo dopo un cambio di frequenza, quando presenti. **Copia dati** include queste misure. Sono dati del motore. Un singolo scatto può sfuggire alla media di un secondo.
+Se avevi tenuto **4K · Replay**, puoi scegliere **No** nell’avviso all’avvio per preparare il profilo Carriera. Premi **Salva** se vuoi tenere la modifica, poi **Gioca**. I due profili usano gli stessi salvataggi. Se tieni alla tua stagione, fai prima una copia da **Sessioni → Crea copia dei salvataggi**.
 
-## Tre periodi in Be a Pro
+### Come controllo la carriera
 
-Ho provato **4K · Replay** con la mia RX 7900 XT, direttamente sul PC. Ho giocato USA–Finlandia fino alla sirena su una copia della carriera, usando il comando per passare al turno successivo durante le attese. Ho misurato i fotogrammi mostrati dal PC con PresentMon. L’immagine 3840 × 2160 era centrata su un desktop temporaneo a 7680 × 2160, con un monitor 5120 × 1440.
+Quando chiudi il gioco, apri **Diagnosi**. Con Faceoff il launcher confronta in sola lettura i dati delle carriere presenti prima dell’avvio. Nel registro scrive soltanto l’esito del confronto.
+
+- **Carriera modificata** indica che sono cambiati i dati di almeno una carriera già presente. Può succedere anche caricandola. Riapri **Be a Pro → Continue** per verificare il risultato.
+- **Carriera invariata** significa che il launcher non ha rilevato modifiche ai salvataggi precedenti. Il gioco può creare un altro slot anche prima del primo ingaggio.
+- **Carriera da verificare** indica che mancano dati per il confronto.
+
+Se il registro riporta lo stesso errore che ho incontrato dopo **Finish Game**, sulle Radeon compatibili trovi **Prova 4K Carriera**. Il pulsante prepara le impostazioni e lascia a te la scelta di salvarle.
+
+### Dove si verificano gli scatti
+
+In **Diagnosi**, passa il mouse su **Cambi > 50 ms** per vedere il picco e le attese oltre 25 ms per pipeline, letture e coda. Conto gli scatti nel primo secondo dopo un cambio di frequenza richiesto dal gioco, a partire dalla prima fase di azione completa. Lo stesso fotogramma può comparire in più categorie. Le misure sono quelle del motore e si trovano anche in **Copia dati**.
+
+## Una partita fino ai supplementari
+
+Ho rigiocato la finale per il bronzo dei Mondiali junior su una copia della carriera. Stavolta ho completato i tre periodi e il supplementare. Ho usato un controller simulato e **Sim to Next Shift** per alcune attese in panchina.
+
+**USA 4–5 Finlandia.** Ho confermato **Finish Game**, chiuso il gioco e riaperto **Be a Pro → Continue**. Ho ritrovato il risultato in prima pagina, due partite giocate invece di una e **Advance Day** disponibile.
+
+Consiglio **4K · Carriera** per Be a Pro. Il profilo ha superato questa prova. Devo ancora isolare la causa del crash con **4K · Replay**.
+
+Ho misurato i fotogrammi mostrati dal PC con PresentMon sulla mia RX 7900 XT. Il gioco in 3840 × 2160 era centrato su un desktop temporaneo a 7680 × 2160, con un monitor 5120 × 1440. Ho raggruppato i campioni in base alla frequenza richiesta dal gioco. Le finestre miste comprendono anche un po’ di azione prima e dopo il cambio.
 
 | Fase | Durata misurata | FPS medi | Secondo peggiore |
 | --- | ---: | ---: | ---: |
-| Azione sul ghiaccio | 190 s | 60,0 | 59 |
-| Prima attesa in panchina | 17 s | 51,6 | 41 |
-| Due Instant Replay a telecamera libera | 60 s | 58,5 | 38 |
-| Cambi di scena | 176 s | 55,1 | 26 |
+| Azione sul ghiaccio | 315 s | 59,87 | 39 |
+| Panchina e filmati | 465 s | 29,86 | 16 |
+| Cambi di scena | 295 s | 39,76 | 21 |
 
-I replay hanno sfiorato i 60 FPS. Nei cambi di scena ho visto ancora scatti fino a **171 ms**. Il minimo qui usa un secondo mobile. Il contatore interno di Diagnosi usa intervalli fissi e nello stesso passaggio ha segnato 30 FPS. Il caricamento dell’arena è escluso. I risultati cambiano con l’inquadratura e con il PC.
+Sul ghiaccio ho contato sei pause oltre 50 ms, tutte nel secondo periodo. **I cambi di scena sono peggiorati** rispetto alla partita con Replay nella 1.1.3. Il picco è salito da 171 a 221 ms. Le due partite hanno avuto azioni e durate diverse. Il minimo in tabella usa un secondo mobile, mentre Diagnosi legge i campioni del motore a intervalli fissi.
 
-**Per la carriera consiglio 4K · 60 FPS FIFO.** Nella prova con Replay, dopo **Finish Game** il gioco si è chiuso senza salvare il risultato. Sto ancora cercando la causa. Il profilo Replay è facoltativo e usa gli stessi salvataggi. Se vuoi provarlo, apri prima **Sessioni → Crea copia dei salvataggi**. La copia protegge la carriera fino a quel momento.
+### Se vuoi provare Replay
+
+**4K · Replay** usa FSR 2 Bilanciata e il 15% di nitidezza. Punta a 60 FPS anche in panchina e nei replay. Prima di provarlo, crea una copia dei salvataggi da **Sessioni**. Potrai recuperare la carriera fino al momento della copia.
 
 In 4K con Replay lascio i fotogrammi su **Appena pronti**. Con **Attendi il ciclo** ho misurato appena 7 FPS all’avvio. Ho quindi disattivato questa combinazione in Custom.
 
@@ -80,7 +101,7 @@ In **Diagnosi** controlla le dimensioni dell’immagine. Il launcher conta anche
 
 ### Come regolo il 4K su Radeon
 
-Sulle Radeon per cui il launcher propone il 4K Qualità con almeno 15 GiB di memoria video, i nuovi profili locali usano RCAS al 15%. I profili manuali già salvati mantengono le loro impostazioni.
+Sulle Radeon per cui il launcher propone il 4K Qualità con almeno 15 GiB di memoria video, il profilo 4K automatico usa RCAS al 15%. Il profilo manuale Carriera lo disattiva. I profili manuali già salvati mantengono le loro impostazioni.
 
 Se il benchmark rileva cali lievi e ripetuti in azione, al prossimo avvio prova una scala del **64%** prima di passare a Bilanciata. L’uscita rimane 3840 × 2160. Un singolo scatto o un replay lento non bastano per ridurre la qualità. Dopo tre sessioni valide di attesa, due misure stabili di almeno 90 secondi ciascuna permettono di risalire.
 
@@ -191,7 +212,7 @@ Installa Visual Studio Build Tools con gli strumenti desktop C++ x64 e Windows S
 .\build.ps1 -Test -Package
 ```
 
-La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.1.3-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
+La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.1.4-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
 
 ### Controllo da terminale
 

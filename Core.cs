@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.1.3.0")]
-[assembly: AssemblyFileVersion("1.1.3.0")]
+[assembly: AssemblyVersion("1.1.4.0")]
+[assembly: AssemblyFileVersion("1.1.4.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.1.3")]
+[assembly: AssemblyInformationalVersion("1.1.4")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -141,6 +141,17 @@ public class Setup {
   }
   next.Check(card);
   return next;
+ }
+ // Career and replay use different presentation paths. Never inherit
+ // a forced rate or custom scale when switching out of Replay.
+ public static Setup CareerProfile(Card card,string game,bool auto){
+  var next=IceProfile(card,game,auto,false);
+  next.Sharp=0;
+  next.Check(card);
+  return next;
+ }
+ public bool MatchesCareer(){
+  return CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==0&&ScalePct==0&&Sharp==0&&!UnlockScenes&&!DeferLateFlip&&PrebuildSeconds==60;
  }
  public bool CanShowUhd60(Card c){
   return c.Known&&c.Hz>=59&&Full&&Height==2160&&((c.W>=3840&&c.H>=2160)||TemporaryUhd);
@@ -508,7 +519,7 @@ public static class Core {
   progress("Scarico "+p.Engine+" per "+p.Upscale+" da GitHub…");
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.1.3";req.Timeout=60000;req.ReadWriteTimeout=60000;
+   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.1.4";req.Timeout=60000;req.ReadWriteTimeout=60000;
    using(var resp=(HttpWebResponse)req.GetResponse()){
     string host=resp.ResponseUri.Host.ToLowerInvariant();
     if(resp.ResponseUri.Scheme!="https"||(host!="github.com"&&!host.EndsWith(".githubusercontent.com")))throw new IOException("Origine del pacchetto non valida.");
@@ -601,10 +612,12 @@ public static class Core {
   using(var pr=new Process()){pr.StartInfo=si;
    DataReceivedEventHandler record=(sender,args)=>l.Record(args.Data);
    pr.OutputDataReceived+=record;pr.ErrorDataReceived+=record;
+   CareerSnapshot before=null;
    using(var mutex=new Mutex(false,@"Local\FaceoffNHL27UsbStart")){
     bool hold=false;try{
      try{hold=mutex.WaitOne(0);}catch(AbandonedMutexException){hold=true;}
      if(!hold||Busy())throw new Exception("Altra sessione in corso.");
+     if(!p.Duy)before=CareerSnapshot.Capture(run);
      if(p.TemporaryUhd){state("Apertura del desktop 4K temporaneo…");desktop=DesktopMode.Begin(c);}
      var shown=p.TemporaryUhd?Card.Detect():c;l.Record("Launcher desktop="+shown.W+"x"+shown.H+" hz="+shown.Hz);
      l.Record(SessionInfo.ProfileLine(p));
@@ -613,6 +626,10 @@ public static class Core {
    }
    state("In esecuzione  ·  "+p.Engine+"  ·  "+p.Upscale);
    pr.WaitForExit();int code=pr.ExitCode;
+   if(before!=null){
+    var after=CareerSnapshot.Capture(run);
+    if(before.Count>0||after.Count>0||p.MatchesCareer())l.Record(SessionInfo.CareerLine(before,after));
+   }
    l.Record("Launcher exit=0x"+unchecked((uint)code).ToString("X8"));
    return code;
   }

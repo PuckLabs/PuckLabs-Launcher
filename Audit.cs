@@ -52,7 +52,7 @@ class Audit {
     string result=Recovery.Build(Path.GetFullPath(args[1]),args.Length==4?Path.GetFullPath(args[3]):null,Path.GetFullPath(args[2]),Console.WriteLine);
     Console.WriteLine(result);return 0;
    }
-   Console.WriteLine("PuckLabs Audit 1.1.3\n  preflight <gioco>\n  cas22 <gioco> [seconda-copia]\n  pkg-check <file.pkg> [gioco]\n  pkg-install <file.pkg> <cartella> [gioco]\n  scan <gioco>\n  recover <gioco> <nuova-cartella> [seconda-copia]");return args.Length==0?0:1;
+   Console.WriteLine("PuckLabs Audit 1.1.4\n  preflight <gioco>\n  cas22 <gioco> [seconda-copia]\n  pkg-check <file.pkg> [gioco]\n  pkg-install <file.pkg> <cartella> [gioco]\n  scan <gioco>\n  recover <gioco> <nuova-cartella> [seconda-copia]");return args.Length==0?0:1;
   }catch(Exception e){Console.Error.WriteLine(e.Message);return 1;}
  }
 }

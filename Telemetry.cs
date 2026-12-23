@@ -70,6 +70,18 @@ public class SessionInfo {
  // Export only known tokens and dimensions. Never copy free text or session JSON.
  static readonly Regex ProfileRx=new Regex(@"\ALauncher profile=(Faceoff|duy64) (1080|1440|2160)p (Nativo|FSR 2|FSR 4|DLSS|XeSS) (60|120|144) FPS FIFO=(True|False) FG=([0-3])\z");
  public string ProfileUsed {get;private set;}
+ public string CareerStatus {get;private set;}
+ public static string CareerLine(CareerSnapshot before,CareerSnapshot after){
+  // A new autosave slot during loading cannot confirm the match result.
+  string state=after==null||!after.Covers(before)?"unknown":after.ChangedSince(before).Length>0?"changed":"unchanged";
+  return "Launcher career="+state;
+ }
+ public string CareerNote {get{
+  if(CareerStatus=="changed")return "Una carriera esistente è cambiata. Verifica il risultato con Continue.";
+  if(CareerStatus=="unchanged")return "Nessuna modifica alle carriere già presenti. Controlla il risultato con Continue.";
+  if(CareerStatus=="unknown")return "Confronto della carriera non disponibile. Controlla con Continue.";
+  return "";
+ }}
  public static string ProfileLine(Setup p){
   return "Launcher profile="+(p.Duy?"duy64":"Faceoff")+" "+p.Height+"p "+p.Upscale+" "+p.Fps+" FPS FIFO="+p.Fifo+" FG="+p.Gen;
  }
@@ -78,6 +90,7 @@ public class SessionInfo {
   string mode=Mode=="Fifo"||Mode=="FifoRelaxed"||Mode=="FifoLatestReady"||Mode=="Mailbox"||Mode=="Immediate"?Mode:"—";
   return "Profilo all’avvio   "+(ProfileUsed??"n.d.")+
    "\r\nDesktop all’avvio   "+SizeLabel(Desktop)+" @ "+DesktopHz+" Hz   Sorgente "+SizeLabel(SourceSize)+"   Immagine "+SizeLabel(FrameSize)+"   Finestra "+SizeLabel(WindowSize)+"   "+mode+
+   (CareerNote==""?"":"\r\nBe a Pro   "+CareerNote)+
    (SceneSummary==""?"":"\r\n"+SceneSummary)+
    (Filters==""?"":"\r\n"+Filters)+
    (XessPresented&&XessFormat!=null?"\r\n"+XessFormat:"")+
@@ -127,7 +140,7 @@ public class SessionInfo {
   public int Pipeline,Reads,Queue;
   public bool Any {get{return Pipeline>0||Reads>0||Queue>0;}}
  }
- public readonly HitchCounts PlayHitches=new HitchCounts(),SceneHitches=new HitchCounts();
+ public readonly HitchCounts PlayHitches=new HitchCounts(),SceneHitches=new HitchCounts(),ChangeHitches=new HitchCounts();
  public string XessFormat {get; private set;}
  public bool XessPresented {get; private set;}
  static readonly Regex XessCreated=new Regex(@"^NHL27XESS status=created provider=[0-9.]{1,16} render=(\d{3,5}x\d{3,5}) display=(\d{3,5}x\d{3,5}) quality=(UltraQualityPlus|UltraQuality|Quality|Balanced|Performance|UltraPerformance|AA)(?:\s|$)");
@@ -194,8 +207,12 @@ public class SessionInfo {
     lastChangeHitch=end;ChangeOver50++;
     if(dt>100)ChangeOver100++;
     ChangePeak=Math.Max(ChangePeak,dt);
+    CountWaits(ChangeHitches,pipe,read,queue);
    }
   }
+  CountWaits(counts,pipe,read,queue);
+ }
+ static void CountWaits(HitchCounts counts,double pipe,double read,double queue){
   if(pipe>25)counts.Pipeline++;
   if(read>25)counts.Reads++;
   if(queue>25)counts.Queue++;
@@ -254,6 +271,8 @@ public class SessionInfo {
  public void Line(string line){
   if(String.IsNullOrEmpty(line))return;
   ReadFault(line,this);
+  if(line=="Launcher career=changed"||line=="Launcher career=unchanged"||line=="Launcher career=unknown")
+   CareerStatus=line.Substring("Launcher career=".Length);
   if(ProfileUsed==null&&ProfileRx.IsMatch(line))ProfileUsed=line.Substring("Launcher profile=".Length);
   if(line.IndexOf("000000000020d044",StringComparison.OrdinalIgnoreCase)>=0)seenLoadingSize=true;
   Match m;
