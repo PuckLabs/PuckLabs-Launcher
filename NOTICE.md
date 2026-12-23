@@ -1,19 +1,21 @@
 # Note tecniche e dipendenze
 
-PuckLabs è un launcher indipendente. La numerazione 1.0.0-rc.1 riguarda esclusivamente il launcher. Il controllo della copia locale riconosce l’identificativo `PPSA34063` con versione `01.003.001`. Altre versioni richiedono indici e verifiche dedicati.
+PuckLabs è un launcher indipendente. La numerazione 1.0.0-rc.2 riguarda esclusivamente il launcher. Il controllo della copia locale riconosce l’identificativo `PPSA34063` con versione `01.003.001`. Altre versioni richiedono indici e verifiche dedicati.
 
 ## Componenti esterni
 
+- [pkg-to-anyps5 v0.2.5](https://github.com/awake-devel/pkg-to-anyps5/releases/tag/v0.2.5) è un programma esterno per pacchetti FIH in chiaro. La versione Windows x64 viene scaricata dal progetto originale e verificata in `PkgTool.cs` insieme alla licenza e alla guida. La selezione del PKG e i controlli avvengono localmente. Il lettore ignora le voci cifrate non necessarie e rifiuta i contenuti protetti che non può leggere.
 - [KytyPS5](https://github.com/KytyPS5/KytyPS5) è il progetto di riferimento per i motori di esecuzione. PuckLabs usa processi esterni.
 - [Faceoff v0.60.1](https://github.com/MatusRiedl/nhl27-pc-faceoff/releases/tag/v0.60.1) è il pacchetto di riferimento per i profili standard.
 - [duy64, build 290](https://github.com/duy64/KytyPS5-nhl/releases/tag/KytyPS5-2026-12-13-main-290) è il pacchetto alternativo selezionato dal profilo FSR 4. La disponibilità effettiva dipende dalla GPU, dalla versione del driver e dal supporto del motore.
 - [AMD ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX) è facoltativo per la lettura delle impostazioni AMD. Per compilare con i relativi header, passa `-AdlxRoot` con il percorso locale del kit. La build standard usa DXGI per individuare la scheda video.
 - [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/it-it/cpp/windows/latest-supported-vc-redist) può essere necessario per i componenti esterni.
 
-Le versioni selezionate sono fissate in `Core.cs`. Le liste `hashes.tsv` e `duy.tsv` riportano le impronte dei file attesi. Il primo download richiede l’archivio completo del motore scelto. L’estrazione seleziona i componenti del profilo e riutilizza la cache dopo la verifica. Un aggiornamento del motore richiede una nuova validazione degli indici. Le licenze dei rispettivi progetti si applicano ai loro componenti.
+Le versioni dei motori sono fissate in `Core.cs`. Le liste `hashes.tsv` e `duy.tsv` riportano le impronte dei file attesi. Il primo download richiede l’archivio completo del motore scelto. L’estrazione seleziona i componenti del profilo e riutilizza la cache dopo la verifica. Un aggiornamento del motore richiede una nuova validazione degli indici. Le licenze dei rispettivi progetti si applicano ai loro componenti.
 
 ## Ambito delle verifiche
 
+- Il controllo PKG iniziale è un campionamento. Una prova positiva non sostituisce la verifica finale di tutti i file elencati e delle aree CAS note. La procedura è sperimentale e richiede una prova completa con un PKG integro e sufficiente spazio libero.
 - Gli indici CAS descrivono percorsi relativi, posizioni, dimensioni e impronte attese. Non contengono le risorse del gioco. Le impronte del catalogo servono a verificare la corrispondenza dei dati locali.
 - Il recupero confronta i dati fuori dalle aree da correggere e conserva le risorse già riconosciute. Una ricostruzione può dipendere da frammenti personali disponibili solo su una determinata installazione.
 - I test su schede simulate verificano la scelta dei profili e dei file. Per misurare fluidità, stabilità e qualità visiva occorrono sessioni reali sull’hardware di destinazione.

@@ -224,7 +224,7 @@ partial class Launcher {
    bool local=game&&Core.IsStandard(p.Game);
    B("SwitchCas").Visibility=Core.ValidGame(Core.Trial)&&Core.ValidGame(Core.Standard)?Visibility.Visible:Visibility.Collapsed;
    B("SwitchCas").Content=lab?"CAS 06 + 35   ▾":local?"Principale   ▾":"Copie locali   ▾";
-   T("GameState").Text=lab?"Prova CAS 06 + 35    ·    Tre risorse recuperate e cinque intestazioni ricostruite. Dati incompleti e salvataggi separati.":local?"PPSA34063  ·  01.003.001  ·  Installazione locale. Verifica gli archivi nella scheda Integrità.":game?"PPSA34063  ·  01.003.001  ·  File di avvio presenti. Verifica parziale degli archivi.":"Scegli o trascina la cartella estratta con eboot.bin. I file PKG non sono supportati.";
+   T("GameState").Text=lab?"Prova CAS 06 + 35    ·    Tre risorse recuperate e cinque intestazioni ricostruite. Dati incompleti e salvataggi separati.":local?"PPSA34063  ·  01.003.001  ·  Installazione locale. Verifica gli archivi nella scheda Integrità.":game?"PPSA34063  ·  01.003.001  ·  File di avvio presenti. Verifica parziale degli archivi.":"Scegli o trascina la cartella, eboot.bin o il PKG principale in chiaro.";
    UpdateCas(game);
    T("SavePath").Text="Sessioni    "+Core.Run(p);T("SavePath").ToolTip=Core.Run(p);
    T("Summary").Text=p.Engine+"   /   "+p.Upscale+"   /   Uscita richiesta "+p.Size+"   /   "+p.Fps+" FPS"+(p.Fifo?"   /   FIFO":p.Gen>0?"   /   DLSS FG "+(p.Gen+1)+"×":"")+(changed?"   •   Modifiche non salvate":"");
@@ -269,6 +269,7 @@ partial class Launcher {
  void SelectGamePath(string path){
   if(busy||running)return;
   string error;
+  if(Regex.IsMatch(path,@"^[A-Za-z]:[\\/]")&&String.Equals(Path.GetExtension(path),".pkg",StringComparison.OrdinalIgnoreCase)&&File.Exists(path)){BeginPackage(path);return;}
   string dir=Core.ResolveGame(path,out error);
   if(dir.Length==0){Tell(error,true);return;}
   bool resume=AutoNow;
@@ -290,6 +291,11 @@ partial class Launcher {
   if(Directory.Exists(p.Game))f.InitialDirectory=p.Game;
   if(f.ShowDialog(w)==true)SelectGamePath(f.FileName);
  }
+ void DropSelection(IDataObject data){
+  var paths=data.GetData(DataFormats.FileDrop) as string[];
+  if(paths==null||paths.Length!=1){Tell("Trascina una cartella, eboot.bin o un singolo PKG.",true);return;}
+  SelectGamePath(paths[0]);
+ }
  void BindDrop(){
   w.AllowDrop=true;
   w.PreviewDragOver+=(sender,e)=>{
@@ -300,9 +306,7 @@ partial class Launcher {
    e.Handled=true;e.Effects=DragDropEffects.None;
    if(busy||running||!e.Data.GetDataPresent(DataFormats.FileDrop))return;
    try{
-    var paths=e.Data.GetData(DataFormats.FileDrop) as string[];
-    if(paths==null||paths.Length!=1){Tell("Trascina una sola cartella o un solo eboot.bin.",true);return;}
-    SelectGamePath(paths[0]);
+    DropSelection(e.Data);
    }catch(Exception ex){Error(ex);}
   };
  }
@@ -363,7 +367,7 @@ partial class Launcher {
  }
  async void Prepare(bool play,bool direct=false){
   if(busy)return;
-  if(play&&!Core.ValidGame(p.Game)){Go(8);ChooseFolder();return;}
+  if(play&&!Core.ValidGame(p.Game)){Go(8);Pop(B("Play"),new[]{"Importa PKG…","Scegli cartella…","Scegli eboot.bin…"},i=>{if(i==0)ChoosePkg();else if(i==1)ChooseFolder();else ChooseGame();});return;}
   if(play&&Core.Busy()){Go(3);Tell("Kyty è già in esecuzione. Controlla la sessione prima di riavviare.",true);return;}
   if(play){
    long mb=Core.FreeRamMB();
@@ -441,7 +445,7 @@ partial class Launcher {
   for(int z=0;z<tabs.Length;z++){int i=z;On(tabs[i],()=>Go(i));}
   for(int z=0;z<5;z++){int i=z;On("P"+i,()=>Preset(i));}
   foreach(var z in new[]{1,2,3,5,6,7}){int i=z;On("Opt"+i,()=>Pick(i));B("Opt"+i).MouseEnter+=(o,e)=>Hint(i);}
-  BindDrop();BindHealth();BindBench();BindCustom();Get<Slider>("Sharp").ValueChanged+=(o,e)=>Adjust(1,e.NewValue);
+  BindDrop();BindPackage();BindHealth();BindBench();BindCustom();Get<Slider>("Sharp").ValueChanged+=(o,e)=>Adjust(1,e.NewValue);
   Get<Slider>("Sharp").MouseEnter+=(o,e)=>Hint(4);
   On("Ice4K",()=>Ice4K());On("Restore",()=>Load());On("Save",()=>Store());
   On("Profile",()=>Pop(B("Profile"),new[]{ProfileLabel(1),ProfileLabel(2),ProfileLabel(3)},i=>Select(i+1),profile-1));
@@ -473,7 +477,7 @@ partial class Launcher {
   On("Browse",ChooseGame);On("BrowseFolder",ChooseFolder);On("Refresh",()=>ReadLog());On("Backup",()=>CopySaves());
   On("Folder",()=>ShowFolder(Core.Run(p)));On("Saves",()=>ShowFolder(Path.Combine(Core.Run(p),"_SaveData")));
   Get<CheckBox>("Auto").Click+=(o,e)=>{if(!rendering){p.Auto=Get<CheckBox>("Auto").IsChecked==true;changed=true;Draw();}};
-  w.Closing+=(o,e)=>{if(busy){e.Cancel=true;if(running)w.WindowState=WindowState.Minimized;else Tell("Attendi il completamento dell’operazione.",true);}
+  w.Closing+=(o,e)=>{if(importing!=null){e.Cancel=true;if(pkgCancel!=null)pkgCancel.Cancel();else ClosePackage();return;}if(busy){e.Cancel=true;if(running)w.WindowState=WindowState.Minimized;else Tell("Attendi il completamento dell’operazione.",true);}
     else if(changed&&!Confirm("Chiudere senza salvare le modifiche al profilo?"))e.Cancel=true;};
  }
  public void Run(bool self,bool stream,bool direct){

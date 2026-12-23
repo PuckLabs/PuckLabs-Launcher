@@ -123,6 +123,38 @@ class TestBench{
    }
    string invalid=Path.Combine(multi,"app0");File.WriteAllText(Path.Combine(invalid,@"sce_sys\param.json"),"{}");
    Check(Core.ResolveGame(invalid,out why)==""&&why.Contains("versione"),"mismatched version");
+   var pkgRoot=Path.Combine(storage,"pkg");Directory.CreateDirectory(pkgRoot);
+   var local=Path.Combine(pkgRoot,"game.pkg");var cache=Path.Combine(pkgRoot,"tools");
+   var stop=System.Threading.CancellationToken.None;
+   var importer=new PkgImport(local,cache,false);
+   Check(importer.Target(pkgRoot)==Path.Combine(pkgRoot,PkgImport.InstallName),"installation target");
+   Check(importer.Problem(absent)!="","missing output");
+   Directory.CreateDirectory(importer.Target(pkgRoot));
+   Check(importer.Problem(pkgRoot)!="","existing target");
+   bool blocked=false;
+   try{importer.Install(pkgRoot,null,stop);}catch(IOException){blocked=true;}
+   Check(blocked&&importer.Installed==null,"no unverified installation");
+   foreach(string invalidPath in new[]{"game.pkg",@"\\server\game.pkg",Path.Combine(pkgRoot,"game.zip")}){
+    blocked=false;
+    try{new PkgImport(invalidPath,cache,false);}catch(IOException){blocked=true;}
+    Check(blocked,"non-local or wrong extension");
+   }
+   foreach(string magic in new[]{"","abc","\u007fLIH","\u007fCNT","PK12"}){
+    File.WriteAllBytes(local,System.Text.Encoding.ASCII.GetBytes(magic));blocked=false;
+    try{importer.Inspect(pkgRoot,null,stop);}catch(IOException e){blocked=magic!="\u007fLIH"||e.Message.Contains("LIH");}
+    Check(blocked&&!Directory.Exists(cache)&&File.ReadAllText(local)==magic&&importer.Installed==null,"early format refusal");
+   }
+   File.WriteAllBytes(local,new byte[]{127,70,73,72});
+   blocked=false;
+   try{importer.Inspect(pkgRoot,null,new System.Threading.CancellationToken(true));}catch(OperationCanceledException){blocked=true;}
+   Check(blocked&&!Directory.Exists(cache),"cancel before download");
+   blocked=false;
+   try{importer.Inspect(pkgRoot,null,stop);}catch(FileNotFoundException e){blocked=e.Message.Contains("offline");}
+   Check(blocked&&importer.Installed==null,"offline tool required");
+   string zip=Path.Combine(cache,"pkg-to-anyps5-v0.2.5-windows-x86_64.zip");
+   File.WriteAllBytes(zip,new byte[300883]);blocked=false;
+   try{PkgTool.Ensure(cache,false,null,stop);}catch(InvalidDataException){blocked=true;}catch(IOException){blocked=true;}
+   Check(blocked&&Directory.GetDirectories(cache).Length==0,"wrong package reader digest");
    var report=ArchiveReport.Scan(skeleton,null);
    Check(!report.Complete&&report.Unavailable==32&&report.Details.Count==32,"absent CAS");
    bool rejected=false;

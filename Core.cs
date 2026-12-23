@@ -20,7 +20,7 @@ using Microsoft.Win32;
 [assembly: AssemblyFileVersion("1.0.0.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.0.0-rc.1")]
+[assembly: AssemblyInformationalVersion("1.0.0-rc.2")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -273,7 +273,7 @@ public static class Core {
    string path=Path.GetFullPath(selection);
    if(!Directory.Exists(path)){
     string ext=Path.GetExtension(path).ToLowerInvariant();
-    if(ext==".pkg"){error="PKG non supportato. Scegli la cartella già estratta con eboot.bin.";return "";}
+    if(ext==".pkg"){error="Seleziona Importa PKG e scegli un file .pkg esistente.";return "";}
     if(ext==".zip"||ext==".rar"||ext==".7z"){error="Estrai prima l’archivio e seleziona la cartella con eboot.bin.";return "";}
     if(!String.Equals(Path.GetFileName(path),"eboot.bin",StringComparison.OrdinalIgnoreCase)||!File.Exists(path))return "";
     path=Path.GetDirectoryName(path);
@@ -287,7 +287,7 @@ public static class Core {
    if(copies.Length==1)return copies[0];
    if(copies.Length>1){error="Più copie trovate. Scegli la cartella esatta o il suo eboot.bin.";return "";}
    error=Directory.EnumerateFiles(path,"*.pkg",SearchOption.TopDirectoryOnly).Any()?
-    "Qui ci sono pacchetti PKG. Serve una copia già estratta con eboot.bin.":
+    "Rilevato un pacchetto. Scegli Importa PKG e seleziona il file principale.":
     "eboot.bin non trovato. Scegli la cartella che contiene Data, Patch e sce_sys.";
   }catch(IOException){error="Lettura non riuscita. Controlla il percorso della cartella.";}
    catch(UnauthorizedAccessException){error="Accesso negato. Scegli una cartella locale accessibile.";}
@@ -466,7 +466,7 @@ public static class Core {
   progress("Scarico "+p.Engine+" per "+p.Upscale+" da GitHub…");
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.0.0-rc.1";req.Timeout=60000;req.ReadWriteTimeout=60000;
+   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.0.0-rc.2";req.Timeout=60000;req.ReadWriteTimeout=60000;
    using(var resp=(HttpWebResponse)req.GetResponse()){
     string host=resp.ResponseUri.Host.ToLowerInvariant();
     if(resp.ResponseUri.Scheme!="https"||(host!="github.com"&&!host.EndsWith(".githubusercontent.com")))throw new IOException("Origine del pacchetto non valida.");

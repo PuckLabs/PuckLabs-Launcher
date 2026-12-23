@@ -2,7 +2,7 @@
 param([string] $AdlxRoot, [switch] $Test, [switch] $Package)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$version='1.0.0-rc.1'
+$version='1.0.0-rc.2'
 $edition=if($AdlxRoot){'local'}else{'win-x64'}
 $out=Join-Path $PSScriptRoot "artifacts\$edition"
 $obj=Join-Path $out 'obj'
@@ -19,7 +19,7 @@ $ui=@('/r:System.Web.Extensions.dll','/r:System.IO.Compression.dll','/r:System.I
 $assets=@('official.json','duy.json','hashes.tsv','duy.tsv','ranges.txt','cas-map.tsv','cas-extra.tsv','textures.tsv','ebx.tsv','crowd.tsv','mesh.tsv','images.tsv','Main.xaml')
 $resources=@("/resource:$out\hw.sha,hw.sha")
 foreach ($file in $assets){$resources+="/resource:$file,$file"}
-$source=@('Core.cs','DesktopMode.cs','Telemetry.cs','Archives.cs','Main.cs','Diagnostics.cs','Custom.cs','Benchmark.cs','BenchPanel.cs','Health.cs','Recovery.cs','TextureRecovery.cs','EbxRecovery.cs','CrowdRecovery.cs','MeshRecovery.cs','ImageRecovery.cs','Playable.cs')
+$source=@('Core.cs','DesktopMode.cs','Telemetry.cs','Archives.cs','Main.cs','Diagnostics.cs','Custom.cs','Benchmark.cs','BenchPanel.cs','Health.cs','Recovery.cs','TextureRecovery.cs','EbxRecovery.cs','CrowdRecovery.cs','MeshRecovery.cs','ImageRecovery.cs','Playable.cs','PkgImport.cs','PkgTool.cs','PkgPanel.cs')
 Push-Location -LiteralPath $PSScriptRoot
 try{
  & $compiler @flags @ui @resources /target:winexe "/out:$exe" @source

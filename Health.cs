@@ -31,7 +31,8 @@ partial class Launcher {
   T("HPendingNote").Text=valid?report.Mismatches+" risorse con impronta diversa":known?"Controllo incompleto":"Da misurare sulla copia attiva";
   T("HFoot").Text=known?"Controllo mirato dei CAS    ·    La barra più lunga indica il residuo maggiore. Gli zeri da soli non dimostrano un danno.":"PPSA34063    /    01.003.001    ·    Nessun dato di gioco viene inviato online.";
   T("HEmpty").Text=game?"Verifica i file di questa installazione":"Scegli una copia del gioco";
-  T("HHelp").Text=game?"Premi Verifica CAS per esaminare le 62 zone note in sola lettura.":"Trascina qui la cartella estratta o eboot.bin. I file PKG non sono supportati.";
+  T("HHelp").Text=game?"Premi Verifica CAS per esaminare le 62 zone note in sola lettura.":"Trascina il PKG principale in chiaro, la cartella estratta oppure eboot.bin.";
+  B("PkgHealth").Visibility=game?Visibility.Visible:Visibility.Collapsed;
   Get<StackPanel>("PickActions").Visibility=game?Visibility.Collapsed:Visibility.Visible;
   Get<StackPanel>("EmptyHealth").Visibility=known?Visibility.Collapsed:Visibility.Visible;
   T("HRepair").Text=recoveryGame==p.Game&&recoveryResult.Length>0?recoveryResult+"\nApri i risultati per il rapporto. La copia attiva è rimasta invariata.":
