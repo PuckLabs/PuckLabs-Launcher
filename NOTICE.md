@@ -1,6 +1,6 @@
 # Note tecniche e dipendenze
 
-PuckLabs è un launcher indipendente. La numerazione 1.1.2 riguarda esclusivamente il launcher. Il controllo della copia locale riconosce l’identificativo `PPSA34063` con versione `01.003.001`. Altre versioni richiedono indici e verifiche dedicati.
+PuckLabs è un launcher indipendente. La numerazione 1.1.3 riguarda esclusivamente il launcher. Il controllo della copia locale riconosce l’identificativo `PPSA34063` con versione `01.003.001`. Altre versioni richiedono indici e verifiche dedicati.
 
 ## Pubblicare un aggiornamento
 

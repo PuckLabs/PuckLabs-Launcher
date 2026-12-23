@@ -177,12 +177,18 @@ partial class Launcher {
   }
   bool resume=AutoNow;p.Game=next;chosenLog="";changed=true;BeginPlan(resume);Draw();
  }
- void Ice4K(bool trial=false){
-  if(busy||!c.Radeon||!c.Fast)return;
-  var next=Setup.Preset(c,3);
-  next.Game=trial?Core.Trial:p.Game;next.Auto=p.Auto;next.LocalUhd(c);next.TemporaryUhd=DesktopMode.Suitable(c)&&DesktopMode.OffersUhd(c);
-  next.Check(c);p=next;selected=3;changed=true;chosenLog="";Draw();
-  Hint(0);
+ void Ice4K(bool trial=false,bool replay=false){
+  if(busy||!Setup.OffersReplay4K(c))return;
+  p=Setup.IceProfile(c,trial?Core.Trial:p.Game,p.Auto,replay);
+  selected=replay?-1:3;changed=true;chosenLog="";Draw();
+  if(replay&&p.CanShowUhd60(c))Hint(5);
+ }
+ void DrawIce(){
+  bool available=Setup.OffersReplay4K(c);
+  B("Replay4K").Visibility=B("Ice4K").Visibility=available?Visibility.Visible:Visibility.Collapsed;
+  bool ready=available&&p.CanShowUhd60(c);
+  Paint(B("Ice4K"),ready&&p.MatchesIce(false));
+  Paint(B("Replay4K"),ready&&p.MatchesIce(true));
  }
  void Alter(){if(rendering)return;changed=true;selected=-1;Draw();}
  string AfState(){return c.AF==2?"attivo a livello globale":c.AF==1?"spento a livello globale":c.AF==0?"non supportato":c.AF==-2?"rilevamento…":"stato non disponibile";}
@@ -191,10 +197,13 @@ partial class Launcher {
   helpAction=action;T("HelpTitle").Text=title;T("Help").Text=text;B("HelpButton").Content=action;
  }
  void Hint(int which){
+  if((which==0||which==5)&&p.Height==2160&&p.Full&&c.Hz<59){
+   Tip("Frequenza dello schermo","Per visualizzare 60 FPS imposta almeno 60 Hz in Windows e ripeti il rilevamento in Sistema.");return;
+  }
   if(which==6&&c.Radeon&&p.Fifo){Tip("FIFO e AFMF","Stai usando FIFO a 60 FPS. Per provare AFMF imposta 60 FPS standard e verifica l’indicatore in Adrenalin. Lo stato globale del driver non conferma l’attivazione in partita.","Apri Adrenalin");return;}
   if(which==6&&c.Radeon){Tip("AMD Fluid Motion Frames","AFMF "+AfState()+". Per NHL scegli schermo intero e VSync disattivato. In Adrenalin controlla il profilo di kyty_emulator.exe. Lo stato globale non garantisce frame generati in partita.","Apri Adrenalin");return;}
   if(which==6&&c.RTX){Tip("DLSS Frame Generation","Richiede DLSS e una RTX 40 o 50. Per 3× e 4× serve la serie 50. Richiede la pianificazione GPU con accelerazione hardware (HAGS). Il driver decide quali modalità sono utilizzabili.");return;}
-  if(which==5&&p.UnlockScenes){Tip("Replay e panchina","Prova fino a 60 FPS anche nei replay, in panchina e nei menu. Il carico aumenta. Se noti scatti o variazioni di velocità, torna a 60 FPS con FIFO standard.","Vedi sessioni");return;}
+  if(which==5&&p.UnlockScenes){Tip("Replay e panchina","Prova fino a 60 FPS anche nei replay, in panchina e nei menu. In Be a Pro il gioco si è chiuso dopo «Finish Game». Prima di provare, crea una copia dei salvataggi in Sessioni.","Vedi sessioni");return;}
   if(which==4){Tip("Nitidezza RCAS","Il filtro agisce sull’immagine finale, quando il percorso di presentazione lo supporta. Parti da 10–20%. Un valore alto può creare aloni sulle linee della pista.");return;}
   if((which==5||which==0&&!p.TemporaryUhd&&!(p.Height==2160&&DesktopMode.Suitable(c)))&&p.Fifo){Tip("Sincronizzazione FIFO","I fotogrammi attendono il ciclo del display. La latenza dei comandi può cambiare. Per disattivare FIFO scegli 60 FPS in Obiettivo in partita.","Vedi sessioni");return;}
   if(which==5){Tip("Ritmo dei fotogrammi","Inizia con 60 FPS. Le opzioni 120 e 144 chiedono una frequenza più alta all’emulatore e possono rendere il ritmo meno uniforme. Il menu può restare a 30 FPS.");return;}
@@ -220,8 +229,7 @@ partial class Launcher {
    T("Headline").Text=c.Name+"    ·    "+c.Arch+"    ·    "+c.Memory(c.VRAM);
    T("Headline").MaxWidth=695;T("Headline").TextTrimming=TextTrimming.CharacterEllipsis;T("Headline").HorizontalAlignment=HorizontalAlignment.Left;
    T("Screen").Text=c.W+" × "+c.H+"    /    "+c.Hz+" Hz";
-   B("Ice4K").Visibility=c.Radeon&&c.Fast&&c.VRAM>=15360?Visibility.Visible:Visibility.Collapsed;
-   Paint(B("Ice4K"),(!DesktopMode.Suitable(c)||p.TemporaryUhd)&&p.Upscale=="FSR 2"&&p.Fifo&&p.Height==2160&&p.Quality==0&&p.ScalePct==0&&p.Sharp==Setup.IceSharp&&!p.UnlockScenes&&p.Full&&!p.DeferLateFlip&&p.PrebuildSeconds==60);
+   DrawIce();
    T("Val1").Text=p.Size+(p.Height==2160?"   ·   4K":p.Height==1440?"   ·   QHD":"   ·   Full HD");
    T("Val2").Text=p.Upscale;
    T("Val3").Text=p.Upscale=="Nativo"?"100%   ·   Nativo":new[]{"Qualità   ·   67%","Bilanciata   ·   59%","Prestazioni   ·   50%"}[p.Quality];
@@ -275,6 +283,7 @@ partial class Launcher {
    if(p.Upscale=="FSR 2")targets.Insert(2,"60 FPS   ·   FIFO + Replay   ·   Test");
    Pop(b,targets.ToArray(),i=>{
     p.UnlockScenes=i==2&&p.Upscale=="FSR 2";
+    p.MatchReplayTiming();
     p.Fifo=p.UnlockScenes||(i==1&&p.SupportsFifo());
     p.Fps=targets[i].StartsWith("120")?120:targets[i].StartsWith("144")?144:60;
     Alter();Hint(5);
@@ -404,6 +413,18 @@ partial class Launcher {
    string warning=(Core.LimitedMemory(mb)?"RAM fisica residua    "+GiB(mb)+"\n":"")+(Core.LimitedCommit(commit)?"Memoria impegnabile residua    "+GiB(commit)+" (consigliati 28 GB)\n":"");
    if(warning!=""&&!Confirm(warning+"\nPer ridurre il rischio di blocchi, chiudi prima gli altri giochi. Vuoi avviare NHL comunque?"))return;
   }
+  if(play&&!direct&&p.UnlockScenes){
+   bool saves=Directory.Exists(Path.Combine(Core.Run(p),"_SaveData"));
+   string question="Replay sperimentale. In Be a Pro il gioco si è chiuso dopo «Finish Game» senza salvare il risultato.";
+   if(saves)question+="\n\nPer creare prima una copia della carriera scegli No e poi «Crea copia dei salvataggi».";
+   if(!Confirm(question+"\n\nAvviare comunque con i replay sbloccati?")){
+    if(saves)Go(3);
+    return;
+   }
+  }
+  if(play&&!direct&&p.MatchesIce(true)&&!p.CanShowUhd60(c)&&!p.TemporaryUhd){
+   if(!Confirm("Il desktop attuale non permette di visualizzare il 4K a 60 FPS. Formato disponibile fino a "+Fit()+" @ "+c.Hz+" Hz. Avviare comunque con questo formato?"))return;
+  }
   if(play&&p.TemporaryUhd&&!DesktopMode.OffersUhd(c)){
    if(direct||!Confirm("Il display non offre il 4K a "+c.Hz+" Hz. Avviare a schermo intero sul desktop attuale? Il profilo salvato resterà invariato.")){
     Go(1);Tell("4K temporaneo indisponibile. Rileva lo schermo in Sistema o scegli Intero senza bordi.",true);return;
@@ -503,7 +524,7 @@ partial class Launcher {
   foreach(var z in new[]{1,2,3,5,6,7}){int i=z;On("Opt"+i,()=>Pick(i));B("Opt"+i).MouseEnter+=(o,e)=>Hint(i);}
   BindLanguage();BindDrop();BindPackage();BindHealth();BindBench();BindCustom();Get<Slider>("Sharp").ValueChanged+=(o,e)=>Adjust(1,e.NewValue);
   Get<Slider>("Sharp").MouseEnter+=(o,e)=>Hint(4);
-  On("Ice4K",()=>Ice4K());On("Restore",()=>Load());On("Save",()=>Store());
+  On("Ice4K",()=>Ice4K());On("Replay4K",()=>Ice4K(false,true));On("Restore",()=>Load());On("Save",()=>Store());
   On("Profile",()=>Pop(B("Profile"),new[]{ProfileLabel(1),ProfileLabel(2),ProfileLabel(3)},i=>Select(i+1),profile-1));
   On("HelpButton",()=>{var name=helpAction;if(name=="Usa 4K temporaneo"){p.TemporaryUhd=true;p.Full=true;p.Exact=false;Alter();Hint(7);}else if(name=="Apri Adrenalin")OpenAMD();else Go(name=="Vedi sessioni"?3:1);});
   On("Check",()=>Prepare(false));On("Play",()=>Prepare(true));On("Detect",()=>Detect());On("AMD",()=>OpenAMD());
@@ -563,7 +584,13 @@ partial class Launcher {
         p.UnlockScenes=true;p.Check(c);Draw();
         if(!T("Val5").Text.Contains("Replay")||!B("CTarget").Content.ToString().Contains("Replay")||AutoNow)
          throw new Exception("Replay mode "+code);
-        p.UnlockScenes=false;Draw();
+        Ice4K(false,true);
+        if(!p.MatchesIce(true)||B("Replay4K").Visibility!=Visibility.Visible||AutoNow)
+         throw new Exception("UHD replay profile "+code);
+        if(B("CLate").IsEnabled)throw new Exception("Unsafe deferred flip "+code);
+        Ice4K();
+        if(!B("CLate").IsEnabled)throw new Exception("Standard late flip selection "+code);
+        if(!p.MatchesIce(false))throw new Exception("UHD standard profile "+code);
        }
        var chart=new SessionInfo();
        chart.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");
@@ -574,6 +601,18 @@ partial class Launcher {
        allSamples=true;Plot(chart);
        if(!T("LastSample").Text.Contains("30"))throw new Exception("Full plot "+code);
        allSamples=false;
+       chart.Line("NHL27HITCHWHY t=16.10 dt=120.0ms rate=1 chg=350");
+       chart.Line("NHL27WHYSUM t=20.00 win=5.00 frames=188 slow=0 rate=1 mixed=0 dt=5000");
+       ShowDiagnosis(chart,"QA");
+       if(!T("DSceneMin").Text.Contains("30")||!T("DSceneMin").ToolTip.ToString().Contains("37")||!T("DChange").Text.EndsWith("1")||!diagnosis.Contains("120 ms"))
+        throw new Exception("Scene report "+code);
+       chart.Line("Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027");
+       chart.Line("Launcher exit=0x00000141");
+       ShowDiagnosis(chart,"QA");
+       if(diagDestination!=0||!T("DHeadline").Text.Contains("Finish Game")||!diagnosis.Contains("Finish Game True"))throw new Exception("Finish fault "+code);
+       ShowDiagnosis(null,"QA");
+       if(diagDestination!=3)throw new Exception("Stale destination "+code);
+       if(T("DSceneMin").Text!=""||T("DChange").Text!="")throw new Exception("Stale scene values "+code);
       }
       for(int i=0;i<tabs.Length;i++){Go(i);w.Measure(new Size(1050,754));w.Arrange(new Rect(0,0,1050,754));w.UpdateLayout();}
      }

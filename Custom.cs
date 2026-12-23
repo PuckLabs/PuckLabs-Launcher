@@ -71,7 +71,7 @@ partial class Launcher {
    changed=true;selected=-1;
    for(int i=0;i<5;i++)Paint(B("P"+i),false);
    if(!T("Summary").Text.Contains(UiLanguage.Tr("Modifiche non salvate")))T("Summary").Text+="   •   Modifiche non salvate";
-   Paint(B("Ice4K"),false);SliderLabels();
+   DrawIce();SliderLabels();
    if(page==0)Hint(4);RefreshBench();
   }finally{sliders=false;}
  }
@@ -85,10 +85,10 @@ partial class Launcher {
   B("CUpscale").Content=p.Upscale+"    ▾";
   B("CScreen").Content=T("Val7").Text+"    ▾";
   B("CTarget").Content=T("Val5").Text+"    ▾";
-  B("CPre").IsEnabled=B("CLate").IsEnabled=!p.Duy;
+  B("CPre").IsEnabled=!p.Duy;B("CLate").IsEnabled=!p.Duy&&!p.ReplayUhd();
   B("CPre").Content=p.Duy?"Default duy64":"Fino a "+p.PrebuildSeconds+" secondi    ▾";
   B("CLate").Content=p.Duy?"Default duy64":p.DeferLateFlip?"Attendi il ciclo    ▾":"Appena pronti    ▾";
-  T("CTip").Text=p.Duy?"La build sperimentale usa la preparazione standard.":p.DeferLateFlip?"Il recupero differito è sperimentale. Controlla le pause nella stessa arena.":p.PrebuildSeconds<60?"Una preparazione più breve può spostare alcune pause in partita.":"La preparazione finisce appena la cache è pronta. Il limite è di 60 secondi.";
+  T("CTip").Text=p.ReplayUhd()?"In 4K Replay uso il recupero standard. Attendere il ciclo può rallentare molto il gioco.":p.Duy?"La build sperimentale usa la preparazione standard.":p.DeferLateFlip?"Il recupero differito è sperimentale. Controlla le pause nella stessa arena.":p.PrebuildSeconds<60?"Una preparazione più breve può spostare alcune pause in partita.":"La preparazione finisce appena la cache è pronta. Il limite è di 60 secondi.";
   SliderLabels();
  }
  void BindCustom(){

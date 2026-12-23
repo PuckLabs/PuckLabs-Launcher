@@ -66,6 +66,21 @@ partial class Launcher {
   if(a.SceneSummary!=""){
    T("DAggregate").Text=T("DAggregate").Text.Replace("\nPicco","   ·   Picco")+"\n"+a.SceneSummary;
   }
+  const string minHelp="Minimo interno su finestre di circa 5 s dopo la prima fase di gioco. Include panchina, replay e menu a 30 FPS richiesti. Esclude i cambi di frequenza.";
+  const string changeHelp="Intervalli oltre 50 ms nel primo secondo dopo un cambio di frequenza richiesto dal gioco. Il conteggio parte dopo la prima fase di gioco e richiede i tempi del motore.";
+  string lowest=a.SceneMinWindows>0?"Min. scene 5 s   "+a.SceneMinFps.ToString("0.0")+" FPS":"";
+  string changes=a.ChangeOver50>0?"Cambi > 50 ms   "+a.ChangeOver50:"";
+  string timing="> 100 ms   "+a.ChangeOver100+"   ·   Picco   "+Ms(a.ChangePeak);
+  const string shortHelp="Campioni interni di circa 1 s dopo la prima fase di gioco, inclusi cambi, menu e replay. Il minimo su un secondo mobile sullo schermo può essere più basso.";
+  string shortMin=a.ShortSamples>0?"Min. 1 s   "+a.ShortMin.ToString("0.#")+" FPS":"";
+  string shortLine=shortMin+"   @ "+a.ShortMinTime.ToString("0")+" s   ·   < 30 FPS   "+a.ShortBelow30+" / "+a.ShortSamples;
+  string minDetail=lowest==""?"":lowest+"   /   "+a.SceneMinWindows+" campioni\n"+minHelp;
+  T("DSceneMin").Text=shortMin!=""?shortMin:lowest;
+  T("DSceneMin").ToolTip=shortMin!=""?shortLine+"\n"+shortHelp+(minDetail==""?"":"\n\n"+minDetail):minDetail==""?null:minDetail;
+  T("DSceneMin").Foreground=ColorOf((a.ShortBelow30>0||a.ChangeOver100>0||a.SceneMinWindows>0&&a.SceneMinFps<30)?"#FFB568":"#67F2D2");
+  T("DChange").Text=changes;
+  T("DChange").ToolTip=changes==""?null:changeHelp+"\n"+timing;
+  T("DChange").Foreground=ColorOf(a.ChangeOver100>0?"#FFB568":"#C6D5E4");
   T("DVideo").Text=a.MemSamples==0?"Nessun dato sul budget video.":a.Deficits==0?"Consumo entro il budget video in tutti i "+a.MemSamples+" campioni.":"Budget video superato in "+a.Deficits+" campioni su "+a.MemSamples+".\nEccesso massimo di "+a.Deficit.ToString("0")+" MB"+(a.Used<=a.Budget?". Ultimo dato nella norma.":".");
   T("DFormat").Text=a.Surface;
   T("DFormat").Foreground=ColorOf(a.UHDWindows==a.Turns&&a.Turns>0?"#67F2D2":"#C6D5E4");
@@ -108,6 +123,11 @@ partial class Launcher {
      note="Accesso alla memoria non valido (0xC0000005). Controlla gli archivi in Integrità. La causa esatta è da confermare.";
     }
     diagDestination=8;
+    if(a.FinishFault){
+     heading="Errore già osservato dopo «Finish Game»";
+     note="Il risultato potrebbe non essere stato salvato. Controlla la carriera. Per riprovare, scegli 60 FPS con FIFO senza Replay in Grafica.";
+     diagDestination=0;
+    }
    }
   }else if(a.Deficits>0){
    heading=a.Used>a.Budget?"Il budget video risulta ancora superato":"La memoria video è tornata entro il budget";
@@ -130,7 +150,7 @@ partial class Launcher {
   }
   T("DHeadline").ToolTip=a.TimingSource==""?null:a.TimingSource;
   T("DHeadline").Text=heading;T("DAdvice").Text=note;
-  B("DiagLink").Content=diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
+  B("DiagLink").Content=diagDestination==0?"Apri grafica":diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
   T("DRate").ToolTip="Media interna dopo il primo menu. Esclude avvio, menu e transizioni. Gli FPS ricevuti sul client vanno misurati in Moonlight.";
   T("DLate").ToolTip="Tempi a ritmo di gioco. Le finestre di circa 5 s sono abbinate entro 1 s. Il conteggio può essere parziale.";
   T("DRam").ToolTip="Il budget video è la memoria disponibile per NHL e varia con il carico degli altri programmi.";
@@ -138,19 +158,22 @@ partial class Launcher {
   var check=lastFolder==p.Game&&lastArchive!=null?lastArchive.Summary:"non esaminati";
   string code=System.Text.RegularExpressions.Regex.IsMatch(a.ExitCode??"",@"^0x[0-9A-Fa-f]{8}$")?a.ExitCode:"n.d.";
   diagnosis=String.Join("\r\n",new[]{
-   "PuckLabs 1.1.2   /   NHL 27   /   PPSA34063 01.003.001",
+   "PuckLabs 1.1.3   /   NHL 27   /   PPSA34063 01.003.001",
    "PC attuale   "+c.Cpu+"   "+c.Name+"   "+c.VRAM+" MiB VRAM   "+c.RAM+" MiB RAM   AVX2 "+c.AVX,
    "Desktop attuale   "+c.W+"x"+c.H+" @ "+c.Hz+" Hz",
    "Profilo selezionato adesso   "+p.Engine+"   "+p.Height+"p   "+p.Upscale+"   "+p.Fps+" FPS   FIFO "+p.Fifo,
    a.SessionSummary+(hitches==""?"":"\r\n"+(explanation+"\n"+hitches).Replace("\n","\r\n")),
    "CAS della copia selezionata   "+check,
    "Registro   "+(label.StartsWith("USB")?"USB precedente":"PuckLabs")+"   Uscita "+code+"   Lettura troncata "+a.Truncated,
-   "Access violation "+a.AccessViolation+"   Firma caricamento arena "+a.RepeatedLoadingFault+"   Risorsa danneggiata "+a.BrokenResource,
+   "Access violation "+a.AccessViolation+"   Firma caricamento arena "+a.RepeatedLoadingFault+"   Firma Finish Game "+a.FinishFault+"   Risorsa danneggiata "+a.BrokenResource,
    "Perdita dispositivo Vulkan "+a.DeviceLost+"   Errore fatale "+a.FatalError+"   Eccessi VRAM "+a.Deficits+"   Picco VRAM "+a.MaxVram+" MiB",
+   shortMin==""?null:shortLine+"\r\n"+shortHelp,
+   lowest==""?null:minDetail.Replace("\n","\r\n"),
+   changes==""?null:changes+"   /   "+timing+"\r\n"+changeHelp,
    "Cambi di frequenza   "+a.TransitionPairs+"   > 50 ms   "+a.TransitionOver50+"   Max   "+Ms(a.TransitionPeak),
    "Campioni azione "+a.Turns+"   In UHD "+a.UHDWindows+"   Picco "+Ms(a.ActionPeak)+"   Errori pipeline "+a.Failed,
    "Errori da specificare a parte   arena, squadre, modalità e momento del crash."
-  });
+  }.Where(row=>row!=null));
  }
 }
 }

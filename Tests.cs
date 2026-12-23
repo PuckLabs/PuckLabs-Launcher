@@ -87,7 +87,77 @@ class TestBench{
    Check(other.UHDWindows==0&&other.SmallWindows==1,"exclude altered widescreen format "+invalid);
   }
  }
+ static void SceneTelemetryTests(){
+  var s=new SessionInfo();
+  s.Line("NHL27WHYSUM t=5.00 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+  s.Line("NHL27WHYSUM t=10.00 win=5.00 frames=125 slow=0 rate=1 mixed=0 dt=5000");
+  s.Line("NHL27WHYSUM t=15.00 win=5.00 frames=267 slow=0 rate=0 mixed=1 dt=5000");
+  s.Line("NHL27WHYSUM t=20.00 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=4800");
+  s.Line("NHL27HITCHWHY t=20.41 dt=233.1ms rate=1 chg=101");
+  Check(s.SceneMinWindows==0&&s.ChangeOver50==0&&s.ChangePeak==0,"wait for a complete action interval after startup");
+  s.Line("NHL27WHYSUM t=25.00 win=5.00 frames=297 slow=0 rate=0 mixed=0 dt=5000");
+  foreach(string suffix in new[]{""," chg=-1"," chg=1001"," chg=12bad"," chg=10.1"," chg=12345678901234567890"})
+   s.Line("NHL27HITCHWHY t=26.10 dt=112.2ms rate=1"+suffix);
+  s.Line("NHL27HITCHWHY t=26.15 dt=50ms rate=1 chg=0");
+  Check(s.ChangeOver50==0,"ignore bad change ages, gaps outside one second and exact 50 ms");
+  s.Line("NHL27HITCHWHY t=26.25 dt=100ms rate=1 chg=1000");
+  s.Line("NHL27HITCHWHY t=26.40 dt=100.1ms rate=0 chg=0");
+  s.Line("NHL27HITCHWHY t=26.40 dt=100.1ms rate=0 chg=0");
+  s.Line("NHL27HITCHWHY t=26.38 dt=240.1ms rate=0 chg=130");
+  Check(s.ChangeOver50==2&&s.ChangeOver100==1&&s.ChangePeak==100.1,"rate changes in both directions, strict thresholds and distinct timestamps");
+  s.Line("NHL27WHYSUM t=30.00 win=5.00 frames=299 slow=0 rate=1 mixed=0 dt=5000");
+  s.Line("NHL27WHYSUM t=35.00 win=5.00 frames=3300 slow=0 rate=1 mixed=0 dt=5000");
+  s.Line("NHL27WHYSUM t=40.00 win=5.00 frames=30 slow=0 rate=1 mixed=1 dt=5000");
+  s.Line("NHL27WHYSUM t=45.00 win=5.00 frames=183 slow=0 rate=1 mixed=0 dt=5001");
+  s.Line("NHL27WHYSUM t=45.00 win=5.00 frames=1 slow=0 rate=1 mixed=0 dt=5001");
+  s.Line("NHL27WHYSUM t=50.00 win=5.00 frames=120 slow=0 rate=1 mixed=0 dt=5001x");
+  s.Line("NHL27FPS t=25 frame=800 fps=7.0");
+  s.Line("NHL27FPS t=52 frame=1600 fps=30.0");
+  s.Line("NHL27FPS t=53 frame=1630 fps=29.9");
+  s.Line("NHL27FPS t=53 frame=1630 fps=28.0");
+  s.Line("NHL27FPS t=55 frame=1691 fps=0.1oops");
+  s.Line("NHL27FPS t=56 frame=1751 fps=60.0");
+  Check(s.ShortSamples==3&&s.ShortBelow30==1&&s.ShortMin==29.9&&s.ShortMinTime==53&&s.LastFps==60,"short samples include transitions, exclude boot and duplicate or corrupt ticks");
+  var fast=new SessionInfo();
+  fast.Line("NHL27WHYSUM t=5 win=5.00 frames=150 slow=0 rate=1 mixed=0 dt=5000");
+  fast.Line("NHL27WHYSUM t=10 win=5.00 frames=720 slow=0 rate=0 mixed=0 dt=5000");
+  fast.Line("NHL27HITCHWHY t=10.30 dt=101ms rate=1 chg=205");
+  fast.Line("NHL27WHYSUM t=15 win=5.00 frames=150 slow=0 rate=1 mixed=0 dt=5000");
+  Check(fast.ChangeOver50==1&&fast.SceneMinWindows==1&&fast.SceneMinFps==30,"gameplay above 66 FPS enables scene timing");
+  Check(s.SceneMinWindows==2&&Math.Abs(s.SceneMinFps-183000.0/5001)<0.00001,"minimum of complete rate 1 intervals uses exact milliseconds");
+ }
  static void IceTests(Card c,Setup p,BenchPlan plan,string storage){
+  SceneTelemetryTests();
+  var replay=Setup.IceProfile(c,p.Game,false,true);
+  var standard=Setup.IceProfile(c,p.Game,true,false);
+  var opts=replay.Env(c);
+  Check(replay.MatchesIce(true)&&!standard.MatchesIce(true)&&standard.MatchesIce(false)&&!replay.MatchesIce(false),"separate UHD buttons");
+  Check(!replay.Auto&&replay.Game==p.Game&&replay.TemporaryUhd==standard.TemporaryUhd&&replay.InternalW==2259&&replay.InternalH==1271,"balanced UHD replay dimensions and user options");
+  Check(opts["KYTY_NHL_RES_SCALE"]=="0.8824"&&opts["KYTY_FORCE_FLIP_RATE"]=="0"&&opts["KYTY_FSR_SHARPNESS"]=="0.15"&&opts["KYTY_DLSSG"]=="0"&&opts["KYTY_READBACK_QUEUE"]=="0"&&!plan.Matches(replay),"replay GPU settings and opt-in");
+  var late=replay.Copy();
+  late.DeferLateFlip=true;
+  bool badTiming=false;try{late.Env(c);}catch(Exception){badTiming=true;}
+  Check(badTiming,"reject conflicting replay timing");
+  late.MatchReplayTiming();
+  Check(!late.DeferLateFlip&&!late.Env(c).ContainsKey("KYTY_LATE_FLIP_NOW")&&late.MatchesIce(true),"restore standard late flip for UHD Replay");
+  late.SetHeight(1440,c);late.DeferLateFlip=true;late.MatchReplayTiming();
+  Check(late.DeferLateFlip,"preserve lower resolution trials");
+  late.SetHeight(2160,c);
+  Check(!late.DeferLateFlip&&late.UnlockScenes,"clear late flip on resolution change");
+  var otherTiming=standard.Copy();otherTiming.DeferLateFlip=true;otherTiming.MatchReplayTiming();
+  Check(otherTiming.Env(c)["KYTY_LATE_FLIP_NOW"]=="0","leave standard experimental setting alone");
+  var display=new Card{Known=true,W=1920,H=1080,Hz=60};
+  var checkScreen=replay.Copy();checkScreen.TemporaryUhd=false;
+  Check(!checkScreen.CanShowUhd60(display),"do not mark downsampled output as UHD");
+  checkScreen.TemporaryUhd=true;
+  Check(checkScreen.CanShowUhd60(display),"temporary desktop requested");
+  display.Hz=30;Check(!checkScreen.CanShowUhd60(display),"low refresh even with temporary desktop");
+  checkScreen.TemporaryUhd=false;display.W=7680;display.H=2160;
+  Check(!checkScreen.CanShowUhd60(display),"low refresh even on UHD");
+  display.Hz=240;Check(checkScreen.CanShowUhd60(display),"usable centered UHD output");
+  replay.ScalePct=64;Check(!replay.MatchesIce(true),"custom scaling clears preset");
+  var small=Card.Parse("SYS|i9|32508|1920|1080|240|1\nGPU|AMD Radeon RX 7800 XT|1002|12288|2450");
+  Check(!Setup.OffersReplay4K(small)&&!Setup.IceProfile(small,p.Game,true,true).UnlockScenes,"replay preset guard");
   var q=p.Copy();var env=q.Env(c);
   Check(Core.ProfileSetup(c,3).Sharp==Setup.IceSharp&&Core.ProfileSetup(c,1).Sharp==0,"local UHD profile, manual slot defaults");
   Check(q.Sharp==15&&env["KYTY_FSR1"]=="1"&&env["KYTY_FSR_SHARPNESS"]=="0.15"&&q.InternalH==1440&&q.InternalW==2560,"UHD local sharpening");
@@ -292,6 +362,21 @@ class TestBench{
    }
    var exit=new SessionInfo();exit.Line("Launcher exit=0xc0000005");
    Check(exit.AccessViolation&&!exit.DeviceLost&&exit.ExitCode=="0xC0000005","exit only");
+   const string finishLine="Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027";
+   var finishFault=new SessionInfo();finishFault.Line(finishLine);finishFault.Line("Launcher exit=0x00000141");
+   Check(finishFault.HasFault&&finishFault.AccessViolation&&finishFault.FinishFault&&!finishFault.RepeatedLoadingFault&&!finishFault.DeviceLost,"Be a Pro finish signature survives launcher exit");
+   foreach(string near in new[]{finishLine.Replace("type=1","type=2"),finishLine.Replace("3221225477","0xC0000005"),
+     finishLine.Replace("300f4484","300f4485"),finishLine.Replace("access=1","access=0"),finishLine.Replace("0027","0028"),
+     finishLine+"0","prefix "+finishLine,"Launcher exit=0xC0000005"}){
+    var unrelated=new SessionInfo();unrelated.Line(near);
+    Check(unrelated.AccessViolation&&!unrelated.FinishFault,"unrelated access violation "+near);
+   }
+   var arenaFault=new SessionInfo();
+   arenaFault.Line("Unhandled host exception: type=1 code=3221225477 pc=0x00000009200042cb access=1 address=0x00000010241d0000");
+   arenaFault.Line("size=000000000020d044");
+   Check(arenaFault.RepeatedLoadingFault&&!arenaFault.FinishFault,"arena load signature is distinct");
+   arenaFault.Line(finishLine);
+   Check(arenaFault.FinishFault&&!arenaFault.RepeatedLoadingFault,"suppress arena advice after a finish fault");
    var mixedError=new SessionInfo();mixedError.Line("Broken data");mixedError.Line("Fatal error: allocation");mixedError.Line("Launcher exit=0x00000000");
    Check(mixedError.BrokenResource&&mixedError.FatalError&&mixedError.HasFault&&mixedError.ExitCode=="0x00000000","zero exit preserves faults");
    var clean=new SessionInfo();clean.Line("Launcher exit=0x00000000");

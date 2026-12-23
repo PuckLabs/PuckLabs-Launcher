@@ -54,8 +54,10 @@ public class SessionInfo {
  public bool DeviceLost {get;private set;}
  public bool FatalError {get;private set;}
  public bool HasFault {get{return DeviceLost||FatalError||BrokenResource||AccessViolation||Issue!=""||(ExitCode!=""&&ExitCode!="0x00000000");}}
- bool seenLoadingSite,seenLoadingSize;
- public bool RepeatedLoadingFault { get {return AccessViolation&&seenLoadingSite&&seenLoadingSize;} }
+ const string FinishSignature="Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027";
+ bool seenLoadingSite,seenLoadingSize,seenFinishSite;
+ public bool FinishFault { get {return AccessViolation&&seenFinishSite;} }
+ public bool RepeatedLoadingFault { get {return AccessViolation&&!FinishFault&&seenLoadingSite&&seenLoadingSize;} }
  public double Applied=-1,RCAS=-1;
  public string Filters{get{
   var a=Applied>=0?"Scala motore "+Applied.ToString("0.####"):"";
@@ -104,6 +106,23 @@ public class SessionInfo {
  bool action,transition;
  public int TransitionPairs,TransitionOver50;
  public double TransitionPeak;
+ // Requested rate 1 includes menus, the bench and replays, even when
+ // presentation is unlocked. Do not label every such window as bench time.
+ public int SceneMinWindows,ChangeOver50,ChangeOver100;
+ public int ShortSamples,ShortBelow30;
+ public double ShortMin,ShortMinTime;
+ double lastShort=-1;
+ // FPS ticks are sampled approximately once a second by the engine.
+ // Keep transitions and menus here, independent of the clean 5 s windows.
+ void ShortWindow(double t,double fps){
+  if(firstPlayEnd<0||t<firstPlayEnd+1||t<=lastShort||fps<0||fps>159)return;
+  lastShort=t;
+  if(ShortSamples++==0||fps<ShortMin){ShortMin=fps;ShortMinTime=t;}
+  if(fps<30)ShortBelow30++;
+ }
+ public double SceneMinFps,ChangePeak;
+ bool menuBeforePlay;
+ double firstPlayEnd=-1,lastTimedWindow=-1,lastChangeHitch=-1;
  public sealed class HitchCounts {
   public int Pipeline,Reads,Queue;
   public bool Any {get{return Pipeline>0||Reads>0||Queue>0;}}
@@ -117,11 +136,29 @@ public class SessionInfo {
  static readonly Regex Upscaling=new Regex(@"^NHL27(FSR4|XESS|DLSS) status=(failed|presented|created|dispatched|unsupported|rejected)");
  static readonly Regex Source=new Regex(@" provider=(.{1,120}?) render=\d+x\d+ display=");
  static readonly Regex FG=new Regex(@"^NHL27FG: stats .*?\bmulti=(\d+)");
- static readonly Regex Rate=new Regex(@"^NHL27WHYSUM t=([\d.]+) win=([\d.]+) frames=(\d+) slow=\d+ rate=(\d+) mixed=(\d+)");
- static readonly Regex Tick=new Regex(@"^NHL27FPS t=\d+ frame=\d+ fps=([\d.]+)");
+ static readonly Regex Rate=new Regex(@"^NHL27WHYSUM t=([0-9]{1,10}(?:\.[0-9]{1,3})?) win=([0-9]{1,6}(?:\.[0-9]{1,3})?) frames=([0-9]{1,8}) slow=[0-9]{1,8} rate=([012]) mixed=([01])(?: dt=([0-9]{1,8}))?(?:\s|$)");
+ static readonly Regex Tick=new Regex(@"^NHL27FPS t=([0-9]{1,10}) frame=[0-9]{1,12} fps=([0-9]{1,3}(?:\.[0-9]{1,3})?)(?:\s|$)");
  static readonly Regex PeakRx=new Regex(@"^NHL27FRAMETIME t=([\d.]+) .*?max=([\d.]+)ms .*?over50=(\d+)");
  static readonly Regex Pipeline=new Regex(@"^NHL27PIPEFIRST .*? ms=([\d.]+)");
- static readonly Regex Hitch=new Regex(@"^NHL27HITCHWHY t=(\d+(?:\.\d+)?) dt=(\d+(?:\.\d+)?)ms(?: rate=(\d+))?(?: |$)");
+ static readonly Regex Hitch=new Regex(@"^NHL27HITCHWHY t=([0-9]{1,10}(?:\.[0-9]{1,3})?) dt=([0-9]{1,9}(?:\.[0-9]{1,3})?)ms(?: rate=([012])(?: chg=([0-9]{1,4}))?)?(?:\s|$)");
+ void SceneWindow(Match m){
+  if(!m.Groups[6].Success||m.Groups[5].Value!="0"||changeInWindow)return;
+  double end=Number(m.Groups[1]),win=Number(m.Groups[2]),count=Number(m.Groups[3]),ms=Number(m.Groups[6]);
+  // Use dt in milliseconds. The two-decimal win is only a cross-check.
+  // Gameplay can run at 120/144. The scene override only targets 60.
+  int ceiling=m.Groups[4].Value=="0"?159:66;
+  if(end<=lastTimedWindow||ms<4500||ms>5500||Math.Abs(win*1000-ms)>=20||
+     end*1000+10<ms||count<=0||count*1000>ms*ceiling)return;
+  lastTimedWindow=end;
+  if(m.Groups[4].Value=="0"){
+   if(menuBeforePlay&&firstPlayEnd<0)firstPlayEnd=end;
+  }else if(m.Groups[4].Value=="1"){
+   menuBeforePlay=true;
+   if(firstPlayEnd<0||end-ms/1000.0<firstPlayEnd-0.011)return;
+   double fps=count*1000.0/ms;
+   if(SceneMinWindows++==0||fps<SceneMinFps)SceneMinFps=fps;
+  }
+ }
  // A timing is a scalar or a+b+c/count/peak. Count each category at most
  // once per frame. The categories can overlap, so they are never added.
  static readonly Regex WaitField=new Regex(@" (d_pipe|g_read|q_wait)=(\d+(?:\.\d+)?)(?:\+(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)/\d+/\d+(?:\.\d+)?)?(?= |$)");
@@ -145,7 +182,20 @@ public class SessionInfo {
   string rate=header.Groups[3].Value;
   var counts=rate=="1"?SceneHitches:rate=="0"&&seenMenu?PlayHitches:null;
   if(counts==null)return;
-  if(rate=="0")gaps.Add(Number(header.Groups[1]),dt);
+  double end=Number(header.Groups[1]);
+  if(rate=="0")gaps.Add(end,dt);
+  // chg is the age in ms of the last requested-rate change at the
+  // end of the gap. A frame can start before that change. Count the
+  // first second only, without comparing the two log clock origins.
+  if(firstPlayEnd>=0&&header.Groups[4].Success&&end>lastChangeHitch&&
+     end>lastTimedWindow&&dt<=(end-firstPlayEnd+0.011)*1000){
+   double age=Number(header.Groups[4]);
+   if(age<=1000&&end-age/1000.0>=firstPlayEnd-0.011){
+    lastChangeHitch=end;ChangeOver50++;
+    if(dt>100)ChangeOver100++;
+    ChangePeak=Math.Max(ChangePeak,dt);
+   }
+  }
   if(pipe>25)counts.Pipeline++;
   if(read>25)counts.Reads++;
   if(queue>25)counts.Queue++;
@@ -189,6 +239,7 @@ public class SessionInfo {
    session.FatalError|=fatal;
    session.BrokenResource|=broken;
    session.AccessViolation|=access;
+   if(access&&host&&line==FinishSignature)session.seenFinishSite=true;
    if(access&&host&&line.IndexOf("pc=0x00000009200042cb access=1 address=0x00000010241d0000",ci)>=0)session.seenLoadingSite=true;
    if(lost)session.Issue="Vulkan ha perso il dispositivo.";
    else if(access&&!session.DeviceLost)session.Issue="Accesso alla memoria non valido    ·    0xC0000005";
@@ -217,8 +268,10 @@ public class SessionInfo {
   else if(line.StartsWith("NHL27FSR version=1 status=fallback"))RCAS=-1;
   else if(line.StartsWith("NHL27FLIPRATE:")&&line.Contains("rate=0 -> 1")){
    seenMenu=true;ScenesUnlocked=line.Contains("(flips at rate 0)");
+   if(line=="NHL27FLIPRATE: handle=1 rate=0 -> 1"||line.StartsWith("NHL27FLIPRATE: handle=1 rate=0 -> 1 ",StringComparison.Ordinal))menuBeforePlay=true;
   }
   else if((m=Rate.Match(line)).Success){
+   SceneWindow(m);
    windowTime=Number(m.Groups[1]);gaps.Window(windowTime,Number(m.Groups[2]));
    bool play=m.Groups[4].Value=="0",mixed=m.Groups[5].Value!="0";
    if(!play)seenMenu=true;
@@ -245,7 +298,7 @@ public class SessionInfo {
    }
    changeInWindow=false;Pair();
   }else if((m=Tick.Match(line)).Success){
-   LastFps=Number(m.Groups[1]);Total+=LastFps;Samples++;Recent.Enqueue(LastFps);if(Recent.Count>60)Recent.Dequeue();
+   LastFps=Number(m.Groups[2]);ShortWindow(Number(m.Groups[1]),LastFps);Total+=LastFps;Samples++;Recent.Enqueue(LastFps);if(Recent.Count>60)Recent.Dequeue();
   }else if((m=PeakRx.Match(line)).Success){
    frameTime=Number(m.Groups[1]);frameMax=Number(m.Groups[2]);late=(int)Number(m.Groups[3]);
    Peak=Math.Max(Peak,frameMax);Over50+=late;Pair();

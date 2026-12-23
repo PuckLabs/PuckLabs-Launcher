@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.1.2.0")]
-[assembly: AssemblyFileVersion("1.1.2.0")]
+[assembly: AssemblyVersion("1.1.3.0")]
+[assembly: AssemblyFileVersion("1.1.3.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.1.2")]
+[assembly: AssemblyInformationalVersion("1.1.3")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -130,11 +130,31 @@ public class Setup {
   Fifo=c.Radeon;
   if(Height==2160&&Upscale=="FSR 2"&&c.Radeon&&c.Fast&&c.VRAM>=15360)Sharp=IceSharp;
  }
+ public static bool OffersReplay4K(Card c){return c.Radeon&&c.Fast&&c.VRAM>=15360;}
+ public static Setup IceProfile(Card card,string game,bool auto,bool replay){
+  var next=Preset(card,3);
+  next.Game=game;next.Auto=auto;next.LocalUhd(card);
+  next.TemporaryUhd=DesktopMode.Suitable(card)&&DesktopMode.OffersUhd(card);
+  if(replay&&OffersReplay4K(card)){
+   next.Quality=1;
+   next.UnlockScenes=true;
+  }
+  next.Check(card);
+  return next;
+ }
+ public bool CanShowUhd60(Card c){
+  return c.Known&&c.Hz>=59&&Full&&Height==2160&&((c.W>=3840&&c.H>=2160)||TemporaryUhd);
+ }
+ public bool MatchesIce(bool replay){
+  return CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==(replay?1:0)&&ScalePct==0&&Sharp==IceSharp&&UnlockScenes==replay&&!DeferLateFlip&&PrebuildSeconds==60;
+ }
  public bool CanUnlock(){return Upscale=="FSR 2"&&Fps==60&&Fifo&&Gen==0;}
+ public bool ReplayUhd(){return Height==2160&&UnlockScenes;}
+ public void MatchReplayTiming(){if(ReplayUhd())DeferLateFlip=false;}
  public int MaxPct{get{return Height==2160?67:100;}}
  public Setup Copy(){return (Setup)MemberwiseClone();}
  public void SetHeight(int value,Card card){
-  Height=value;if(value!=2160)TemporaryUhd=false;
+  Height=value;MatchReplayTiming();if(value!=2160)TemporaryUhd=false;
   if(value==2160&&Upscale=="Nativo"){SetUpscale(card.RTX?"DLSS":"FSR 2");Quality=0;}
   if(ScalePct>MaxPct)ScalePct=MaxPct;
  }
@@ -179,7 +199,7 @@ public class Setup {
   if(!new[]{1080,1440,2160}.Contains(Height)||!new[]{60,120,144}.Contains(Fps)||Quality<0||Quality>2||Sharp<0||Sharp>100)throw new Exception("Profilo non valido. Scegli Consigliato.");
   if(!new[]{"Nativo","FSR 2","FSR 4","XeSS","DLSS"}.Contains(Upscale))throw new Exception("Tecnologia non disponibile.");
   if(ScalePct!=0&&(ScalePct<50||ScalePct>MaxPct||Upscale=="Nativo"||Duy))throw new Exception("Scala personalizzata fuori intervallo.");
-  if(!new[]{15,30,60}.Contains(PrebuildSeconds)||Duy&&(PrebuildSeconds!=60||DeferLateFlip))throw new Exception("Opzioni di presentazione non valide per questa build.");
+  if((ReplayUhd()&&DeferLateFlip)||!new[]{15,30,60}.Contains(PrebuildSeconds)||Duy&&(PrebuildSeconds!=60||DeferLateFlip))throw new Exception("Opzioni di presentazione non valide per questa build.");
   if(Fifo&&(Fps!=60||!SupportsFifo()||Gen>0))throw new Exception("La sincronizzazione FIFO è disponibile a 60 FPS con FSR 2 o XeSS.");
   if(UnlockScenes&&!CanUnlock())throw new Exception("Le scene sbloccate richiedono FSR 2 e FIFO a 60 FPS.");
   if(TemporaryUhd&&(!Full||Height!=2160||Exact))throw new Exception("Il desktop 4K temporaneo richiede il profilo 4K a schermo intero.");
@@ -350,6 +370,7 @@ public static class Core {
   try{
    if(!File.Exists(path)||new FileInfo(path).Length>262144)return null;
    var result=new JavaScriptSerializer().Deserialize<Setup>(File.ReadAllText(path));
+   result.MatchReplayTiming();
    if(c!=null)result.Check(c);
    return result;
   }catch{return null;}
@@ -487,7 +508,7 @@ public static class Core {
   progress("Scarico "+p.Engine+" per "+p.Upscale+" da GitHub…");
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.1.2";req.Timeout=60000;req.ReadWriteTimeout=60000;
+   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.1.3";req.Timeout=60000;req.ReadWriteTimeout=60000;
    using(var resp=(HttpWebResponse)req.GetResponse()){
     string host=resp.ResponseUri.Host.ToLowerInvariant();
     if(resp.ResponseUri.Scheme!="https"||(host!="github.com"&&!host.EndsWith(".githubusercontent.com")))throw new IOException("Origine del pacchetto non valida.");

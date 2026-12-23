@@ -4,7 +4,7 @@ Amo l’hockey e la modalità che mi mancava di più su PC era **Be a Pro**. Vol
 
 PuckLabs è un launcher per Windows che riconosce la scheda video, propone un profilo grafico e prepara i componenti per avviare il gioco. A fine partita puoi rivedere i dati della sessione e confrontare le prestazioni dei diversi profili.
 
-**[Scarica PuckLabs 1.1.2 per Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.1.2/PuckLabs-1.1.2-win-x64.zip)** · [Note della versione](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.1.2)
+**[Scarica PuckLabs 1.1.3 per Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.1.3/PuckLabs-1.1.3-win-x64.zip)** · [Note della versione](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.1.3)
 
 Lo ZIP contiene solo il launcher. Ti serve una copia compatibile del gioco. Al momento PuckLabs riconosce la versione `01.003.001` di `PPSA34063`.
 
@@ -19,17 +19,30 @@ Per iniziare una carriera, scegli **Be a Pro Career → New**. Con **Continue** 
 
 Il launcher è disponibile in italiano, inglese e tedesco. La lingua del gioco rimane invariata.
 
-## Cosa ho cambiato nella 1.1.2
+## Cosa ho cambiato nella 1.1.3
 
-In **Be a Pro** il salto fra ghiaccio e panchina si sente parecchio. Ho aggiunto **60 FPS · FIFO + Replay · Test** in **Grafica → Obiettivo in partita** con FSR 2. Puoi provarlo anche dal menu **Custom**. Lo sblocco riguarda insieme replay, panchina e menu. Ho lasciato la cadenza originale come impostazione iniziale perché nelle scene più pesanti i tempi rimangono irregolari.
+Quando torno in panchina in **Be a Pro** mi accorgo subito del cambio di ritmo. Per questo ho aggiunto **Grafica → 4K · Replay** sulle Radeon con almeno 15 GiB di memoria video e 22 GiB di RAM di sistema rilevati. Usa FSR 2 Bilanciata, nitidezza al 15% e FIFO. Il gioco parte da circa 2259 × 1271 pixel e ricostruisce l’immagine a 3840 × 2160.
 
-Sul mio PC preferisco il profilo **4K · 60 FPS FIFO**. Ho aggiunto un po’ di nitidezza alle linee e alle maglie con RCAS al 15%. Puoi regolarla o azzerarla in Grafica. Ho anche corretto il conteggio di alcuni scatti che il benchmark si perdeva subito dopo i cambi di scena.
+Il profilo punta a 60 FPS anche nei replay. Il motore applica la stessa scelta a panchina e menu. Se preferisci più dettaglio sulle maglie o se il ritmo ti sembra irregolare, torna a **4K · 60 FPS FIFO**. Ripristina FSR 2 Qualità e lascia al gioco la gestione delle scene. Premi **Salva** per ritrovare la tua scelta al prossimo avvio.
 
-## Prove sul ghiaccio
+In **Diagnosi** trovi il minimo rilevato dopo la prima fase di gioco. Passa il mouse sul valore per vedere quando è successo, quanti campioni sono scesi sotto 30 FPS e la media più bassa sui tratti di circa cinque secondi di panchina, replay e menu. Accanto alla cache trovi gli scatti oltre 50 ms registrati nel primo secondo dopo un cambio di frequenza, quando presenti. **Copia dati** include queste misure. Sono dati del motore. Un singolo scatto può sfuggire alla media di un secondo.
 
-Ho provato **Be a Pro** con la mia Radeon RX 7900 XT, direttamente sul PC. Il profilo 4K con FSR 2 Qualità parte da 2560 × 1440 e ricostruisce un’immagine di 3840 × 2160. Il mio monitor è un 5120 × 1440. Per la prova ho usato il desktop temporaneo a 7680 × 2160 con il gioco centrato e le bande ai lati.
+## Tre periodi in Be a Pro
 
-Nella prova Svezia–USA con lo sblocco attivo, PresentMon ha misurato circa **60 FPS** nei 75 secondi complessivi di azione del primo periodo e **56,3 FPS** in 30 secondi di Instant Replay con telecamera libera. Nei cambi di scena ho misurato pause fino a 234 ms. Sono campioni di una partita sulla mia scheda, con caricamento iniziale escluso. La fluidità varia con la visuale e con il PC.
+Ho provato **4K · Replay** con la mia RX 7900 XT, direttamente sul PC. Ho giocato USA–Finlandia fino alla sirena su una copia della carriera, usando il comando per passare al turno successivo durante le attese. Ho misurato i fotogrammi mostrati dal PC con PresentMon. L’immagine 3840 × 2160 era centrata su un desktop temporaneo a 7680 × 2160, con un monitor 5120 × 1440.
+
+| Fase | Durata misurata | FPS medi | Secondo peggiore |
+| --- | ---: | ---: | ---: |
+| Azione sul ghiaccio | 190 s | 60,0 | 59 |
+| Prima attesa in panchina | 17 s | 51,6 | 41 |
+| Due Instant Replay a telecamera libera | 60 s | 58,5 | 38 |
+| Cambi di scena | 176 s | 55,1 | 26 |
+
+I replay hanno sfiorato i 60 FPS. Nei cambi di scena ho visto ancora scatti fino a **171 ms**. Il minimo qui usa un secondo mobile. Il contatore interno di Diagnosi usa intervalli fissi e nello stesso passaggio ha segnato 30 FPS. Il caricamento dell’arena è escluso. I risultati cambiano con l’inquadratura e con il PC.
+
+**Per la carriera consiglio 4K · 60 FPS FIFO.** Nella prova con Replay, dopo **Finish Game** il gioco si è chiuso senza salvare il risultato. Sto ancora cercando la causa. Il profilo Replay è facoltativo e usa gli stessi salvataggi. Se vuoi provarlo, apri prima **Sessioni → Crea copia dei salvataggi**. La copia protegge la carriera fino a quel momento.
+
+In 4K con Replay lascio i fotogrammi su **Appena pronti**. Con **Attendi il ciclo** ho misurato appena 7 FPS all’avvio. Ho quindi disattivato questa combinazione in Custom.
 
 Se hai scatti o il gioco si chiude, prova **Diagnosi → Test 1080p** e ripeti la partita con le stesse squadre nella stessa arena. Il profilo salvato resta invariato. Se il problema si ripete, [apri una segnalazione](https://github.com/PuckLabs/PuckLabs-Launcher/issues) indicando scheda video, modalità, squadre, arena e momento in cui si verifica. Mi aiuta a riprodurlo sul mio PC.
 
@@ -178,7 +191,7 @@ Installa Visual Studio Build Tools con gli strumenti desktop C++ x64 e Windows S
 .\build.ps1 -Test -Package
 ```
 
-La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.1.2-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
+La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.1.3-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
 
 ### Controllo da terminale
 
