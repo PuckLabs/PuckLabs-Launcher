@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.1.1.0")]
-[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.1.2.0")]
+[assembly: AssemblyFileVersion("1.1.2.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.1.1")]
+[assembly: AssemblyInformationalVersion("1.1.2")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -124,7 +124,13 @@ public class Setup {
  public bool Full=true, Auto=true, Exact=false, TemporaryUhd=false, Fifo=false;
  public string Upscale="Nativo",Game="";
  public int ScalePct=0,PrebuildSeconds=60;
- public bool DeferLateFlip=false;
+ public bool DeferLateFlip=false,UnlockScenes=false;
+ public const int IceSharp=15;
+ public void LocalUhd(Card c){
+  Fifo=c.Radeon;
+  if(Height==2160&&Upscale=="FSR 2"&&c.Radeon&&c.Fast&&c.VRAM>=15360)Sharp=IceSharp;
+ }
+ public bool CanUnlock(){return Upscale=="FSR 2"&&Fps==60&&Fifo&&Gen==0;}
  public int MaxPct{get{return Height==2160?67:100;}}
  public Setup Copy(){return (Setup)MemberwiseClone();}
  public void SetHeight(int value,Card card){
@@ -137,6 +143,7 @@ public class Setup {
   Upscale=value;
   if(value!="DLSS")Gen=0;
   if(!SupportsFifo())Fifo=false;
+  if(!CanUnlock())UnlockScenes=false;
   if(value=="Nativo"||Duy)ScalePct=0;
   if(Duy){DeferLateFlip=false;PrebuildSeconds=60;}
  }
@@ -174,6 +181,7 @@ public class Setup {
   if(ScalePct!=0&&(ScalePct<50||ScalePct>MaxPct||Upscale=="Nativo"||Duy))throw new Exception("Scala personalizzata fuori intervallo.");
   if(!new[]{15,30,60}.Contains(PrebuildSeconds)||Duy&&(PrebuildSeconds!=60||DeferLateFlip))throw new Exception("Opzioni di presentazione non valide per questa build.");
   if(Fifo&&(Fps!=60||!SupportsFifo()||Gen>0))throw new Exception("La sincronizzazione FIFO è disponibile a 60 FPS con FSR 2 o XeSS.");
+  if(UnlockScenes&&!CanUnlock())throw new Exception("Le scene sbloccate richiedono FSR 2 e FIFO a 60 FPS.");
   if(TemporaryUhd&&(!Full||Height!=2160||Exact))throw new Exception("Il desktop 4K temporaneo richiede il profilo 4K a schermo intero.");
   if(Upscale=="Nativo"&&Height==2160)throw new Exception("Per il 4K scegli un upscaler. Il rendering interno arriva a 1440p.");
   if(Duy&&!c.Fsr4)throw new Exception("FSR 4 richiede una Radeon supportata e driver compatibili.");
@@ -199,6 +207,8 @@ public class Setup {
   e["KYTY_FSR_SHARPNESS"]=(Sharp/100.0).ToString("0.00",CultureInfo.InvariantCulture);
   e["KYTY_PLAY_VBLANK_HZ"]=Fps==60?"0":Fps.ToString();
   e["KYTY_MENU_VBLANK_HZ"]="0";
+  // 0 presents every vblank. Absence honours the game's rate request.
+  if(UnlockScenes)e["KYTY_FORCE_FLIP_RATE"]="0";else e.Remove("KYTY_FORCE_FLIP_RATE");
   if(!Full&&Exact)e["KYTY_WINDOW_MAXIMIZED"]="0";
   return e;
  }
@@ -267,7 +277,7 @@ public static class Core {
   var d=Setup.Preset(c,i==3?3:i==2?2:0);
   d.Game=DefaultGame();d.Auto=true;
   if(i==3){
-   d.Fifo=c.Radeon;
+   d.LocalUhd(c);
    d.TemporaryUhd=DesktopMode.Suitable(c)&&DesktopMode.OffersUhd(c);
   }
   return d;
@@ -367,7 +377,7 @@ public static class Core {
   using(var s=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var sr=new StreamReader(s)){
    large=s.Length>12*1024*1024;
    if(large){
-    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher profile=")||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=RCAS ")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
+    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher profile=")||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
     info.Truncated=true;info.FrameSize="";info.WindowSize="";info.SourceSize="";info.Route="";sr.DiscardBufferedData();s.Seek(-12*1024*1024,SeekOrigin.End);sr.ReadLine();
    }
    string row;while((row=sr.ReadLine())!=null)info.Line(row);
@@ -477,7 +487,7 @@ public static class Core {
   progress("Scarico "+p.Engine+" per "+p.Upscale+" da GitHub…");
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.1.1";req.Timeout=60000;req.ReadWriteTimeout=60000;
+   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.1.2";req.Timeout=60000;req.ReadWriteTimeout=60000;
    using(var resp=(HttpWebResponse)req.GetResponse()){
     string host=resp.ResponseUri.Host.ToLowerInvariant();
     if(resp.ResponseUri.Scheme!="https"||(host!="github.com"&&!host.EndsWith(".githubusercontent.com")))throw new IOException("Origine del pacchetto non valida.");

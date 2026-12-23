@@ -17,14 +17,16 @@ partial class Launcher {
   var basis=Core.Read(c,slot);
   var file=Core.Profile(c,slot);
   var auto=new BenchPlan(c,basis,slot,!File.Exists(file)&&!File.Exists(file+".bak"));
-  return "Profilo "+slot+"   ·   "+(auto.State.Enabled?"Auto   "+BenchPlan.Label(auto.State.Level,auto.State.Native1080):basis.Height+"p   "+basis.Upscale);
+  return "Profilo "+slot+"   ·   "+(auto.State.Enabled?"Auto   "+BenchPlan.Label(auto.State.Level,auto.State.Native1080,auto.State.TrimUhd):basis.Height+"p   "+basis.Upscale);
  }
- void BeginPlan(bool apply){
+ void BeginPlan(bool apply,bool loadingSlot=false){
   if(!c.Known)return;
   string key=BenchPlan.Identity(c,p,profile);
   if(plan==null||key!=identity||apply){
    bool fresh=!File.Exists(Core.Profile(c,profile))&&!File.Exists(Core.Profile(c,profile)+".bak");
-   plan=new BenchPlan(c,p,profile,fresh);
+   // An explicit change of game folder carries Auto to an unseen folder.
+   // Loading an existing manual slot still honours its saved settings.
+   plan=new BenchPlan(c,p,profile,fresh||(apply&&!loadingSlot));
    identity=key;measured=null;testing=false;notice="";
    if(apply&&plan.State.Enabled){
     p=plan.Target(p);selected=-1;
@@ -79,7 +81,7 @@ partial class Launcher {
   B("BenchToggle").Content=active?"Passa a manuale":s.Enabled?"Riprendi automatico":"Attiva automatico";
   B("BenchToggle").IsEnabled=!busy;B("BenchReset").IsEnabled=!busy;
   T("BenchState").Text=testing?"IN PARTITA    /    MISURAZIONE":active?"AUTOMATICO    /    PROSSIMO AVVIO":"MANUALE    /    BENCHMARK SOSPESO";
-  T("BenchPlan").Text=active?BenchPlan.Label(s.Level,s.Native1080)+(s.Native1080?"":"    /    "+p.Upscale)+(p.Fifo?"    /    FIFO":"")+"    /    60 FPS":"Impostazioni personalizzate";
+  T("BenchPlan").Text=active?BenchPlan.Label(s.Level,s.Native1080,s.TrimUhd)+(s.Native1080?"":"    /    "+p.Upscale)+(p.Fifo?"    /    FIFO":"")+"    /    60 FPS":"Impostazioni personalizzate";
   T("BenchMean").Text=data?r.Fps.ToString("0.00")+" FPS":"—";
   T("BenchDuration").Text=data?r.Seconds.ToString("0.0")+" s    ·    "+r.Frames.ToString("N0")+" fotogrammi":"Minimo 60 s di azione";
   T("BenchDips").Text=data?r.Slow+" / "+r.Windows:"—";
@@ -87,7 +89,7 @@ partial class Launcher {
   T("BenchHitch").ToolTip=paired&&r.WithLongFrame>0?"Campioni con intervalli oltre 34 ms    "+r.WithLongFrame+" / "+r.Paired:null;
   T("BenchHitch").Text=paired?r.Over50.ToString():"—";
   T("BenchPeak").Text=paired?"Picco    "+r.Peak.ToString("0.0")+" ms    ·    "+r.Paired+" campioni":"Dati dei tempi in attesa";
-  T("BenchScope").Text=data?BenchPlan.Label(r.Level,r.Native1080)+"    /    "+(testing?"Misura in corso":r.Enough?"Ultima misura":"Misura parziale"):"Andamento sul ghiaccio";
+  T("BenchScope").Text=data?BenchPlan.Label(r.Level,r.Native1080,r.TrimUhd)+"    /    "+(testing?"Misura in corso":r.Enough?"Ultima misura":"Misura parziale"):"Andamento sul ghiaccio";
   T("BenchTime").Text=measured==null&&s.Last!=null?s.Stamp:testing?"Sessione attuale":"";
   T("BenchNote").Text=!active?"Le tue scelte restano attive. Attiva l’automatico per misurare il gioco e regolare la qualità. I profili manuali vengono conservati.":notice!=""?notice:testing?
    (r==null||!r.Format?"Aspetto una fase di gioco alla risoluzione richiesta. Menu, replay e cambi di scena sono esclusi.":r.Failed?"Sessione non valida. Il profilo rimane invariato.":r.Warm<3?"Riscaldamento    "+r.Warm+" / 3 campioni. Questi dati non incidono sul risultato.":!r.Enough?"Raccolta dati in corso. Gioca almeno un minuto effettivo dopo il riscaldamento.":"Campione sufficiente. Continuo fino alla chiusura del gioco e applico il risultato all’avvio successivo."):Explain(s);

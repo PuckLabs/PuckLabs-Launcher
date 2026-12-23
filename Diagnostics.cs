@@ -45,6 +45,9 @@ partial class Launcher {
  int diagDestination=3;
  static string Ms(double n){return n.ToString("0.#")+" ms";}
  static string GiB(double mb){return (mb/1024).ToString("0.0")+" GB";}
+ static string HitchRow(int fps,SessionInfo.HitchCounts count){
+  return "Richiesti "+fps+" FPS   ·   Pipeline "+count.Pipeline+"   Letture "+count.Reads+"   Coda "+count.Queue;
+ }
  void ShowDiagnosis(SessionInfo data,string label){
   bool usable=data!=null;
   var a=data??new SessionInfo();
@@ -60,22 +63,32 @@ partial class Launcher {
   T("DRamHint").Text=a.MemSamples>0?"Ultimo dato    "+GiB(a.Used)+" su "+GiB(a.Budget):"Consumo video non disponibile";
   T("DRam").Foreground=ColorOf(a.Used>a.Budget?"#FFB568":"#F3F6FB");
   T("DAggregate").Text=a.Peak>0?(a.Truncated?"Nella parte finale, ":"Con avvio, menu e regia, ")+a.Over50+" > 50 ms.\nPicco    "+Ms(a.Peak):"Il registro non riporta i tempi tra i fotogrammi.";
+  if(a.SceneSummary!=""){
+   T("DAggregate").Text=T("DAggregate").Text.Replace("\nPicco","   ·   Picco")+"\n"+a.SceneSummary;
+  }
   T("DVideo").Text=a.MemSamples==0?"Nessun dato sul budget video.":a.Deficits==0?"Consumo entro il budget video in tutti i "+a.MemSamples+" campioni.":"Budget video superato in "+a.Deficits+" campioni su "+a.MemSamples+".\nEccesso massimo di "+a.Deficit.ToString("0")+" MB"+(a.Used<=a.Budget?". Ultimo dato nella norma.":".");
   T("DFormat").Text=a.Surface;
   T("DFormat").Foreground=ColorOf(a.UHDWindows==a.Turns&&a.Turns>0?"#67F2D2":"#C6D5E4");
   T("DFormat").ToolTip="Conta le fasi stabili con sorgente e immagine 3840 × 2160, anche al centro di un desktop 7680 × 2160. La risoluzione fisica del pannello può essere diversa.";
   T("DOutput").Text=a.FrameSize==""?"Formato non disponibile":"Ultima immagine    "+a.FrameSize+(a.Mode!=""?"   ·   "+a.Mode:"")+(a.Resizes>0?"   ·   "+a.Resizes+" cambi":"");
   if(a.Desktop!="")T("DOutput").Text="Avvio    "+a.Desktop+" @ "+a.DesktopHz+" Hz    ·    Immagine    "+(a.FrameSize==""?"—":a.FrameSize)+(a.Mode==""?"":"    ·    "+(a.Mode=="Fifo"?"FIFO":a.Mode));
-  T("DOutput").ToolTip=a.Route+"   "+a.Mode+"\n"+a.Filters;
+  T("DOutput").ToolTip=a.Route+"   "+a.Mode+"\n"+a.Filters+(a.SceneSummary==""?"":"\n"+a.SceneSummary);
   T("DOutput").Foreground=ColorOf(a.Reduced?"#FFBD7A":"#C6D5E4");
   T("DVideo").Foreground=ColorOf(a.Deficits>0?"#FFBD7A":"#A1B0C6");
   T("DCache").Text=a.Stored>=0?a.Stored+" pipeline in cache all’avvio. "+a.Already+" già pronte,\n"+a.Built+" preparate durante l’avvio e "+a.Failed+" errori.":"Il registro non indica quante pipeline erano disponibili all’avvio.";
-  T("DHitch").Text=a.PipeMs>0?"Pausa a "+a.HitchTime.ToString("0.0")+" s    ·    "+Ms(a.HitchMs)+"\nPipeline    "+Ms(a.PipeMs):a.Compile>0?"La compilazione più lunga ha richiesto "+Ms(a.Compile)+".":"Nessuna durata associabile alle pipeline.";
-  if(a.Filters!=""&&a.PipeMs==0&&a.Compile<100)T("DHitch").Text="Valori letti dal motore\n"+a.Filters;
+  string detail=a.PipeMs>0?"Pausa a "+a.HitchTime.ToString("0.0")+" s    ·    "+Ms(a.HitchMs)+"\nPipeline    "+Ms(a.PipeMs):a.Compile>0?"La compilazione più lunga ha richiesto "+Ms(a.Compile)+".":"Nessuna durata associabile alle pipeline.";
+  if(a.Filters!=""&&a.PipeMs==0&&a.Compile<100)detail="Valori letti dal motore\n"+a.Filters;
   if(a.XessPresented&&a.XessFormat!=null){
    T("DOutput").ToolTip=a.XessFormat+"\n"+T("DOutput").ToolTip;
-   if(a.PipeMs==0&&a.Compile<100)T("DHitch").Text="Valori letti dal motore\n"+a.XessFormat;
+   if(a.PipeMs==0&&a.Compile<100)detail="Valori letti dal motore\n"+a.XessFormat;
   }
+  string hitches=String.Join("\n",new[]{
+   a.PlayHitches.Any?HitchRow(60,a.PlayHitches):null,
+   a.SceneHitches.Any?HitchRow(30,a.SceneHitches):null
+  }.Where(row=>row!=null));
+  const string explanation="Scatti oltre 50 ms per frequenza richiesta, inclusi i cambi di scena.\nOgni voce conta le attese oltre 25 ms. Lo stesso scatto può comparire in più voci.";
+  T("DHitch").Text=hitches==""?detail:hitches;
+  T("DHitch").ToolTip=hitches==""?null:explanation+"\n"+detail;
   if(a.TransitionPairs>0)T("DAggregate").ToolTip="Cambi di frequenza    ·    "+a.TransitionOver50+" > 50 ms    ·    "+Ms(a.TransitionPeak)+" max";
   else T("DAggregate").ToolTip=null;
   string heading="Come leggere questi dati",note="La media usa i tratti a ritmo di gioco dopo l’avvio. Esclude i cambi di frequenza. Gli FPS visualizzati dal PC e quelli ricevuti da Moonlight si misurano separatamente.";
@@ -125,11 +138,11 @@ partial class Launcher {
   var check=lastFolder==p.Game&&lastArchive!=null?lastArchive.Summary:"non esaminati";
   string code=System.Text.RegularExpressions.Regex.IsMatch(a.ExitCode??"",@"^0x[0-9A-Fa-f]{8}$")?a.ExitCode:"n.d.";
   diagnosis=String.Join("\r\n",new[]{
-   "PuckLabs 1.1.1   /   NHL 27   /   PPSA34063 01.003.001",
+   "PuckLabs 1.1.2   /   NHL 27   /   PPSA34063 01.003.001",
    "PC attuale   "+c.Cpu+"   "+c.Name+"   "+c.VRAM+" MiB VRAM   "+c.RAM+" MiB RAM   AVX2 "+c.AVX,
    "Desktop attuale   "+c.W+"x"+c.H+" @ "+c.Hz+" Hz",
    "Profilo selezionato adesso   "+p.Engine+"   "+p.Height+"p   "+p.Upscale+"   "+p.Fps+" FPS   FIFO "+p.Fifo,
-   a.SessionSummary,
+   a.SessionSummary+(hitches==""?"":"\r\n"+(explanation+"\n"+hitches).Replace("\n","\r\n")),
    "CAS della copia selezionata   "+check,
    "Registro   "+(label.StartsWith("USB")?"USB precedente":"PuckLabs")+"   Uscita "+code+"   Lettura troncata "+a.Truncated,
    "Access violation "+a.AccessViolation+"   Firma caricamento arena "+a.RepeatedLoadingFault+"   Risorsa danneggiata "+a.BrokenResource,

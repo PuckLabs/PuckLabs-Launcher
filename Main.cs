@@ -158,7 +158,7 @@ partial class Launcher {
   p=Setup.Preset(c,i);p.Game=folder;p.Auto=auto;
   if(i==3&&!stream){
    p.TemporaryUhd=DesktopMode.Suitable(c)&&DesktopMode.OffersUhd(c);
-   p.Fifo=c.Radeon;
+   p.LocalUhd(c);
   }
   selected=i;changed=true;Draw();
  }
@@ -180,7 +180,7 @@ partial class Launcher {
  void Ice4K(bool trial=false){
   if(busy||!c.Radeon||!c.Fast)return;
   var next=Setup.Preset(c,3);
-  next.Game=trial?Core.Trial:p.Game;next.Auto=p.Auto;next.Fifo=true;next.TemporaryUhd=DesktopMode.Suitable(c)&&DesktopMode.OffersUhd(c);
+  next.Game=trial?Core.Trial:p.Game;next.Auto=p.Auto;next.LocalUhd(c);next.TemporaryUhd=DesktopMode.Suitable(c)&&DesktopMode.OffersUhd(c);
   next.Check(c);p=next;selected=3;changed=true;chosenLog="";Draw();
   Hint(0);
  }
@@ -194,6 +194,7 @@ partial class Launcher {
   if(which==6&&c.Radeon&&p.Fifo){Tip("FIFO e AFMF","Stai usando FIFO a 60 FPS. Per provare AFMF imposta 60 FPS standard e verifica l’indicatore in Adrenalin. Lo stato globale del driver non conferma l’attivazione in partita.","Apri Adrenalin");return;}
   if(which==6&&c.Radeon){Tip("AMD Fluid Motion Frames","AFMF "+AfState()+". Per NHL scegli schermo intero e VSync disattivato. In Adrenalin controlla il profilo di kyty_emulator.exe. Lo stato globale non garantisce frame generati in partita.","Apri Adrenalin");return;}
   if(which==6&&c.RTX){Tip("DLSS Frame Generation","Richiede DLSS e una RTX 40 o 50. Per 3× e 4× serve la serie 50. Richiede la pianificazione GPU con accelerazione hardware (HAGS). Il driver decide quali modalità sono utilizzabili.");return;}
+  if(which==5&&p.UnlockScenes){Tip("Replay e panchina","Prova fino a 60 FPS anche nei replay, in panchina e nei menu. Il carico aumenta. Se noti scatti o variazioni di velocità, torna a 60 FPS con FIFO standard.","Vedi sessioni");return;}
   if(which==4){Tip("Nitidezza RCAS","Il filtro agisce sull’immagine finale, quando il percorso di presentazione lo supporta. Parti da 10–20%. Un valore alto può creare aloni sulle linee della pista.");return;}
   if((which==5||which==0&&!p.TemporaryUhd&&!(p.Height==2160&&DesktopMode.Suitable(c)))&&p.Fifo){Tip("Sincronizzazione FIFO","I fotogrammi attendono il ciclo del display. La latenza dei comandi può cambiare. Per disattivare FIFO scegli 60 FPS in Obiettivo in partita.","Vedi sessioni");return;}
   if(which==5){Tip("Ritmo dei fotogrammi","Inizia con 60 FPS. Le opzioni 120 e 144 chiedono una frequenza più alta all’emulatore e possono rendere il ritmo meno uniforme. Il menu può restare a 30 FPS.");return;}
@@ -220,12 +221,12 @@ partial class Launcher {
    T("Headline").MaxWidth=695;T("Headline").TextTrimming=TextTrimming.CharacterEllipsis;T("Headline").HorizontalAlignment=HorizontalAlignment.Left;
    T("Screen").Text=c.W+" × "+c.H+"    /    "+c.Hz+" Hz";
    B("Ice4K").Visibility=c.Radeon&&c.Fast&&c.VRAM>=15360?Visibility.Visible:Visibility.Collapsed;
-   Paint(B("Ice4K"),(!DesktopMode.Suitable(c)||p.TemporaryUhd)&&p.Upscale=="FSR 2"&&p.Fifo&&p.Height==2160&&p.Quality==0&&p.ScalePct==0&&p.Sharp==0&&p.Full&&!p.DeferLateFlip&&p.PrebuildSeconds==60);
+   Paint(B("Ice4K"),(!DesktopMode.Suitable(c)||p.TemporaryUhd)&&p.Upscale=="FSR 2"&&p.Fifo&&p.Height==2160&&p.Quality==0&&p.ScalePct==0&&p.Sharp==Setup.IceSharp&&!p.UnlockScenes&&p.Full&&!p.DeferLateFlip&&p.PrebuildSeconds==60);
    T("Val1").Text=p.Size+(p.Height==2160?"   ·   4K":p.Height==1440?"   ·   QHD":"   ·   Full HD");
    T("Val2").Text=p.Upscale;
    T("Val3").Text=p.Upscale=="Nativo"?"100%   ·   Nativo":new[]{"Qualità   ·   67%","Bilanciata   ·   59%","Prestazioni   ·   50%"}[p.Quality];
    B("Opt3").IsEnabled=p.Upscale!="Nativo";
-   T("Val5").Text=p.Fps+" FPS"+(p.Fifo?"   ·   FIFO":p.Fps>60?"   ·   Sperimentale":"");
+   T("Val5").Text=p.Fps+" FPS"+(p.UnlockScenes?"   ·   FIFO + Replay":p.Fifo?"   ·   FIFO":p.Fps>60?"   ·   Sperimentale":"");
    T("Val6").Text=c.Radeon?"AFMF   ·   "+AfState():c.Gen>=40?(p.Gen>0?"DLSS   ·   "+(p.Gen+1)+"×":"Disattivata"):"Non disponibile";
    B("Opt6").IsEnabled=c.Radeon||c.Gen>=40;
    T("Val7").Text=p.TemporaryUhd?"4K temporaneo":p.Full?"Intero senza bordi":p.Exact?"Finestra 1:1":"Finestra";
@@ -248,7 +249,7 @@ partial class Launcher {
    T("GameState").Text=lab?"Prova CAS 06 + 35    ·    Tre risorse recuperate e cinque intestazioni ricostruite. Dati incompleti e salvataggi separati.":local?"PPSA34063  ·  01.003.001  ·  Installazione locale. Verifica gli archivi nella scheda Integrità.":game?"PPSA34063  ·  01.003.001  ·  File di avvio presenti. Verifica parziale degli archivi.":"Scegli o trascina la cartella, eboot.bin o il PKG principale in chiaro.";
    UpdateCas(game);
    T("SavePath").Text="Sessioni    "+Core.Run(p);T("SavePath").ToolTip=Core.Run(p);
-   T("Summary").Text=p.Engine+"   /   "+p.Upscale+"   /   Uscita richiesta "+p.Size+"   /   "+p.Fps+" FPS"+(p.Fifo?"   /   FIFO":p.Gen>0?"   /   DLSS FG "+(p.Gen+1)+"×":"")+(changed?"   •   Modifiche non salvate":"");
+   T("Summary").Text=p.Engine+"   /   "+p.Upscale+"   /   Uscita richiesta "+p.Size+"   /   "+p.Fps+" FPS"+(p.UnlockScenes?"   /   FIFO + Replay":p.Fifo?"   /   FIFO":p.Gen>0?"   /   DLSS FG "+(p.Gen+1)+"×":"")+(changed?"   •   Modifiche non salvate":"");
    B("Play").Content=game?"▶    Gioca":"Scegli gioco";
    bool casWarning=lastArchive!=null&&lastFolder==p.Game&&lastArchive.Warning;
    bool warn=casWarning||!game||dir==null||!c.AVX||!vk||rt!=""||c.RAM<15360||p.Height>1080&&c.VRAM<9500||lab||p.Duy;
@@ -271,7 +272,13 @@ partial class Launcher {
   if(n==5){
    var targets=new List<string>{"60 FPS","120 FPS   ·   Sperimentale","144 FPS   ·   Sperimentale"};
    if(p.SupportsFifo())targets.Insert(1,"60 FPS   ·   FIFO sincronizzato");
-   Pop(b,targets.ToArray(),i=>{var item=targets[i];p.Fifo=item.Contains("FIFO");p.Fps=item.StartsWith("120")?120:item.StartsWith("144")?144:60;Alter();Hint(5);},p.Fifo?1:targets.FindIndex(x=>x.StartsWith(p.Fps+" ")));
+   if(p.Upscale=="FSR 2")targets.Insert(2,"60 FPS   ·   FIFO + Replay   ·   Test");
+   Pop(b,targets.ToArray(),i=>{
+    p.UnlockScenes=i==2&&p.Upscale=="FSR 2";
+    p.Fifo=p.UnlockScenes||(i==1&&p.SupportsFifo());
+    p.Fps=targets[i].StartsWith("120")?120:targets[i].StartsWith("144")?144:60;
+    Alter();Hint(5);
+   },p.UnlockScenes?2:p.Fifo?1:targets.FindIndex(x=>x.StartsWith(p.Fps+" ")));
   }
   if(n==6){
    if(c.Radeon){Hint(6);Pop(b,new[]{"Verifica stato AFMF nel driver","Apri AMD Software","Imposta schermo intero"},i=>{if(i==0)CheckAmd(c);else if(i==1)OpenAMD();else {p.Full=true;p.Exact=false;Alter();Hint(6);}});}
@@ -371,7 +378,7 @@ partial class Launcher {
    if(checkOnLaunch){checkOnLaunch=false;StartupUpdate();}
   }catch(Exception e){Lock(false);Error(e);B("Play").IsEnabled=false;Go(1);}
  }
- void Load(){chosenLog="";p=Core.Read(c,profile);selected=File.Exists(Core.Profile(c,profile))?-1:profile==1?0:profile;changed=false;BeginPlan(!streamPreset);Draw();}
+ void Load(){chosenLog="";p=Core.Read(c,profile);selected=File.Exists(Core.Profile(c,profile))?-1:profile==1?0:profile;changed=false;BeginPlan(!streamPreset,true);Draw();}
  void Select(int i){if(changed&&!Confirm("Ci sono modifiche non salvate. Passare all’altro profilo senza conservarle?"))return;profile=i;Load();}
  bool Confirm(string s){return MessageBox.Show(w,UiLanguage.Tr(s),"PuckLabs",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;}
  void Store(){
@@ -552,6 +559,12 @@ partial class Launcher {
       if(B("Graph").Content.ToString()!=UiLanguage.Tr("Grafica")||!B("Language").Content.ToString().StartsWith(code))throw new Exception("UI "+code);
       if(z==3&&p.Fifo!=c.Radeon)throw new Exception("Local 4K sync");
       if(z==3){
+       if(p.Upscale=="FSR 2"&&c.Radeon){
+        p.UnlockScenes=true;p.Check(c);Draw();
+        if(!T("Val5").Text.Contains("Replay")||!B("CTarget").Content.ToString().Contains("Replay")||AutoNow)
+         throw new Exception("Replay mode "+code);
+        p.UnlockScenes=false;Draw();
+       }
        var chart=new SessionInfo();
        chart.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");
        chart.Line("NHL27WHYSUM t=15.00 win=5.00 frames=282 slow=0 rate=0 mixed=0 dt=5000");

@@ -87,6 +87,68 @@ class TestBench{
    Check(other.UHDWindows==0&&other.SmallWindows==1,"exclude altered widescreen format "+invalid);
   }
  }
+ static void IceTests(Card c,Setup p,BenchPlan plan,string storage){
+  var q=p.Copy();var env=q.Env(c);
+  Check(Core.ProfileSetup(c,3).Sharp==Setup.IceSharp&&Core.ProfileSetup(c,1).Sharp==0,"local UHD profile, manual slot defaults");
+  Check(q.Sharp==15&&env["KYTY_FSR1"]=="1"&&env["KYTY_FSR_SHARPNESS"]=="0.15"&&q.InternalH==1440&&q.InternalW==2560,"UHD local sharpening");
+  Check(!env.ContainsKey("KYTY_FORCE_FLIP_RATE")&&!q.UnlockScenes,"original timing by default");
+  q.UnlockScenes=true;
+  env=q.Env(c);
+  Check(env["KYTY_FORCE_FLIP_RATE"]=="0"&&env["KYTY_MENU_VBLANK_HZ"]=="0"&&env["KYTY_PLAY_VBLANK_HZ"]=="0"&&env["KYTY_DLSSG"]=="0"&&!plan.Matches(q),"scene test separate from auto timing");
+  var js=new System.Web.Script.Serialization.JavaScriptSerializer();
+  Check(js.Deserialize<Setup>(js.Serialize(q)).UnlockScenes&&!js.Deserialize<Setup>("{}").UnlockScenes,"scene preference and legacy profile");
+  foreach(string mode in new[]{"XeSS","DLSS","Nativo","FSR 4"}){
+   var other=q.Copy();other.SetUpscale(mode);Check(!other.UnlockScenes,"clear scenes "+mode);
+  }
+  for(int i=0;i<3;i++){
+   var invalid=q.Copy();
+   if(i==0)invalid.Fifo=false;else if(i==1)invalid.Fps=120;else invalid.Upscale="XeSS";
+   bool rejected=false;try{invalid.Check(c);}catch{rejected=true;}
+   Check(rejected,"unsupported scene timing "+i);
+  }
+  var s=new SessionInfo();
+  s.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1 at 5.0 s flips=1 (flips at rate 0)");
+  s.Line("NHL27HITCHWHY t=6.00 dt=51.0ms rate=1 d_pipe=33.0+0.0+0.0/2/21.0 g_read=0.0+20.0+6.0/2/20.0 q_wait=0.0+25.0+0.0/1/25.0");
+  s.Line("NHL27HITCHWHY t=8.00 dt=50.0ms rate=1 d_pipe=43.0");
+  s.Line("NHL27HITCHWHY t=9.00 dt=55.0ms rate=0 q_wait=0.0+32.0+0.0/1/32.0");
+  Check(s.SceneHitches.Pipeline==1&&s.SceneHitches.Reads==1&&s.SceneHitches.Queue==0&&s.PlayHitches.Queue==1&&s.PipeMs==43,"GPU waits by requested rate");
+  s.Line("NHL27WHYSUM t=10.00 win=5.00 frames=224 slow=0 rate=1 mixed=0 dt=5000");
+  s.Line("NHL27WHYSUM t=15.00 win=5.00 frames=300 slow=0 rate=1 mixed=1 dt=5000");
+  Check(s.Turns==0&&s.SceneFrames==224&&s.SceneSeconds==5&&s.ScenesUnlocked&&s.SceneSummary.Contains("FIFO + Replay"),"live scene cadence excludes transitions");
+  s.Line("NHL27FSR version=1 status=RCAS 3840x2160 -> 3840x2160 sharpness=0.15");
+  Check(s.Filters.Contains("15%"),"RCAS confirmed");s.Line("NHL27FSR version=1 status=fallback (HDR, format or aspect)");
+  Check(s.RCAS<0,"RCAS no longer active");
+  s.Line("NHL27HITCHWHY t=15.12 dt=101.5ms rate=0 chg=155");
+  s.Line("NHL27WHYSUM t=20.00 win=5.00 frames=267 slow=0 rate=0 mixed=0 dt=5000");
+  s.Line("NHL27FRAMETIME t=20 frames=267 avg_fps=53.4 max=37.4ms over20=3 over34=1 over50=0");
+  Check(s.ActionPeak==101.5&&s.ActionOver50==1&&s.RecentAction.Peek().Over50==1,"same lost peak in session graph");
+  var gap=Scenario(plan,p,300,0);Send(gap,20,190,0,1);
+  for(int j=0;j<2;j++)gap.Line("NHL27HITCHWHY t=100.12 dt=101.5ms rate=0 chg=155");
+  gap.Line("NHL27HITCHWHY t=101.25 dt=203.0ms rate=1");
+  Send(gap,21,267);
+  Check(gap.Sample.Peak==101.5&&gap.Sample.Over50==1&&gap.Sample.WithLongFrame==1,"lost hitch after mixed window");
+  gap.Line("NHL27HITCHWHY t=105.05 dt=181.5ms rate=0");
+  Send(gap,22,300,0,0,1);
+  Check(gap.Sample.Over50==1&&gap.Sample.Peak==101.5,"no overlap or double count");
+  var folder=Path.Combine(storage,"trim");
+  var moved=p.Copy();moved.Game=Path.Combine(folder,"second");
+  var auto=new BenchPlan(c,moved,1,true,folder);
+  Check(auto.Matches(moved)&&auto.State.Last==null,"new folder keeps Auto without carrying telemetry");
+  auto.Set(false,false);
+  Check(!new BenchPlan(c,moved,1,true,folder).State.Enabled,"known folder restores manual choice");
+  var b=new BenchPlan(c,p,1,true,folder);
+  var dip=Scenario(b,p,289).Sample;
+  Check(b.Finish(dip,0)&&b.State.TrimUhd&&b.State.Level==0&&b.State.Decision=="down","mild recurring drops");
+  b=new BenchPlan(c,p,1,false,folder);
+  var m=b.Target(p);
+  Check(m.ScalePct==64&&m.Height==2160&&m.InternalH==1382&&b.Matches(m)&&!b.Matches(p)&&!b.Finish(dip,0),"trim persisted and stale results discarded");
+  b.Set(false,false);b.Set(true,false);Check(b.State.TrimUhd,"resume trimmed");
+  for(int i=0;i<5;i++)Check(b.Finish(Scenario(b,p,300).Sample,0)&&b.State.TrimUhd==(i<4),"return from 64% "+i);
+  Check(b.Matches(p)&&b.State.Decision=="up","full detail restored");
+  Check(b.Finish(dip,0)&&b.Finish(Scenario(b,m,288).Sample,0)&&!b.State.TrimUhd&&b.State.Level==1&&b.Target(p).ScalePct==0,"persistent drops to balanced");
+  b.Set(true,true);var tail=Scenario(b,p,300,144);for(int i=164;i<176;i++)Send(tail,i,220);
+  Check(b.Finish(tail.Sample,0)&&b.State.Level==1&&!b.State.TrimUhd,"severe late slowdown bypasses 64%");
+ }
  static void XessFifoTests(Card card,Setup source,BenchPlan plan){
   var x=source.Copy();x.Game=Path.Combine(Environment.CurrentDirectory,"local game");x.SetUpscale("XeSS");
   Check(x.Fifo&&x.SupportsFifo()&&!plan.Matches(x),"manual XeSS retains FIFO, separate from automatic FSR 2");
@@ -174,6 +236,7 @@ class TestBench{
    prev.Set(true,true);
    Check(prev.Finish(Scenario(prev,p,300).Sample,0)&&warmStart(true).State.Level==3,"respect measured ultrawide quality");
    Check(warmStart(false).State.Level==3,"no virtual UHD if unsupported");
+   IceTests(c,p,plan,storage);
    XessFifoTests(c,p,plan);
    var sample=args.Length>=2?Replay(args[0],p):Scenario(plan,p,300,170).Sample;
    Check(sample.Enough&&sample.Windows>=165&&sample.Paired>=160&&sample.Fps>59.6&&!sample.Low,"replay");

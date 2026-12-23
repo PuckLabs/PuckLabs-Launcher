@@ -3,7 +3,36 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 namespace Rink {
+// The five-second reports may straddle a cut. Keep an independent lower
+// bound from stamped gameplay stalls, using the same logic in both views.
+internal sealed class ActionGaps {
+ readonly List<KeyValuePair<double,double>> events=new List<KeyValuePair<double,double>>();
+ int reported,observed;
+ double previous=-1;
+ public double Peak {get;private set;}
+ public int Count {get;private set;}
+ public void Add(double end,double duration){
+  // At most 110 distinct gaps over 50 ms can fit in a 5.5 s sample.
+  if(duration>50&&duration<=5500&&end>previous&&events.Count<110&&
+     (events.Count==0||end>events[events.Count-1].Key))
+   events.Add(new KeyValuePair<double,double>(end,duration));
+ }
+ public void Window(double end,double seconds){
+  // Timestamps are rounded to 10 ms. Ignore gaps across the boundary.
+  double start=Math.Max(previous,end-seconds);
+  Count=0;Peak=0;
+  foreach(var h in events)if(h.Key<=end&&h.Key-h.Value/1000.0>=start+0.011){
+   Count++;Peak=Math.Max(Peak,h.Value);
+  }
+  events.Clear();previous=end;
+ }
+ public int Record(int late){
+  // The totals overlap. Adding both would count the same stall twice.
+  reported+=late;observed+=Count;return Math.Max(reported,observed);
+ }
+}
 public class SessionInfo {
+ readonly ActionGaps gaps=new ActionGaps();
  public class Timing {
   public double action_s{get;set;} public double fps{get;set;} public double p99_ms{get;set;}
   public double max_ms{get;set;} public int dropped{get;set;} public int over50{get;set;} public int displayed{get;set;}
@@ -47,6 +76,8 @@ public class SessionInfo {
   string mode=Mode=="Fifo"||Mode=="FifoRelaxed"||Mode=="FifoLatestReady"||Mode=="Mailbox"||Mode=="Immediate"?Mode:"—";
   return "Profilo all’avvio   "+(ProfileUsed??"n.d.")+
    "\r\nDesktop all’avvio   "+SizeLabel(Desktop)+" @ "+DesktopHz+" Hz   Sorgente "+SizeLabel(SourceSize)+"   Immagine "+SizeLabel(FrameSize)+"   Finestra "+SizeLabel(WindowSize)+"   "+mode+
+   (SceneSummary==""?"":"\r\n"+SceneSummary)+
+   (Filters==""?"":"\r\n"+Filters)+
    (XessPresented&&XessFormat!=null?"\r\n"+XessFormat:"")+
    "\r\nScala motore "+(Applied>0?Applied.ToString("0.####"):"—")+"   FPS interni "+(Seconds>0?(Frames/Seconds).ToString("0.00"):"—")+"   Azione "+Seconds.ToString("0.0")+" s";
  }}
@@ -56,6 +87,12 @@ public class SessionInfo {
  public double UHDFrames,UHDSeconds;
  bool changeInWindow;
  public bool CenteredUhd {get; private set;}
+ public bool ScenesUnlocked {get; private set;}
+ public double SceneSeconds,SceneFrames;
+ public string SceneSummary {get{
+  return SceneSeconds>0?"Menu, panchina e replay   ·   "+(SceneFrames/SceneSeconds).ToString("0.0")+" FPS   ·   "+
+   SceneSeconds.ToString("0.0")+" s"+(ScenesUnlocked?"   ·   FIFO + Replay":""):"";
+ }}
  internal static bool IsCenteredUhd(string line){return WideUhd.IsMatch(line);}
  static readonly Regex Swap=new Regex(@"^NHL27VIDEO: swapchain present mode (\w+) .*? (\d+x\d+)$");
  public double LastFps,Seconds,Frames,Total,Peak,ActionPeak,Compile,MaxVram,Used,Budget,Deficit,PipeMs,HitchMs,HitchTime;
@@ -67,6 +104,11 @@ public class SessionInfo {
  bool action,transition;
  public int TransitionPairs,TransitionOver50;
  public double TransitionPeak;
+ public sealed class HitchCounts {
+  public int Pipeline,Reads,Queue;
+  public bool Any {get{return Pipeline>0||Reads>0||Queue>0;}}
+ }
+ public readonly HitchCounts PlayHitches=new HitchCounts(),SceneHitches=new HitchCounts();
  public string XessFormat {get; private set;}
  public bool XessPresented {get; private set;}
  static readonly Regex XessCreated=new Regex(@"^NHL27XESS status=created provider=[0-9.]{1,16} render=(\d{3,5}x\d{3,5}) display=(\d{3,5}x\d{3,5}) quality=(UltraQualityPlus|UltraQuality|Quality|Balanced|Performance|UltraPerformance|AA)(?:\s|$)");
@@ -79,15 +121,46 @@ public class SessionInfo {
  static readonly Regex Tick=new Regex(@"^NHL27FPS t=\d+ frame=\d+ fps=([\d.]+)");
  static readonly Regex PeakRx=new Regex(@"^NHL27FRAMETIME t=([\d.]+) .*?max=([\d.]+)ms .*?over50=(\d+)");
  static readonly Regex Pipeline=new Regex(@"^NHL27PIPEFIRST .*? ms=([\d.]+)");
- static readonly Regex Hitch=new Regex(@"^NHL27HITCHWHY t=([\d.]+) dt=([\d.]+)ms .*? d_pipe=([\d.]+)");
+ static readonly Regex Hitch=new Regex(@"^NHL27HITCHWHY t=(\d+(?:\.\d+)?) dt=(\d+(?:\.\d+)?)ms(?: rate=(\d+))?(?: |$)");
+ // A timing is a scalar or a+b+c/count/peak. Count each category at most
+ // once per frame. The categories can overlap, so they are never added.
+ static readonly Regex WaitField=new Regex(@" (d_pipe|g_read|q_wait)=(\d+(?:\.\d+)?)(?:\+(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)/\d+/\d+(?:\.\d+)?)?(?= |$)");
+ void ReadHitch(string line,Match header){
+  double dt=Number(header.Groups[2]);
+  if(dt<=50&&line.IndexOf(" d_pipe=",StringComparison.Ordinal)<0)return;
+  double pipe=0,read=0,queue=0;
+  foreach(Match field in WaitField.Matches(line)){
+   double ms=Number(field.Groups[2])+Number(field.Groups[3])+Number(field.Groups[4]);
+   if(double.IsInfinity(ms))continue;
+   switch(field.Groups[1].Value){
+    case "d_pipe":pipe=ms;break;
+    case "g_read":read=ms;break;
+    case "q_wait":queue=ms;break;
+   }
+  }
+  if(pipe>PipeMs){PipeMs=pipe;HitchMs=dt;HitchTime=Number(header.Groups[1]);}
+  // HITCHWHY reports the requested rate even with the flip override.
+  // Unlike the five-second action samples, this includes transitions.
+  if(dt<=50)return;
+  string rate=header.Groups[3].Value;
+  var counts=rate=="1"?SceneHitches:rate=="0"&&seenMenu?PlayHitches:null;
+  if(counts==null)return;
+  if(rate=="0")gaps.Add(Number(header.Groups[1]),dt);
+  if(pipe>25)counts.Pipeline++;
+  if(read>25)counts.Reads++;
+  if(queue>25)counts.Queue++;
+ }
  static readonly Regex Memory=new Regex(@"^NHL27MEM t=[\d.]+ vram_used_mb=(\d+) budget_mb=(\d+)");
  static readonly Regex Cache=new Regex(@"^Pipeline store: (\d+) stored; built (\d+) in .*?; (\d+) were built already, \d+ without their programs, (\d+) failed");
  static double Number(Group g){double v;return double.TryParse(g.Value,NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&!double.IsInfinity(v)?v:0;}
  void Pair(){
   // WHYSUM and FRAMETIME describe the same five seconds but may arrive in either order.
   if(windowTime<0||frameTime<0||Math.Abs(windowTime-frameTime)>1)return;
-  if(action){Paired++;ActionPeak=Math.Max(ActionPeak,frameMax);ActionOver50+=late;}
-  if(pending!=null){pending.Peak=frameMax;pending.Over50=late;pending=null;}
+  if(action){
+   Paired++;frameMax=Math.Max(frameMax,gaps.Peak);ActionPeak=Math.Max(ActionPeak,frameMax);
+   ActionOver50=gaps.Record(late);
+  }
+  if(pending!=null){pending.Peak=frameMax;pending.Over50=Math.Max(late,gaps.Count);pending=null;}
   if(transition){TransitionPairs++;TransitionPeak=Math.Max(TransitionPeak,frameMax);TransitionOver50+=late;}
   windowTime=frameTime=-100;
  }
@@ -141,9 +214,13 @@ public class SessionInfo {
   }
   if((m=ScaleRx.Match(line)).Success)Applied=Number(m.Groups[1]);
   else if((m=RCASRx.Match(line)).Success)RCAS=Number(m.Groups[1]);
-  else if(line.StartsWith("NHL27FLIPRATE:")&&line.Contains("rate=0 -> 1"))seenMenu=true;
+  else if(line.StartsWith("NHL27FSR version=1 status=fallback"))RCAS=-1;
+  else if(line.StartsWith("NHL27FLIPRATE:")&&line.Contains("rate=0 -> 1")){
+   seenMenu=true;ScenesUnlocked=line.Contains("(flips at rate 0)");
+  }
   else if((m=Rate.Match(line)).Success){
-   windowTime=Number(m.Groups[1]);bool play=m.Groups[4].Value=="0",mixed=m.Groups[5].Value!="0";
+   windowTime=Number(m.Groups[1]);gaps.Window(windowTime,Number(m.Groups[2]));
+   bool play=m.Groups[4].Value=="0",mixed=m.Groups[5].Value!="0";
    if(!play)seenMenu=true;
    transition=seenMenu&&mixed&&Number(m.Groups[2])>0;
    action=seenMenu&&play&&!mixed&&Number(m.Groups[2])>0;
@@ -159,7 +236,13 @@ public class SessionInfo {
     else if(FrameSize=="3840x2160"&&SourceSize=="3840x2160"&&(WindowSize=="3840x2160"||CenteredUhd)){UHDWindows++;UHDSeconds+=Number(m.Groups[2]);UHDFrames+=Number(m.Groups[3]);}
     else SmallWindows++;
    }
-   else if(mixed)Mixed++;else if(!seenMenu)Startup++;else Other++;
+   else if(mixed)Mixed++;else if(!seenMenu)Startup++;else{
+    Other++;
+    double span=Number(m.Groups[2]),count=Number(m.Groups[3]);
+    if(m.Groups[4].Value=="1"&&span>=4.5&&span<=5.5&&count>0&&count<=66*span){
+     SceneSeconds+=span;SceneFrames+=count;
+    }
+   }
    changeInWindow=false;Pair();
   }else if((m=Tick.Match(line)).Success){
    LastFps=Number(m.Groups[1]);Total+=LastFps;Samples++;Recent.Enqueue(LastFps);if(Recent.Count>60)Recent.Dequeue();
@@ -171,7 +254,7 @@ public class SessionInfo {
    Used=Number(m.Groups[1]);Budget=budget;MaxVram=Math.Max(MaxVram,Used);MemSamples++;
    if(Used>Budget){Deficits++;Deficit=Math.Max(Deficit,Used-Budget);}
   }else if((m=Hitch.Match(line)).Success){
-   if(Number(m.Groups[3])>PipeMs){PipeMs=Number(m.Groups[3]);HitchMs=Number(m.Groups[2]);HitchTime=Number(m.Groups[1]);}
+   ReadHitch(line,m);
   }else if((m=Pipeline.Match(line)).Success)Compile=Math.Max(Compile,Number(m.Groups[1]));
   else if((m=Swap.Match(line)).Success){
    Mode=m.Groups[1].Value;

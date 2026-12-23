@@ -87,7 +87,7 @@ QHD	QHD	QHD
 3840 × 2160	3840 × 2160	3840 × 2160
 Immagine e fluidità	Image and performance	Bild und Leistung
 4K · 60 FPS FIFO	4K · 60 FPS FIFO	4K · 60 FPS FIFO
-Applica FSR 2 Qualità, FIFO a 60 FPS e schermo intero. Se necessario, propone il desktop 4K temporaneo. Mantiene la cartella di gioco selezionata.	Applies FSR 2 Quality, FIFO at 60 FPS and full screen. Offers a temporary 4K desktop if needed. Keeps the selected game folder.	Aktiviert FSR 2 Qualität, FIFO mit 60 FPS und Vollbild. Bei Bedarf wird ein temporärer 4K-Desktop angeboten. Der Spielordner bleibt ausgewählt.
+FSR 2 Qualità, FIFO a 60 FPS e schermo intero. Con almeno 15 GB di VRAM applica RCAS al 15%. Se necessario, propone il desktop 4K temporaneo.	FSR 2 Quality, 60 FPS FIFO and full screen. Uses 15% RCAS with at least 15 GB of VRAM. Offers a temporary 4K desktop if needed.	FSR 2 Qualität, 60 FPS mit FIFO und Vollbild. Ab 15 GB VRAM wird RCAS auf 15 % gesetzt. Bei Bedarf wird ein temporärer 4K-Desktop angeboten.
 Ripristina profilo	Reset profile	Profil zurücksetzen
 Risoluzione	Resolution	Auflösung
 Upscaling	Upscaling	Upscaling
@@ -184,7 +184,7 @@ Ultima sessione ▾	Last session ▾	Letzte Sitzung ▾
 0	0	0
 Nessun campione disponibile	No samples available	Keine Messwerte verfügbar
 Salvataggi del profilo	Profile saves	Spielstände im Profil
-Faceoff e duy64 hanno salvataggi separati. Il grafico Azione mostra i tratti di gioco. Scegli Tutto per includere menu e replay a 30 FPS.	Faceoff and duy64 use separate saves. Gameplay shows active play. Choose All to include menus and replays at 30 FPS.	Faceoff und duy64 speichern getrennt. Spiel zeigt nur aktive Spielphasen. Mit Alle siehst du auch Menüs und Wiederholungen mit 30 FPS.
+Faceoff e duy64 hanno salvataggi separati. Azione mostra il gioco sul ghiaccio. Scegli Tutto per includere menu, panchina e replay.	Faceoff and duy64 use separate saves. Gameplay shows time on the ice. Choose All to include menus, bench time and replays.	Faceoff und duy64 speichern getrennt. Spiel zeigt die Zeit auf dem Eis. Alle umfasst auch Menüs, Bank und Wiederholungen.
 Apri cartella sessioni	Open sessions folder	Sitzungsordner öffnen
 Apri salvataggi	Open saves	Spielstände öffnen
 Crea copia dei salvataggi	Back up saves	Spielstände sichern
@@ -926,3 +926,12 @@ AZIONE · FPS INTERNI	GAMEPLAY · INTERNAL FPS	SPIEL · INTERNE FPS
 In attesa di tratti di gioco completi.	Waiting for complete gameplay intervals.	Warte auf vollständige Spielabschnitte.
 Campioni con intervalli oltre 34 ms	Samples with intervals over 34 ms	Messwerte mit Intervallen über 34 ms
 Pausa a	Stall at	Pause bei
+Richiesti	Requested	Angefordert
+Letture	Reads	Lesen
+Coda	Queue	Warteschlange
+Scatti oltre 50 ms per frequenza richiesta, inclusi i cambi di scena.	Stutters over 50 ms by requested frame rate, including scene changes.	Ruckler über 50 ms nach angeforderter Bildrate, inklusive Szenenwechsel.
+Ogni voce conta le attese oltre 25 ms. Lo stesso scatto può comparire in più voci.	Each category counts waits over 25 ms. A stutter may appear in multiple categories.	Jede Kategorie zählt Wartezeiten über 25 ms. Ein Ruckler kann in mehreren Kategorien erscheinen.
+Replay e panchina	Replays and bench	Wiederholungen und Bank
+Menu, panchina e replay	Menus, bench and replays	Menüs, Bank und Wiederholungen
+Le scene sbloccate richiedono FSR 2 e FIFO a 60 FPS.	Unlocked scenes require FSR 2 and 60 FPS FIFO.	Für freigeschaltete Szenen sind FSR 2 und FIFO mit 60 FPS nötig.
+Prova fino a 60 FPS anche nei replay, in panchina e nei menu. Il carico aumenta. Se noti scatti o variazioni di velocità, torna a 60 FPS con FIFO standard.	Try up to 60 FPS in replays, on the bench and in menus. This increases the load. If you see stutter or speed changes, switch back to standard 60 FPS FIFO.	Teste bis zu 60 FPS bei Wiederholungen, auf der Bank und im Menü. Das erhöht die Last. Wechsle bei Rucklern oder Tempoänderungen zu 60 FPS mit normalem FIFO zurück.

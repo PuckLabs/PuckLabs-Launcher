@@ -16,7 +16,7 @@ partial class Launcher {
  bool sliders;
  static string Pct(double x){return (100*x).ToString("0.#")+"%";}
  static string Side(Setup s){
-  return s.Height+"p · "+s.Upscale+" · "+Pct(s.Ratio)+" · "+s.Fps+(s.Fifo?" FIFO":" FPS")+" · RCAS "+s.Sharp+"%";
+  return s.Height+"p · "+s.Upscale+" · "+Pct(s.Ratio)+" · "+s.Fps+(s.UnlockScenes?" FIFO + Replay":s.Fifo?" FIFO":" FPS")+" · RCAS "+s.Sharp+"%";
  }
  void CompareView(){
   bool ok=held!=null&&heldDevice==c.Key;
@@ -47,7 +47,7 @@ partial class Launcher {
   T("CRoute").Text=p.Detail;
   Get<Border>("CBar").Width=345*p.Ratio*p.Ratio;
   T("CPixels").Text=Pct(p.Ratio*p.Ratio);
-  T("CEngine").Text=p.Engine+"    /    "+p.Upscale+"    /    "+p.Fps+" FPS"+(p.Fifo?" FIFO":"");
+  T("CEngine").Text=p.Engine+"    /    "+p.Upscale+"    /    "+p.Fps+" FPS"+(p.UnlockScenes?" FIFO + Replay":p.Fifo?" FIFO":"");
   T("CFrame").Text="Tempo obiettivo per fotogramma    "+(1000.0/p.Fps).ToString("0.00")+" ms";
   T("CNote").Text=p.TemporaryUhd?"Desktop 4K solo in partita. Il client Moonlight mantiene la risoluzione richiesta.":(p.Width>c.W||p.Height>c.H)?"Schermo attuale limitato a "+Fit()+". Controlla la modalità Schermo.":"Valori teorici. Verifica gli FPS misurati in Diagnosi.";
   T("Route").Text=p.Detail;T("Budget").Text="Scala interna    "+ratio;
@@ -96,7 +96,7 @@ partial class Launcher {
   On("CTarget",()=>Pick(5,"CTarget"));On("CScreen",()=>Pick(7,"CScreen"));
   Get<Slider>("CScale").ValueChanged+=(o,e)=>Adjust(0,e.NewValue);
   Get<Slider>("CSharp").ValueChanged+=(o,e)=>Adjust(1,e.NewValue);
-  On("CDefault",()=>{p.ScalePct=0;p.Quality=0;p.Sharp=0;p.DeferLateFlip=false;p.PrebuildSeconds=60;Alter();});
+  On("CDefault",()=>{p.ScalePct=0;p.Quality=0;p.Sharp=0;p.UnlockScenes=false;p.DeferLateFlip=false;p.PrebuildSeconds=60;Alter();});
   On("CPre",()=>Pop(B("CPre"),new[]{"15 secondi","30 secondi","60 secondi   ·   Standard"},i=>{p.PrebuildSeconds=new[]{15,30,60}[i];Alter();},Array.IndexOf(new[]{15,30,60},p.PrebuildSeconds)));
   On("CLate",()=>Pop(B("CLate"),new[]{"Appena pronti   ·   Standard","Attendi il ciclo   ·   Prova"},i=>{p.DeferLateFlip=i==1;Alter();},p.DeferLateFlip?1:0));
   On("CHold",()=>{held=p.Copy();heldDevice=c.Key;heldIsA=true;CompareView();});
