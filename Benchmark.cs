@@ -22,7 +22,7 @@ public sealed class BenchResult {
   return tail.Average()<59.0&&(tail.Count(v=>v<58)>=5||tail.Count(v=>v<59)>=8);
  }}
  public bool Low {get{return Enough&&(Sustained||(Fps<59.3&&(Slow*4>=Windows||Soft*3>=Windows))||
-    (Paired*5>=Windows*4&&Uneven*3>=Paired&&Fps<59.6));}}
+    (Paired*5>=Windows*4&&((Uneven*3>=Paired&&Fps<59.6)||(Uneven*2>=Paired&&Over50*2>=Paired))));}}
  public bool Strong {get{return Enough&&!Low&&Seconds>=90&&Paired*5>=Windows*4&&Fps>=59.65&&Soft*10<=Windows&&Uneven*10<=Paired&&Over50*5<=Paired;}}
  public BenchResult Copy(){return (BenchResult)MemberwiseClone();}
 }
@@ -40,6 +40,7 @@ public sealed class BenchRun {
  int slow34,slow50;
  public BenchRun(Setup setup,int level){cfg=setup.Copy();data.Level=level;data.Native1080=level==5&&cfg.Height==1080&&cfg.Upscale=="Nativo";}
  public BenchResult Sample {get{return data.Copy();}}
+ public void Invalidate(){data.Failed=true;}
  static double N(Match m,int index){double x;return Double.TryParse(m.Groups[index].Value,NumberStyles.Float,CultureInfo.InvariantCulture,out x)&&!Double.IsInfinity(x)?x:-1;}
  void Pair(){
   if(stamp<0||frame<0||Math.Abs(stamp-frame)>1)return;
@@ -54,8 +55,7 @@ public sealed class BenchRun {
   try{return Accept(line);}catch{data.Failed=true;return true;}
  }
  bool Accept(string line){
-  if(line.StartsWith("Unhandled host exception:")||line.Contains("VK_ERROR_DEVICE_LOST")||
-   line.IndexOf("broken data",StringComparison.OrdinalIgnoreCase)>=0||
+  if(SessionInfo.FaultLine(line)||
    (line.StartsWith("NHL27DLSS ")&&(line.Contains("status=failed")||line.Contains("status=rejected")||line.Contains("status=unsupported")))){
     data.Failed=true;return true;
   }

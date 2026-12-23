@@ -8,6 +8,7 @@ using Microsoft.Win32;
 
 namespace Rink {
 partial class Launcher {
+ bool recoverySelected;
  string recoveryFolder="",recoveryGame="",recoveryResult="";
  static string RecoveryHome {get{return Path.Combine(Core.User,"Recuperi");}}
  static string Bytes(long n){return n>=1000000?(n/1000000d).ToString("N2")+" MB":n.ToString("N0")+" B";}
@@ -35,7 +36,8 @@ partial class Launcher {
   B("PkgHealth").Visibility=game?Visibility.Visible:Visibility.Collapsed;
   Get<StackPanel>("PickActions").Visibility=game?Visibility.Collapsed:Visibility.Visible;
   Get<StackPanel>("EmptyHealth").Visibility=known?Visibility.Collapsed:Visibility.Visible;
-  T("HRepair").Text=recoveryGame==p.Game&&recoveryResult.Length>0?recoveryResult+"\nApri i risultati per il rapporto. La copia attiva è rimasta invariata.":
+  T("HRepair").ToolTip=null;
+  T("HRepair").Text=recoveryGame==p.Game&&recoveryResult.Length>0?recoveryResult+"\n"+(recoverySelected?"Copia corretta selezionata. Premi Salva per usarla ai prossimi avvii.":"Apri i risultati per il rapporto. La copia attiva è rimasta invariata."):
     "Usa i dati locali o una seconda installazione. Salvo solo i CAS modificati con risorse verificate. Gli originali rimangono intatti.";
   var panel=Get<StackPanel>("HealthRows");panel.Children.Clear();
   if(!known)return;
@@ -58,7 +60,7 @@ partial class Launcher {
   On("OpenRecovery",()=>ShowFolder(Directory.Exists(recoveryFolder)?recoveryFolder:RecoveryHome));
   On("Recover",()=>Pop(B("Recover"),new[]{"Crea e seleziona copia corretta • NTFS","Salva i soli archivi corretti","Usa anche una seconda copia…"},i=>RecoverFiles(i==2,i==0)));
  }
- async void RecoverFiles(bool second,bool compose){
+ async void RecoverFiles(bool second,bool compose,bool arena=false){
   if(busy||!Core.ValidGame(p.Game))return;
   if(Core.Busy()){Tell("Chiudi NHL prima di iniziare il recupero.",true);return;}
   string game=p.Game,donor=null;
@@ -76,20 +78,32 @@ partial class Launcher {
    home=root.FullName;
   }
   string text=compose?"Creo e seleziono una copia separata sullo stesso disco NTFS in "+home+".\nI CAS invariati saranno condivisi. Non modificarli a mano. I salvataggi del launcher restano gli stessi.":"Salvo copie separate dei soli CAS corretti in "+home+". L’installazione attiva resta invariata.";
+  if(compose&&!arena){
+   Lock(true);try{arena=await Task.Run(()=>Arena35.Recognized(game));}finally{Lock(false);}
+  }
+  if(arena)text+="\n\n"+"Prova CAS 35 nella nuova copia. Ricostruisco cinque intestazioni. Il contenuto mancante resta irrecuperato.";
+  if(arena){
+   try{
+    if(new DriveInfo(Path.GetPathRoot(home)).AvailableFreeSpace<8L*1024*1024*1024){
+     Tell("Spazio insufficiente per la copia di prova."+"   ·   8 GiB",true);return;
+    }
+   }catch(Exception e){Error(e);return;}
+  }
   if(!Confirm(text+"\n\nServono diversi GB liberi. Il recupero può essere parziale. Continuare?"))return;
   Lock(true);int version=++generation;
   try{
    Directory.CreateDirectory(home);
    string output=Path.Combine(home,"PuckLabs-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,6));
    var answer=await Task.Run(()=>Recovery.Build(game,donor,output,s=>Post(()=>{if(generation==version)Tell(s);})));
-   recoveryFolder=output;recoveryGame=game;recoveryResult=answer;
+   recoverySelected=false;recoveryFolder=output;recoveryGame=game;recoveryResult=answer;
    if(compose){
-    string playable=await Task.Run(()=>Playable.Compose(game,output,s=>Post(()=>{if(generation==version)Tell(s);})));
+    string playable=await Task.Run(()=>Playable.Compose(game,output,s=>Post(()=>{if(generation==version)Tell(s);}),arena));
     if(Directory.Exists(playable)&&Core.ValidGame(playable)){
      var report=await Task.Run(()=>ArchiveReport.Scan(playable,null));
      bool resume=AutoNow;p.Game=playable;chosenLog="";changed=true;BeginPlan(resume);
      lastFolder=playable;lastArchive=report;compared="";recoveryGame=playable;
-     Draw();T("HRepair").Text=answer+"\nCopia corretta selezionata. Premi Salva per usarla ai prossimi avvii.";
+     recoverySelected=true;recoveryResult=answer+(arena?"   ·   "+"CAS 35 sperimentale":"");
+     Draw();
      Tell("Copia separata verificata   ·   "+report.Summary,report.Warning);return;
     }
     answer=playable;

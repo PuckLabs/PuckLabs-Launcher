@@ -8,6 +8,12 @@ class Audit {
  static int Main(string[] args){
   try{
    Console.OutputEncoding=new UTF8Encoding(false);
+   if(args.Length==2&&args[0]=="preflight"){
+    var check=Preflight.Run(Path.GetFullPath(args[1]));
+    Console.WriteLine(check.Summary);
+    foreach(var item in check.Problems.Skip(4))Console.WriteLine(item);
+    return !check.Ready?1:check.ArenaCandidate?2:0;
+   }
    if(args.Length>=2&&args[0]=="cas22"){
     var result=Cas22Repair.Find(args.Skip(1).Select(Path.GetFullPath),Path.Combine(Core.User,"Recuperi","CAS22"),Console.WriteLine,System.Threading.CancellationToken.None);
     Console.WriteLine(result.Summary);
@@ -46,7 +52,7 @@ class Audit {
     string result=Recovery.Build(Path.GetFullPath(args[1]),args.Length==4?Path.GetFullPath(args[3]):null,Path.GetFullPath(args[2]),Console.WriteLine);
     Console.WriteLine(result);return 0;
    }
-   Console.WriteLine("PuckLabs Audit 1.0.0-rc.3\n  cas22 <gioco> [seconda-copia]\n  pkg-check <file.pkg> [gioco]\n  pkg-install <file.pkg> <cartella> [gioco]\n  scan <gioco>\n  recover <gioco> <nuova-cartella> [seconda-copia]");return args.Length==0?0:1;
+   Console.WriteLine("PuckLabs Audit 1.0.0-rc.4\n  preflight <gioco>\n  cas22 <gioco> [seconda-copia]\n  pkg-check <file.pkg> [gioco]\n  pkg-install <file.pkg> <cartella> [gioco]\n  scan <gioco>\n  recover <gioco> <nuova-cartella> [seconda-copia]");return args.Length==0?0:1;
   }catch(Exception e){Console.Error.WriteLine(e.Message);return 1;}
  }
 }

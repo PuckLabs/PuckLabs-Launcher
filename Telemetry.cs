@@ -16,6 +16,9 @@ public class SessionInfo {
  public int Samples,Turns,Over50,Paired,ActionOver50,MemSamples,Deficits,Resizes,Startup,Mixed,Other;
  public readonly Queue<double> Recent=new Queue<double>();
  public bool Truncated,Reduced,BrokenResource,AccessViolation;
+ public bool DeviceLost {get;private set;}
+ public bool FatalError {get;private set;}
+ public bool HasFault {get{return DeviceLost||FatalError||BrokenResource||AccessViolation||Issue!=""||(ExitCode!=""&&ExitCode!="0x00000000");}}
  bool seenLoadingSite,seenLoadingSize;
  public bool RepeatedLoadingFault { get {return AccessViolation&&seenLoadingSite&&seenLoadingSize;} }
  public double Applied=-1,RCAS=-1;
@@ -27,6 +30,19 @@ public class SessionInfo {
  static readonly Regex ScaleRx=new Regex(@"^NHL27RES: applied scale (\d+(?:\.\d+)?)\b");
  static readonly Regex RCASRx=new Regex(@"^NHL27FSR version=1 status=RCAS .+ sharpness=(\d+(?:\.\d+)?)\b");
  public string Desktop="",DesktopHz="";
+ // Export only known tokens and dimensions. Never copy free text or session JSON.
+ static readonly Regex ProfileRx=new Regex(@"\ALauncher profile=(Faceoff|duy64) (1080|1440|2160)p (Nativo|FSR 2|FSR 4|DLSS|XeSS) (60|120|144) FPS FIFO=(True|False) FG=([0-3])\z");
+ public string ProfileUsed {get;private set;}
+ public static string ProfileLine(Setup p){
+  return "Launcher profile="+(p.Duy?"duy64":"Faceoff")+" "+p.Height+"p "+p.Upscale+" "+p.Fps+" FPS FIFO="+p.Fifo+" FG="+p.Gen;
+ }
+ static string SizeLabel(string text){return Regex.IsMatch(text??"",@"\A\d{3,5}x\d{3,5}\z")?text:"—";}
+ public string SessionSummary {get{
+  string mode=Mode=="Fifo"||Mode=="FifoRelaxed"||Mode=="FifoLatestReady"||Mode=="Mailbox"||Mode=="Immediate"?Mode:"—";
+  return "Profilo all’avvio   "+(ProfileUsed??"n.d.")+
+   "\r\nDesktop all’avvio   "+SizeLabel(Desktop)+" @ "+DesktopHz+" Hz   Sorgente "+SizeLabel(SourceSize)+"   Immagine "+SizeLabel(FrameSize)+"   Finestra "+SizeLabel(WindowSize)+"   "+mode+
+   "\r\nScala motore "+(Applied>0?Applied.ToString("0.####"):"—")+"   FPS interni "+(Seconds>0?(Frames/Seconds).ToString("0.00"):"—")+"   Azione "+Seconds.ToString("0.0")+" s";
+ }}
  static readonly Regex DisplayRx=new Regex(@"^Launcher desktop=(\d{3,5}x\d{3,5}) hz=(\d{1,4})$");
  public string FrameSize="",SourceSize="",WindowSize="",Mode="";
  public int UHDWindows,SmallWindows,UnknownWindows;
@@ -58,20 +74,52 @@ public class SessionInfo {
   if(action){Paired++;ActionPeak=Math.Max(ActionPeak,frameMax);ActionOver50+=late;}
   windowTime=frameTime=-100;
  }
- public void Line(string line){
-  if(line.IndexOf("broken data",StringComparison.OrdinalIgnoreCase)>=0||line.Contains("696f507075786966 202928737265746e 65746e756f636e65 6b6f726220646572"))BrokenResource=true;
-  if(line.Contains("Unhandled host exception:")&&line.Contains("code=3221225477")){
-   AccessViolation=true;
-   seenLoadingSite|=line.IndexOf("pc=0x00000009200042cb access=1 address=0x00000010241d0000",StringComparison.OrdinalIgnoreCase)>=0;
+ static readonly Regex ExitRx=new Regex(@"^Launcher exit=0[xX]([0-9A-Fa-f]{8})\s*$");
+ static readonly Regex AccessRx=new Regex(@"\bcode\s*[:=]\s*(?:0xC0000005|C0000005|3221225477|-1073741819)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+ static readonly Regex FatalRx=new Regex(@"\bfatal(?:\s+error\b|\s*:)|\[fatal\]",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+ // Live monitoring and log replay use the same markers. A successful process
+ // exit does not clear an error already reported by the engine.
+ public static bool FaultLine(string line){return ReadFault(line,null);}
+ static bool ReadFault(string line,SessionInfo session){
+  if(String.IsNullOrEmpty(line))return false;
+  const StringComparison ci=StringComparison.OrdinalIgnoreCase;
+  string exit="";
+  if(line.StartsWith("Launcher exit=",StringComparison.Ordinal)){
+   var m=ExitRx.Match(line);
+   if(m.Success)exit="0x"+m.Groups[1].Value.ToUpperInvariant();
   }
+  bool host=line.IndexOf("Unhandled host exception:",ci)>=0;
+  bool access=exit=="0xC0000005"||((host||line.IndexOf("exception code",ci)>=0)&&AccessRx.IsMatch(line));
+  bool broken=line.IndexOf("broken data",ci)>=0||line.IndexOf("696f507075786966 202928737265746e 65746e756f636e65 6b6f726220646572",ci)>=0;
+  bool lost=line.IndexOf("VK_ERROR_DEVICE_LOST",ci)>=0||line.IndexOf("vk::DeviceLostError",ci)>=0;
+  bool fatal=line.IndexOf("fatal",ci)>=0&&FatalRx.IsMatch(line);
+  if(session!=null){
+   if(exit!="")session.ExitCode=exit;
+   session.DeviceLost|=lost;
+   session.FatalError|=fatal;
+   session.BrokenResource|=broken;
+   session.AccessViolation|=access;
+   if(access&&host&&line.IndexOf("pc=0x00000009200042cb access=1 address=0x00000010241d0000",ci)>=0)session.seenLoadingSite=true;
+   if(lost)session.Issue="Vulkan ha perso il dispositivo.";
+   else if(access&&!session.DeviceLost)session.Issue="Accesso alla memoria non valido    ·    0xC0000005";
+   else if(session.Issue==""){
+    if(broken)session.Issue="Risorsa danneggiata";
+    else if(fatal)session.Issue="Errore fatale del motore.";
+    else if(host)session.Issue="Eccezione nel processo. Conserva il registro.";
+   }
+  }
+  return host||access||broken||lost||fatal||(exit!=""&&exit!="0x00000000");
+ }
+ public void Line(string line){
+  if(String.IsNullOrEmpty(line))return;
+  ReadFault(line,this);
+  if(ProfileUsed==null&&ProfileRx.IsMatch(line))ProfileUsed=line.Substring("Launcher profile=".Length);
   if(line.IndexOf("000000000020d044",StringComparison.OrdinalIgnoreCase)>=0)seenLoadingSize=true;
-  if(line.Contains("VK_ERROR_DEVICE_LOST"))Issue="Vulkan ha perso il dispositivo.";
-  else if(line.Contains("Unhandled host exception:")&&Issue=="")Issue="Eccezione nel processo. Conserva il registro.";
   Match m;
   if(!line.StartsWith("NHL27",StringComparison.Ordinal)){
    if((m=DisplayRx.Match(line)).Success){Desktop=m.Groups[1].Value;DesktopHz=m.Groups[2].Value;}else if(line.StartsWith("Pipeline store:")&&(m=Cache.Match(line)).Success){
     Stored=(int)Number(m.Groups[1]);Built=(int)Number(m.Groups[2]);Already=(int)Number(m.Groups[3]);Failed=(int)Number(m.Groups[4]);
-   }else if(Regex.IsMatch(line,@"^Launcher exit=0x[0-9A-F]{8}$"))ExitCode=line.Substring(14);
+   }
    return;
   }
   if((m=ScaleRx.Match(line)).Success)Applied=Number(m.Groups[1]);
@@ -123,7 +171,7 @@ public class SessionInfo {
   }
  }
  public string Surface {get{
-  if(Turns==0)return Issue!=""?"Uscita prima di rilevare azione":"In attesa di azione";
+  if(Turns==0)return HasFault?"Uscita prima di rilevare azione":"In attesa di azione";
   if(UHDWindows==0)return UnknownWindows==Turns?"Formato non rilevato":"Nessun tratto 4K confermato";
   return (UHDWindows==Turns?"":"Parziale    ·    ")+UHDSeconds.ToString("0.#")+" s su superficie 4K    ·    "+(UHDFrames/UHDSeconds).ToString("0.00")+" FPS interni";
  }}

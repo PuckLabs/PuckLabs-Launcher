@@ -20,7 +20,7 @@ using Microsoft.Win32;
 [assembly: AssemblyFileVersion("1.0.0.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.0.0-rc.3")]
+[assembly: AssemblyInformationalVersion("1.0.0-rc.4")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -256,7 +256,10 @@ public static class Core {
   return new[]{Standard,Path.Combine(Here,"app0"),Path.Combine(Output,"Arena 1.6","Gioco"),Path.Combine(Output,"Arena 1.5","Gioco"),Path.Combine(Output,"Gioco"),Trial,Location("Donor","")};
  }
  public static string DefaultGame(){
-  return GameLocations().FirstOrDefault(ValidGame)??"";
+  var explicitGame=Location("Game","");
+  if(ValidGame(explicitGame))return explicitGame;
+  var remembered=GameFolder.Recall();
+  return remembered!=""?remembered:GameLocations().FirstOrDefault(ValidGame)??"";
  }
  public static bool Offers4k(Card c){return c.Fast&&c.VRAM>=15360&&(c.Radeon||c.RTX)&&DesktopMode.OffersUhd(c);}
  public static Setup ProfileSetup(Card c,int i){
@@ -311,7 +314,7 @@ public static class Core {
   if(!TrialGame(folder))return;
   string dir=Path.Combine(folder,@"Patch\Ps5\superbundlelayout\nhl_installpackage_05");
   if(Hash(Path.Combine(dir,"cas_06.cas"))!="138dbd190a54b7bffcec4b6832cf2fdea578ff60bbc3c59e777763a589277f4c"||
-   Hash(Path.Combine(dir,"cas_35.cas"))!="1d947219827bf14038e607932c0390504af6351d1e8530b673f5e39edac00c30")
+   Hash(Path.Combine(dir,"cas_35.cas"))!=Arena35.Compatible)
    throw new IOException("La copia sperimentale è cambiata. Seleziona la copia principale in Sistema.");
  }
  public static string Run(Setup p) {
@@ -330,6 +333,7 @@ public static class Core {
   string temp=f+"."+Guid.NewGuid().ToString("N");File.WriteAllText(temp,new JavaScriptSerializer().Serialize(p),Encoding.UTF8);
   if(File.Exists(f))File.Replace(temp,f,f+".bak");else File.Move(temp,f);
   File.WriteAllText(LastFile(c),i.ToString(),Encoding.ASCII);
+  GameFolder.Remember(p.Game);
  }
  static Setup TrySettings(string path,Card c){
   try{
@@ -341,7 +345,10 @@ public static class Core {
  }
  public static Setup Read(Card c,int i){
   string file=Profile(c,i);var saved=TrySettings(file,c)??TrySettings(file+".bak",c);
-  if(saved!=null&&ValidGame(saved.Game))return saved;
+  if(saved!=null){
+   if(!ValidGame(saved.Game))saved.Game=DefaultGame();
+   return saved;
+  }
   return ProfileSetup(c,i);
  }
  public static string LabDir(Setup p){
@@ -359,7 +366,7 @@ public static class Core {
   using(var s=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var sr=new StreamReader(s)){
    large=s.Length>12*1024*1024;
    if(large){
-    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=RCAS ")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
+    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher profile=")||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=RCAS ")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
     info.Truncated=true;info.FrameSize="";info.WindowSize="";info.SourceSize="";info.Route="";sr.DiscardBufferedData();s.Seek(-12*1024*1024,SeekOrigin.End);sr.ReadLine();
    }
    string row;while((row=sr.ReadLine())!=null)info.Line(row);
@@ -469,7 +476,7 @@ public static class Core {
   progress("Scarico "+p.Engine+" per "+p.Upscale+" da GitHub…");
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.0.0-rc.3";req.Timeout=60000;req.ReadWriteTimeout=60000;
+   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.0.0-rc.4";req.Timeout=60000;req.ReadWriteTimeout=60000;
    using(var resp=(HttpWebResponse)req.GetResponse()){
     string host=resp.ResponseUri.Host.ToLowerInvariant();
     if(resp.ResponseUri.Scheme!="https"||(host!="github.com"&&!host.EndsWith(".githubusercontent.com")))throw new IOException("Origine del pacchetto non valida.");
@@ -541,43 +548,40 @@ public static class Core {
   #endif
   return si;
  }
- public static int Start(Card c,Setup p,string probe,Action<string> state,Action<string> fps,Action<string> observe=null) {
+ public static int Start(Card c,Setup p,string probe,Action<string> state,Action<string> fps,Action<string> observe=null,SessionOutcome result=null) {
   if(Busy())throw new Exception("NHL è già aperto. Chiudilo prima di cambiare profilo.");
   p.Check(c);ValidatePc(c);if(!ValidGame(p.Game))throw new Exception("Seleziona prima la cartella di gioco nella scheda Sistema.");
+  var preflight=Preflight.Run(p.Game,false);
+  if(!preflight.Ready)throw new IOException(preflight.Summary);
   if(TrialGame(p.Game)){state("Controllo SHA-256 dei due archivi di prova…");CheckTrial(p.Game);}
   var dir=Prepare(p,state);
   if(probe!=null)throw new InvalidOperationException("Profilo di collaudo non disponibile.");
   var run=Run(p);
   Directory.CreateDirectory(run);
   var si=Plan(c,p,dir,run);
-  if(probe!=null&&!p.Duy){si.EnvironmentVariables["KYTY_INPUT_PIPE"]="nhl27-collaudo-"+Process.GetCurrentProcess().Id;Console.WriteLine(si.EnvironmentVariables["KYTY_INPUT_PIPE"]);}
   var name=Path.Combine(run,"nhl-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+"-"+Process.GetCurrentProcess().Id);
   File.WriteAllText(name+".json",new JavaScriptSerializer().Serialize(new{config=p,cpu=c.Cpu,gpu=c.Name,engine=p.Engine,dir=dir,env=si.EnvironmentVariables.Keys.Cast<string>().Where(k=>k.StartsWith("KYTY_")||k.StartsWith("SDL_")).ToDictionary(k=>k,k=>si.EnvironmentVariables[k]),windowMaximized=si.EnvironmentVariables["KYTY_WINDOW_MAXIMIZED"],args=si.Arguments}),Encoding.UTF8);
   DesktopMode desktop=null;
   try{
-  using(var l=new StreamWriter(name+".log",false,new UTF8Encoding(false)))
+  if(result==null)result=new SessionOutcome();
+  result.FileName=name+".log";
+  using(var l=new SessionLog(new StreamWriter(result.FileName,false,new UTF8Encoding(false)),result,observe,fps))
   using(var pr=new Process()){pr.StartInfo=si;
-   string last="";var gate=new object();
-   DataReceivedEventHandler record=(sender,args)=>{if(args.Data==null)return;lock(gate){
-    l.WriteLine(args.Data);if(observe!=null)observe(args.Data);
-    if(args.Data.StartsWith("NHL27FPS t=")){
-     l.Flush();var match=Regex.Match(args.Data,@"fps=([0-9.]+)");
-     if(match.Success&&match.Groups[1].Value!=last){last=match.Groups[1].Value;fps(last);}
-    }
-   }};
+   DataReceivedEventHandler record=(sender,args)=>l.Record(args.Data);
    pr.OutputDataReceived+=record;pr.ErrorDataReceived+=record;
    using(var mutex=new Mutex(false,@"Local\FaceoffNHL27UsbStart")){
     bool hold=false;try{
      try{hold=mutex.WaitOne(0);}catch(AbandonedMutexException){hold=true;}
      if(!hold||Busy())throw new Exception("Altra sessione in corso.");
      if(p.TemporaryUhd){state("Apertura del desktop 4K temporaneo…");desktop=DesktopMode.Begin(c);}
-     var shown=p.TemporaryUhd?Card.Detect():c;l.WriteLine("Launcher desktop="+shown.W+"x"+shown.H+" hz="+shown.Hz);
+     var shown=p.TemporaryUhd?Card.Detect():c;l.Record("Launcher desktop="+shown.W+"x"+shown.H+" hz="+shown.Hz);
+     l.Record(SessionInfo.ProfileLine(p));
      pr.Start();pr.BeginOutputReadLine();pr.BeginErrorReadLine();
     }finally{if(hold)mutex.ReleaseMutex();}
    }
    state("In esecuzione  ·  "+p.Engine+"  ·  "+p.Upscale);
    pr.WaitForExit();int code=pr.ExitCode;
-   lock(gate){l.WriteLine("Launcher exit=0x"+unchecked((uint)code).ToString("X8"));l.Flush();}
+   l.Record("Launcher exit=0x"+unchecked((uint)code).ToString("X8"));
    return code;
   }
   }finally{if(desktop!=null)desktop.Dispose();}

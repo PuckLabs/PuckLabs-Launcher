@@ -1,6 +1,6 @@
 # Note tecniche e dipendenze
 
-PuckLabs è un launcher indipendente. La numerazione 1.0.0-rc.3 riguarda esclusivamente il launcher. Il controllo della copia locale riconosce l’identificativo `PPSA34063` con versione `01.003.001`. Altre versioni richiedono indici e verifiche dedicati.
+PuckLabs è un launcher indipendente. La numerazione 1.0.0-rc.4 riguarda esclusivamente il launcher. Il controllo della copia locale riconosce l’identificativo `PPSA34063` con versione `01.003.001`. Altre versioni richiedono indici e verifiche dedicati.
 
 ## Componenti esterni
 
@@ -17,6 +17,7 @@ Le versioni dei motori sono fissate in `Core.cs`. Le liste `hashes.tsv` e `duy.t
 
 - Il controllo PKG iniziale è un campionamento. Una prova positiva non sostituisce la verifica finale di tutti i file elencati e delle aree CAS note. La procedura è sperimentale e richiede una prova completa con un PKG integro e sufficiente spazio libero.
 - Per il CAS 22 sono noti 26.189.505 byte con riferimento nelle aree sospette. Altri 8.053.008 byte appartengono a 14 risorse senza impronta e 98.351 byte restano fuori mappa. Il controllo SHA-256 delle tre aree esterne accerta la compatibilità con il layout di riferimento. Le zone senza impronta restano soggette a controlli euristici.
+- Per la prova del CAS 35 le impronte di partenza e arrivo identificano due varianti locali note. Non attestano l’integrità originale del gioco. Le intestazioni sono lette dal CAS locale. Nessuna risorsa del gioco è inclusa nello ZIP.
 - Gli indici CAS descrivono percorsi relativi, posizioni, dimensioni e impronte attese. Non contengono le risorse del gioco. Le impronte del catalogo servono a verificare la corrispondenza dei dati locali.
 - Il recupero confronta i dati fuori dalle aree da correggere e conserva le risorse già riconosciute. Una ricostruzione può dipendere da frammenti personali disponibili solo su una determinata installazione.
 - I test su schede simulate verificano la scelta dei profili e dei file. Per misurare fluidità, stabilità e qualità visiva occorrono sessioni reali sull’hardware di destinazione.

@@ -75,10 +75,13 @@ partial class Launcher {
   string heading="Come leggere questi dati",note="La media usa i tratti a ritmo di gioco dopo l’avvio. Esclude i cambi di frequenza. Gli FPS visualizzati dal PC e quelli ricevuti da Moonlight si misurano separatamente.";
   diagDestination=3;
   if(!usable){heading=label;note="Scegli una sessione o avvia NHL. I dati compaiono quando il motore registra i primi campioni.";}
-  else if(a.Issue!=""||a.ExitCode!=""&&a.ExitCode!="0x00000000"){
+  else if(a.HasFault){
    heading=a.Issue!=""?a.Issue:"Uscita con codice "+a.ExitCode;
    note="Conserva il registro della sessione e confronta l’orario con gli eventi di Windows. Il codice da solo non identifica la causa.";
-   if(a.AccessViolation){
+   if(a.BrokenResource&&!a.AccessViolation&&!a.DeviceLost){
+    note="Verifica gli archivi in Integrità e riprova la stessa arena.";diagDestination=8;
+   }
+   if(a.AccessViolation&&!a.DeviceLost){
     heading="Accesso alla memoria non valido    ·    0xC0000005";
     note=a.BrokenResource?"Il registro segnala dati danneggiati in una risorsa non identificata. Controlla gli archivi CAS in Integrità e riprova la stessa arena.":"Il gioco si è chiuso con un errore di accesso alla memoria. Verifica gli archivi CAS e riprova la stessa scena. Questo errore da solo non dimostra un guasto della GPU.";
     if(a.RepeatedLoadingFault){
@@ -116,14 +119,15 @@ partial class Launcher {
   var check=lastFolder==p.Game&&lastArchive!=null?lastArchive.Summary:"non esaminati";
   string code=System.Text.RegularExpressions.Regex.IsMatch(a.ExitCode??"",@"^0x[0-9A-Fa-f]{8}$")?a.ExitCode:"n.d.";
   diagnosis=String.Join("\r\n",new[]{
-   "PuckLabs 1.0.0-rc.3   /   NHL 27   /   PPSA34063 01.003.001",
+   "PuckLabs 1.0.0-rc.4   /   NHL 27   /   PPSA34063 01.003.001",
    "PC attuale   "+c.Cpu+"   "+c.Name+"   "+c.VRAM+" MiB VRAM   "+c.RAM+" MiB RAM   AVX2 "+c.AVX,
    "Desktop attuale   "+c.W+"x"+c.H+" @ "+c.Hz+" Hz",
    "Profilo selezionato adesso   "+p.Engine+"   "+p.Height+"p   "+p.Upscale+"   "+p.Fps+" FPS   FIFO "+p.Fifo,
+   a.SessionSummary,
    "CAS della copia selezionata   "+check,
    "Registro   "+(label.StartsWith("USB")?"USB precedente":"PuckLabs")+"   Uscita "+code+"   Lettura troncata "+a.Truncated,
    "Access violation "+a.AccessViolation+"   Firma caricamento arena "+a.RepeatedLoadingFault+"   Risorsa danneggiata "+a.BrokenResource,
-   "Perdita dispositivo Vulkan "+(a.Issue=="Vulkan ha perso il dispositivo.")+"   Eccessi VRAM "+a.Deficits+"   Picco VRAM "+a.MaxVram+" MiB",
+   "Perdita dispositivo Vulkan "+a.DeviceLost+"   Errore fatale "+a.FatalError+"   Eccessi VRAM "+a.Deficits+"   Picco VRAM "+a.MaxVram+" MiB",
    "Campioni azione "+a.Turns+"   In UHD "+a.UHDWindows+"   Picco "+Ms(a.ActionPeak)+"   Errori pipeline "+a.Failed,
    "Errori da specificare a parte   arena, squadre, modalità e momento del crash."
   });

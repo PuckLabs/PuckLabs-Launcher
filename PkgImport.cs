@@ -16,7 +16,7 @@ namespace Rink {
   public const string InstallName="PuckLabs-PPSA34063-01.003.001";
   const string Sample="Patch/Ps5/superbundlelayout/nhl_installpackage_05/cas_22.cas";
   const long GiB=1073741824L;
-  static readonly string[] Boot={"eboot.bin","Engine.Render.Core2.PlatformPs5.prx","sce_module/libc.prx","sce_module/libSceNpCppWebApi.prx"};
+  static readonly IEnumerable<string> Boot=Preflight.Boot;
   static readonly string[] ProbePaths={"Data/initfs_Ps5","Patch/initfs_Ps5","Patch/Ps5/contentsb.toc",Sample};
   readonly Dictionary<string,long> files=new Dictionary<string,long>(StringComparer.OrdinalIgnoreCase);
   public int Count {get{return files.Count;}}
@@ -185,19 +185,13 @@ namespace Rink {
     (string)v["titleId"]=="PPSA34063"&&(string)v["contentVersion"]=="01.003.001",
     "Versione non compatibile. Serve PPSA34063 01.003.001.");
   }
-  static void CheckModule(string file){
-   var header=new byte[6];
-   using(var f=File.OpenRead(file)){
-    Check(f.Read(header,0,6)==6&&header.SequenceEqual(new byte[]{127,69,76,70,2,1}),"Modulo non riconosciuto. "+Path.GetFileName(file));
-   }
-  }
   string Validate(string stage,bool sample,CancellationToken cancel,bool omitCas=false){
    var app=Path.Combine(stage,"app0");
    PlainPath(app);CheckVersion(app);
    foreach(string path in Boot){
     cancel.ThrowIfCancellationRequested();
     string src=Path.Combine(stage,"source",path),dst=Path.Combine(app,path);
-    PlainPath(src);CheckModule(src);
+    PlainPath(src);Preflight.CheckModule(src);
     if(sample)continue;
     var dir=Path.GetDirectoryName(dst);
     Directory.CreateDirectory(dir);PlainPath(dir);
@@ -206,7 +200,7 @@ namespace Rink {
      Check(path=="Engine.Render.Core2.PlatformPs5.prx","Modulo duplicato imprevisto.");
      File.Replace(src,dst,null);
     }else File.Move(src,dst);
-    CheckModule(dst);
+    Preflight.CheckModule(dst);
    }
    foreach(string name in sample?(IEnumerable<string>)ProbePaths:files.Keys){
     if(Boot.Contains(name,StringComparer.OrdinalIgnoreCase)||omitCas&&String.Equals(name,Sample,StringComparison.OrdinalIgnoreCase))continue;

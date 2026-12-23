@@ -24,18 +24,19 @@ namespace Rink {
   readonly List<Entry> rows=new List<Entry>();
   readonly Dictionary<long,Entry> byOffset=new Dictionary<long,Entry>();
   string basis,baseHash;
-  int quality=-1;
+  int bestBaseMatches=-1;
   public int Examined{get;private set;}
   public int Original{get;private set;}
   public int Known{get{return rows.Count(e=>e.Data!=null);}}
   public int Rebuilt{get{return rows.Count(e=>e.Source=="rebuilt");}}
   public int VerifiedBytes{get{return rows.Where(e=>e.Data!=null).Sum(e=>e.Missing);}}
   public int UnknownBytes{get{return 34340864-rows.Where(e=>e.Digest!="-").Sum(e=>e.Missing);}}
-  public bool Ready{get{return Known==65&&quality>=100&&basis!=null;}}
+  public bool HasBase{get{return basis!=null;}}
+  public bool Ready{get{return Known==65&&HasBase;}}
   public string ReportPath{get;private set;}
   public string Summary{get{
    return "CAS 22    ·    "+Known+" / 65 "+(Known==65?"risorse verificate":"risorse verificate    ·    "+(65-Known)+" da recuperare")+
-    "    ·    14 senza impronta"+(Known==65&&!Ready?"\nServe una base valida per i dati senza impronta.":"");
+    "    ·    14 senza impronta"+(!HasBase?"\nServe una base valida per i dati senza impronta.":"");
   }}
   static void Require(bool good,string message){if(!good)throw new InvalidDataException(message);}
   static string Hex(byte[] a){return BitConverter.ToString(a).Replace("-","").ToLowerInvariant();}
@@ -104,21 +105,24 @@ namespace Rink {
    string path=Path.Combine(game,Relative);
    if(!File.Exists(path)||(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)return;
    using(var f=File.OpenRead(path)){
-    if(f.Length!=Length)return;
-    string digest;
-    if(Fingerprint(f,cancel,out digest)!=Outside)return;
+    // A donor can provide complete, independently verified resources even when
+    // its layout or unindexed spans make it unsuitable as the copy source.
+    long length=f.Length;
+    string digest=null;
+    bool usable=length==Length&&NoBlankGaps(f,cancel)&&Fingerprint(f,cancel,out digest)==Outside;
     int valid=0;
     foreach(var e in rows){
      cancel.ThrowIfCancellationRequested();
-     if(e.Digest=="-")continue;
+     if(e.Digest=="-"||e.End>length)continue;
      var b=Read(f,e.At,e.Size);
      if(Id(b)!=e.Digest)continue;
      valid++;
-     if(e.Data==null){e.Source="installed";e.Data=b;}
+     if(e.Data==null||(usable&&e.Source=="donor-only")){
+      e.Source=usable?"installed":"donor-only";e.Data=b;
+     }
     }
     if(Examined++==0)Original=valid;
-    int score=valid+(NoBlankGaps(f,cancel)?100:0);
-    if(score>quality){quality=score;basis=path;baseHash=digest;}
+    if(usable&&valid>bestBaseMatches){bestBaseMatches=valid;basis=path;baseHash=digest;}
    }
   }
   void Derive(string game,CancellationToken cancel){

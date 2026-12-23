@@ -4,6 +4,11 @@ using System.Linq;
 using Rink;
 class TestBench{
  static int n;
+ sealed class FullDisk : StringWriter {
+  public int attempts;
+  public override void WriteLine(string line){attempts++;throw new IOException("full");}
+  protected override void Dispose(bool disposing){throw new IOException("full");}
+ }
  static void Check(bool v,string what){if(!v)throw new Exception(what);n++;}
  public static BenchResult Replay(string file,Setup p){
   var run=new BenchRun(p,0);
@@ -67,6 +72,37 @@ class TestBench{
    Check(single.Fps<59.3&&single.Slow==1&&!single.Low&&plan.Finish(single,0)&&plan.State.Level==0,"single stutter");
    var spiky=Scenario(plan,p,297,18,2).Sample;
    Check(spiky.Low&&spiky.Uneven==18&&spiky.Over50==18&&spiky.Paired==18,"pacing");
+   var uneven=Scenario(plan,p,300,18,2).Sample;
+   Check(uneven.Fps==60&&uneven.Paired==18&&uneven.Low&&!uneven.Strong,"uneven pacing at target");
+   var occasional=Scenario(plan,p,300,18).Sample;
+   occasional.Uneven=1;occasional.Over50=1;
+   Check(!occasional.Low&&occasional.Strong,"isolated spike at target");
+   uneven.Paired=12;uneven.Uneven=12;
+   Check(!uneven.Low,"reject poor pacing coverage");
+   var invalidRun=Scenario(plan,p,300);invalidRun.Invalidate();
+   Check(!invalidRun.Sample.Enough&&!plan.Finish(invalidRun.Sample,0),"incomplete log invalidates test");
+   foreach(string reason in new[]{"Launcher exit=0xc0000005","Unhandled host exception: code=3221225477","exception code: 0xC0000005","Fatal error: device","broken data","VK_ERROR_DEVICE_LOST","vk::DeviceLostError","Launcher exit=0x80000003"}){
+    var session=new SessionInfo();session.Line(reason);
+    Check(session.HasFault&&SessionInfo.FaultLine(reason),"detect "+reason);
+    var testRun=Scenario(plan,p,300);testRun.Line(reason);
+    Check(testRun.Sample.Failed,"benchmark stops "+reason);
+   }
+   var exit=new SessionInfo();exit.Line("Launcher exit=0xc0000005");
+   Check(exit.AccessViolation&&!exit.DeviceLost&&exit.ExitCode=="0xC0000005","exit only");
+   var mixedError=new SessionInfo();mixedError.Line("Broken data");mixedError.Line("Fatal error: allocation");mixedError.Line("Launcher exit=0x00000000");
+   Check(mixedError.BrokenResource&&mixedError.FatalError&&mixedError.HasFault&&mixedError.ExitCode=="0x00000000","zero exit preserves faults");
+   var clean=new SessionInfo();clean.Line("Launcher exit=0x00000000");
+   Check(!clean.HasFault&&!SessionInfo.FaultLine("fatalities=0")&&!SessionInfo.FaultLine("Launcher exit=0x00000000"),"normal exit");
+   clean.Line(@"Launcher profile=Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0 C:\private");
+   clean.Line(@"NHL27VIDEO: swapchain present mode PRIVATE extra 3840x2160");
+   Check(!clean.SessionSummary.Contains("PRIVATE")&&!clean.SessionSummary.Contains("private")&&clean.ProfileUsed==null,"filter free text");
+   clean.Line(SessionInfo.ProfileLine(p));clean.Line("Launcher desktop=5120x1440 hz=240");clean.Line(screen(3840,2160));
+   Check(clean.SessionSummary.Contains("Faceoff 2160p FSR 2 60 FPS FIFO=True")&&clean.SessionSummary.Contains("5120x1440")&&clean.SessionSummary.Contains("3840x2160"),"actual historical profile");
+   var outcome=new SessionOutcome();var disk=new FullDisk();int drained=0;
+   using(var trace=new SessionLog(disk,outcome,line=>drained++)){
+    trace.Record(null);trace.Record("one");trace.Record("two");trace.Record("Fatal error: memory");trace.Record("Launcher exit=0x00000000");
+   }
+   Check(outcome.EngineFault&&outcome.LogIncomplete&&drained==4&&disk.attempts==1,"disk full while draining");
    var slow=Scenario(plan,p,266).Sample;
    Check(slow.Low&&plan.Finish(slow,0)&&plan.State.Level==1,"down");
    plan=new BenchPlan(c,p,3,true,storage);
@@ -109,6 +145,17 @@ class TestBench{
    Check(Core.ResolveGame(Path.Combine(storage,"game.zip"),out why)==""&&why.Contains("Estrai"),"archive");
    Check(Core.ResolveGame(@"\\server\share",out why)=="","network path rejected");
    Check(Core.ResolveGame("app0",out why)=="","relative path rejected");
+   var partial=Preflight.Run(skeleton);
+   Check(!partial.Ready&&partial.Problems.Count==256&&!partial.ArenaCandidate,"4 invalid modules, 252 missing archives");
+   Check(!partial.Summary.Contains(skeleton)&&partial.Problems.Contains(Arena35.Relative),"no private path in preflight");
+   var missingNames=partial.Problems.Where(x=>x.EndsWith(".cas")).ToArray();
+   Check(missingNames.Length==252&&catalog.All(r=>missingNames.Contains(r[0])),"all 32 scanned archives covered");
+   string home=Path.Combine(storage,"new-launcher");
+   Check(GameFolder.Recall(home)=="","fresh setup");
+   GameFolder.Remember(skeleton,home);
+   Check(GameFolder.Recall(home)==skeleton,"folder remembered across displays");
+   GameFolder.Remember(@"\\server\share",home);GameFolder.Remember("app0",home);GameFolder.Remember(absent,home);
+   Check(GameFolder.Recall(home)==skeleton,"invalid path cannot overwrite valid selection");
    var multi=Path.Combine(storage,"root with spaces");Directory.CreateDirectory(multi);
    File.WriteAllText(Path.Combine(multi,"game.pkg"),"fixture");
    Check(Core.ResolveGame(multi,out why)==""&&why.Contains("PKG"),"pkg directory");
@@ -121,6 +168,28 @@ class TestBench{
     if(sub=="Gioco")Check(Core.ResolveGame(multi,out why)==copy,"single nested copy");
     else Check(Core.ResolveGame(multi,out why)==""&&why.Contains("Più copie"),"ambiguous copies");
    }
+   string legacyHome=Path.Combine(storage,"previous"),copyRoot=Path.Combine(multi,"Gioco");
+   string oldDir=Path.Combine(legacyHome,"Profili","0123456789ABCDEF");Directory.CreateDirectory(oldDir);
+   File.WriteAllText(Path.Combine(oldDir,"1002-744c-1920x1080-1.json"),"{\"Game\":\""+skeleton.Replace("\\","\\\\")+"\"}");
+   Check(GameFolder.Recall(legacyHome)==skeleton&&!File.Exists(Path.Combine(legacyHome,"ultimo-gioco.txt")),"read-only RC3 migration");
+   File.WriteAllText(Path.Combine(oldDir,"1002-744c-3840x2160-3.json"),"{\"Game\":\""+copyRoot.Replace("\\","\\\\")+"\"}");
+   Check(GameFolder.Recall(legacyHome)=="","no guessing between two games");
+   GameFolder.Remember(copyRoot,home);
+   Check(GameFolder.Recall(home)==copyRoot,"replace marker atomically");
+   var smallArchive=Path.Combine(copyRoot,Arena35.Relative);
+   Directory.CreateDirectory(Path.GetDirectoryName(smallArchive));File.WriteAllBytes(smallArchive,new byte[16]);
+   Check(!Arena35.Recognized(copyRoot)&&Preflight.Run(copyRoot).Problems.Contains(Arena35.Relative),"short CAS35 never eligible");
+   foreach(string relative in new[]{"eboot.bin","Engine.Render.Core2.PlatformPs5.prx","sce_module/libc.prx","sce_module/libSceNpCppWebApi.prx"}){
+    string f=Path.Combine(copyRoot,relative);Directory.CreateDirectory(Path.GetDirectoryName(f));File.WriteAllBytes(f,new byte[]{127,69,76,70,2,1});
+   }
+   Check(Preflight.Run(copyRoot).Problems.Count==252,"recognize x64 ELF prefix");
+   File.WriteAllText(Path.Combine(home,"ultimo-gioco.txt"),new string('x',1025));
+   Check(GameFolder.Recall(home)=="","ignore oversized marker");
+   var empty22=Path.Combine(copyRoot,Cas22Repair.Relative);
+   File.WriteAllBytes(empty22,new byte[256]);
+   var donor=Cas22Repair.Find(new[]{copyRoot},null,null,System.Threading.CancellationToken.None);
+   Check(!donor.HasBase&&!donor.Ready&&donor.Known==0&&donor.Examined==1,"truncated donor not usable as base");
+   Check(UiLanguage.Translate("CAS 35 sperimentale","EN")=="Experimental CAS 35"&&UiLanguage.Translate("Errore fatale del motore.","DE")=="Schwerwiegender Engine-Fehler.","RC4 translations");
    string invalid=Path.Combine(multi,"app0");File.WriteAllText(Path.Combine(invalid,@"sce_sys\param.json"),"{}");
    Check(Core.ResolveGame(invalid,out why)==""&&why.Contains("versione"),"mismatched version");
    var pkgRoot=Path.Combine(storage,"pkg");Directory.CreateDirectory(pkgRoot);

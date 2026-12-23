@@ -1,5 +1,5 @@
 ﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="PuckLabs   /   NHL 27   ·   1.0.0-rc.3" Background="#0C1017" Foreground="#F3F6FB" Width="1050" Height="754" MinWidth="790" MinHeight="565"
+ Title="PuckLabs   /   NHL 27   ·   1.0.0-rc.4" Background="#0C1017" Foreground="#F3F6FB" Width="1050" Height="754" MinWidth="790" MinHeight="565"
  FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
   <SolidColorBrush x:Key="dim" Color="#A1B0C6"/>

@@ -342,7 +342,7 @@ partial class Launcher {
     directRequested=false;
     string reason=RemoteInfo.Read().DirectBlock(c);
     if(reason!=""){Go(4);Tell(reason,true);}
-    else if(!Core.ValidGame(p.Game)||Core.Find(p,false)==null){Go(1);Tell("Prima prepara il gioco e i componenti in Sistema.",true);}
+    else if(!Core.ValidGame(p.Game)){Go(1);Tell("Prima prepara il gioco e i componenti in Sistema.",true);}
     else if(Core.LimitedMemory(Core.FreeRamMB())||Core.LimitedCommit(Core.FreeCommitMB())){Go(1);Tell("Poca memoria disponibile. Controlla il sistema prima di giocare.",true);}
     else if(Core.Busy()){Go(3);Tell("NHL è già aperto.",true);}
     else {Prepare(true,true);return;}
@@ -389,13 +389,31 @@ partial class Launcher {
   Lock(true);int version=++generation;
   try {
    var cfg=p;var card=c;
-   if(direct){cfg=Setup.Preset(card,3);cfg.Game=p.Game;cfg.Auto=false;}
+   if(direct){cfg=Setup.Preset(card,3);cfg.Game=p.Game;cfg.Auto=false;cfg.Fifo=card.Radeon;}
    cfg.Check(card);
    Action<string> progress=s=>Post(()=>{if(version==generation){Tell(s);if(s.StartsWith("In esecuzione")){running=true;chosenLog="";B("Play").Content="In partita";w.WindowState=WindowState.Minimized;}}});
    if(!play){
     string location=await Task.Run(()=>Core.Prepare(cfg,progress));
     Draw();Tell("Verifica SHA-256 completata   ·   "+cfg.Engine);T("Status").ToolTip=location;
    }else{
+    Tell("Verifica dei moduli e dei CAS…");
+    var files=await Task.Run(()=>Preflight.Run(cfg.Game));
+    if(!files.Ready){
+     Go(8);T("HRepair").Text="File assenti, non leggibili o incompleti"+"   ("+files.Problems.Count+")\n"+files.Problems[0];
+     T("HRepair").ToolTip=String.Join("\n",files.Problems);
+     Tell("Avvio interrotto. Verifica la cartella di gioco.",true);
+     if(!direct)MessageBox.Show(w,UiLanguage.Tr(files.Summary),"PuckLabs",MessageBoxButton.OK,MessageBoxImage.Warning);
+     return;
+    }
+    if(files.ArenaCandidate){
+     Go(8);Tell(files.Summary,true);
+     if(direct)return;
+     var choice=MessageBox.Show(w,UiLanguage.Tr("Questo CAS 35 contiene cinque intestazioni vuote. Potrebbe causare un arresto durante il caricamento dell’arena.")+"\n\n"+
+       UiLanguage.Tr("Sì per preparare una copia di prova. No per giocare con i file attuali. Annulla per tornare a Integrità."),
+       "PuckLabs",MessageBoxButton.YesNoCancel,MessageBoxImage.Warning,MessageBoxResult.Cancel);
+     if(choice==MessageBoxResult.Yes){Post(()=>RecoverFiles(false,true,true));return;}
+     if(choice!=MessageBoxResult.No)return;
+    }
     var run=!direct&&AutoNow?new BenchRun(cfg,plan.State.Level):null;
     testing=run!=null;measured=run==null?null:run.Sample;notice="";RefreshBench();
     Action<string> feed=null;
@@ -405,10 +423,18 @@ partial class Launcher {
       Post(()=>{if(version==generation&&testing){measured=snap;if(page==7)RefreshBench();}});
      }
     };
-    int code=await Task.Run(()=>Core.Start(card,cfg,null,progress,f=>Post(()=>{if(version==generation)T("FpsLive").Text=f+" FPS interni";}),feed));
-    if(direct&&code==0){Post(()=>w.Close());return;}
-    w.WindowState=WindowState.Normal;BenchDone(run,code);Draw();if(run!=null&&code==0)Go(7);
-    if(code==0)Tell(run==null?"Sessione terminata":run.Sample.Enough?"Benchmark completato   ·   "+run.Sample.Fps.ToString("0.00")+" FPS interni":"Benchmark incompleto   ·   Profilo invariato");else {chosenLog="";Go(5);Tell("Uscita 0x"+unchecked((uint)code).ToString("X8")+"   ·   Controlla Diagnosi",true);}
+    var outcome=new SessionOutcome();
+    int code=await Task.Run(()=>Core.Start(card,cfg,null,progress,f=>Post(()=>{if(version==generation)T("FpsLive").Text=f+" FPS interni";}),feed,outcome));
+    if(code!=0||outcome.Failed){
+     w.WindowState=WindowState.Normal;chosenLog=outcome.FileName;
+     if(run!=null){run.Invalidate();BenchDone(run,code);}
+     Draw();Go(5);
+     string issue=outcome.LogIncomplete?"Registro incompleto. Verifica lo spazio libero.":code==0?"Errore nel registro del motore.":"Uscita 0x"+unchecked((uint)code).ToString("X8");
+     Tell(issue+"   ·   Controlla Diagnosi",true);return;
+    }
+    if(direct){Post(()=>w.Close());return;}
+    w.WindowState=WindowState.Normal;BenchDone(run,code);Draw();if(run!=null)Go(7);
+    Tell(run==null?"Sessione terminata":run.Sample.Enough?"Benchmark completato   ·   "+run.Sample.Fps.ToString("0.00")+" FPS interni":"Benchmark incompleto   ·   Profilo invariato");
    }
   }catch(Exception ex){if(running)w.WindowState=WindowState.Normal;Error(ex);}
   finally{++generation;running=false;testing=false;Lock(false);if(page==7)RefreshBench();T("FpsLive").Text="";if(page==3||page==5)ReadLog();}

@@ -353,6 +353,8 @@ namespace Rink
                             }
                             if (copy == null)
                             {
+                                if (new DriveInfo(Path.GetPathRoot(dest)).AvailableFreeSpace < source.Length + 512L*1024*1024)
+                                    throw new IOException("Spazio insufficiente per la copia di prova.");
                                 Directory.CreateDirectory(Path.GetDirectoryName(dest));
                                 copy = new FileStream(dest, FileMode.CreateNew, FileAccess.Write, FileShare.None);
                             }

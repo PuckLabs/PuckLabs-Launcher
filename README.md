@@ -2,9 +2,15 @@
 
 Launcher indipendente per Windows x64 dedicato a «Gioco di hockey conosciuto 2027». Profili grafici automatici, benchmark sul ghiaccio, controllo dei file e diagnostica per lo streaming.
 
-**1.0.0-rc.3** · Versione di prova per Windows · Italiano · English · Deutsch
+**1.0.0-rc.4** · Versione di prova per Windows · Italiano · English · Deutsch
 
 PuckLabs rileva l’hardware e propone un profilo per puntare a 60 FPS. Dopo una partita usa le misure raccolte sul ghiaccio per regolare la qualità al successivo avvio. Il risultato dipende dal PC, dai driver, dai file disponibili e dall’arena scelta.
+
+## Se hai già una cartella di gioco
+
+Estrai la versione nuova in una cartella a parte. Avvia `PuckLabs.exe`, apri **Integrità** e controlla la cartella selezionata. Con **Salva** il launcher ricorda la copia locale anche passando da un monitor a un display Apollo o a una nuova cartella del launcher. Un profilo già configurato mantiene la propria cartella valida. Con i vecchi profili, il recupero automatico del percorso richiede una scelta univoca. Le opzioni grafiche restano separate per profilo e display. La scelta della cartella resta sul PC, in `%LOCALAPPDATA%\PuckLabs\ultimo-gioco.txt`.
+
+Premendo **Gioca**, il launcher verifica le intestazioni di quattro moduli e le dimensioni minime dei 252 CAS comuni. Se mancano file o un archivio è troppo corto, indica il primo problema e ferma l’avvio prima di preparare il motore. I pacchetti linguistici e il contenuto interno degli archivi richiedono verifiche separate.
 
 ## Lingua del launcher
 
@@ -35,7 +41,7 @@ Per lavorare offline, prima di importare inserisci lo ZIP originale `pkg-to-anyp
 
 Se il lettore segnala un errore nei dati compressi, il launcher riprova il campione senza il CAS 22 della patch 05. Se i file di avvio superano la seconda prova, confronta le installazioni conosciute e cerca risorse compatibili nel gioco già estratto. La verifica riguarda 65 risorse con impronta in due intervalli specifici. Le 14 risorse senza impronta e gli spazi fuori indice restano distinti nel conteggio.
 
-- **Rapporto** apre la cartella locale `%LOCALAPPDATA%\PuckLabs\Recuperi\CAS22`. Ogni TSV elenca posizione, dimensione, byte interessati, stato, tipo, nome, dimensioni grafiche e impronta. Gli stati `installed`, `rebuilt` e `cache` identificano la fonte verificata. `missing` richiede un’altra sorgente e `unindexed` indica l’assenza di un’impronta.
+- **Rapporto** apre la cartella locale `%LOCALAPPDATA%\PuckLabs\Recuperi\CAS22`. Ogni TSV elenca posizione, dimensione, byte interessati, stato, tipo, nome, dimensioni grafiche e impronta. Gli stati `installed`, `rebuilt` e `cache` identificano la fonte verificata. Lo stato `donor-only` indica una risorsa intera con impronta esatta ottenuta da un CAS che non può servire da base. Anche un file troncato può contribuire in questo modo. `missing` richiede un’altra sorgente e `unindexed` indica l’assenza di un’impronta.
 - **Confronta altra copia** consente di aggiungere una cartella della stessa versione. I frammenti verificati restano sul PC e vengono ricontrollati anche da **Recupera**. Evita di condividere i file `.part`.
 - Per proseguire automaticamente servono tutte e 65 le risorse e una copia della lunghezza corretta, compatibile fuori dagli intervalli danneggiati, senza evidenti vuoti nelle zone senza impronta. La copia si compone in una cartella temporanea. Le 837 verifiche finali e il controllo delle lunghe sequenze di zeri possono ancora interrompere l’importazione.
 
@@ -56,12 +62,18 @@ Su un desktop a 1920 × 1080 e almeno 59 Hz, se il profilo 4K non è disponibile
 
 Se la misura valida mostra cali ripetuti, al prossimo avvio il launcher mantiene l’uscita Full HD e prova la ricostruzione in modalità Qualità. Con una Radeon questo profilo usa FSR 2 e FIFO. Il ritorno al nativo richiede due prove stabili di almeno 90 secondi ciascuna dopo tre sessioni valide di attesa. I vecchi profili automatici conservano le impostazioni di partenza. **Benchmark → Ricalibra** ricalcola il punto di partenza sul display attuale. I profili manuali restano separati.
 
+Il benchmark può ridurre la qualità anche con una media di 60 FPS se almeno metà delle finestre abbinate contiene rallentamenti ripetuti e si osserva almeno un intervallo oltre 50 ms ogni due finestre. Per questa decisione servono tempi abbinati per almeno l’80% delle finestre di gioco.
+
 Gli FPS misurati dal motore, i fotogrammi generati e le immagini ricevute dal client sono misure diverse. Un buon valore medio può nascondere brevi rallentamenti.
 
 ## Se la partita si chiude mentre carica l’arena
 
+Se **Gioca** riconosce la variante del CAS 35 con cinque intestazioni vuote, propone una prova separata. Scegli **Sì**, conferma la creazione della copia sullo stesso volume NTFS e attendi la verifica. Lascia almeno 8 GiB liberi per la variante nota. Quando compare la nuova cartella, premi **Salva** e poi **Gioca**. Puoi avviare lo stesso procedimento da **Integrità → Recupera → Crea e seleziona copia corretta**. Per l’avvio diretto Apollo, esegui prima la prova nel launcher.
+
+L’intervento sul CAS 35 riguarda esclusivamente la variante con SHA-256 di partenza noto. Il launcher controlla tre intestazioni vicine, ricostruisce le cinque intestazioni vuote nella copia e confronta l’impronta dell’intero risultato con quella di collaudo. Questa prova sperimentale lascia invariato il conteggio delle risorse certificate. I dati mancanti nell’archivio restano incompleti e il risultato può variare in base all’arena.
+
 - In **Diagnosi** seleziona **Test 1080p** e poi **Gioca**. Riprova la stessa arena e le stesse squadre. Il test imposta 1080p nativo a 60 FPS senza sovrascrivere il profilo salvato.
-- Annota se il problema si presenta prima o dopo l’ingresso sul ghiaccio e se si ripete in una seconda arena. In **Diagnosi** premi **Copia dati** e controlla il riepilogo prima di condividerlo.
+- Annota se il problema si presenta prima o dopo l’ingresso sul ghiaccio e se si ripete in una seconda arena. La diagnosi distingue gli errori di memoria, perdita del dispositivo Vulkan, dati illeggibili ed errori fatali del motore anche con codice di uscita zero. Il profilo di avvio è disponibile per i registri creati dalla RC4 in poi. In **Diagnosi** premi **Copia dati** e controlla il riepilogo prima di condividerlo.
 - Conserva l’esito di **Integrità → Copia esito**. Un arresto da solo non identifica il componente responsabile. Evita di condividere file del gioco, credenziali, salvataggi o registri integrali.
 
 ## Integrità e recupero
@@ -84,17 +96,20 @@ Installa Visual Studio Build Tools con gli strumenti desktop C++ x64 e Windows S
 .\build.ps1 -Test -Package
 ```
 
-La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.0.0-rc.3-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
+La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.0.0-rc.4-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
 
 ### Controllo da terminale
 
 ```powershell
+.\PuckLabs.Audit.exe preflight 'D:\Giochi\Gioco'
 .\PuckLabs.Audit.exe cas22 'D:\Giochi\Gioco'
 .\PuckLabs.Audit.exe pkg-check 'D:\Pacchetti\base.pkg' 'D:\Giochi\Gioco'
 .\PuckLabs.Audit.exe pkg-install 'D:\Pacchetti\base.pkg' 'D:\Giochi'
 .\PuckLabs.Audit.exe scan 'D:\Giochi\Gioco'
 .\PuckLabs.Audit.exe recover 'D:\Giochi\Gioco' 'D:\Recupero-nuovo'
 ```
+
+`preflight` controlla moduli e dimensioni minime. Restituisce 0 se i controlli rapidi passano, 1 per file mancanti o non validi, 2 se riconosce la variante sperimentale del CAS 35. Non modifica i file.
 
 `cas22` accetta una o più cartelle e produce il rapporto locale. Restituisce 0 se è disponibile una base per il recupero, 2 se i dati restano incompleti o 1 in caso di errore. Per i comandi PKG puoi aggiungere cartelle già estratte dopo gli argomenti obbligatori.
 

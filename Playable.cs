@@ -179,7 +179,7 @@ namespace Rink
             }
         }
 
-        public static string Compose(string original, string overlay, Action<string> progress)
+        public static string Compose(string original, string overlay, Action<string> progress, bool arena=false)
         {
             original = Root(original);
             overlay = Root(overlay);
@@ -190,11 +190,14 @@ namespace Rink
             var final = Path.Combine(overlay, "Gioco");
             Need(!Directory.Exists(final) && !File.Exists(final), "La cartella Gioco esiste già.");
             var patch = new Tree(overlay);
-            if (patch.Files.SetEquals(new[] { Report }) && patch.Dirs.Count == 0)
+            if (arena) Need(Arena35.Recognized(original), "CAS 35 non riconosciuto. Ripeti la verifica.");
+            if (!arena && patch.Files.SetEquals(new[] { Report }) && patch.Dirs.Count == 0)
                 return "Nessun CAS recuperato da applicare. Nessuna copia creata.";
             var keys = new HashSet<string>(CI);
             var changes = Changes(overlay, patch, keys);
             var tree = new Tree(original);
+            if (arena) Need(tree.Files.Contains(Arena35.Relative) && !changes.ContainsKey(Arena35.Relative),
+                "CAS 35 non riconosciuto. Ripeti la verifica.");
             Need(Core.ValidGame(original) && changes.Keys.All(tree.Files.Contains), "Copia di partenza non compatibile.");
             long ordinary = 0;
             foreach (var f in tree.Files)
@@ -204,6 +207,11 @@ namespace Rink
                 ordinary = checked(ordinary + length);
                 Need(length <= 536870912 && ordinary <= 2147483648L, "File fuori formato nella cartella di partenza.");
             }
+            long remaining = tree.Files.Where(f=>f.EndsWith("nhl_installpackage_05/cas_06.cas",StringComparison.OrdinalIgnoreCase)||
+                f.EndsWith("nhl_installpackage_05/cas_35.cas",StringComparison.OrdinalIgnoreCase))
+                .Where(f=>!changes.ContainsKey(f)).Sum(f=>new FileInfo(Path.Combine(original,f)).Length);
+            Need(new DriveInfo(Path.GetPathRoot(overlay)).AvailableFreeSpace>=ordinary+remaining+512L*1024*1024,
+                "Spazio insufficiente per la copia di prova.");
             if (progress != null) progress("Verifica della copia di partenza…");
             var before = ArchiveReport.Scan(original, null);
             Need(before.Complete && !keys.Any(before.Confirmed.ContainsKey), "Copia originale incompleta o già aggiornata.");
@@ -222,7 +230,8 @@ namespace Rink
                     string source = Path.Combine(changes.ContainsKey(f) ? overlay : original, rel);
                     string target = Path.Combine(stage, rel);
                     bool legacyPrivate=f.EndsWith("nhl_installpackage_05/cas_06.cas",StringComparison.OrdinalIgnoreCase)||f.EndsWith("nhl_installpackage_05/cas_35.cas",StringComparison.OrdinalIgnoreCase);
-                    if (f.EndsWith(".cas", StringComparison.OrdinalIgnoreCase)&&(!legacyPrivate||changes.ContainsKey(f))) Link(source, target);
+                    if (arena && CI.Equals(f,Arena35.Relative)) Arena35.CopyToStage(source,target);
+                    else if (f.EndsWith(".cas", StringComparison.OrdinalIgnoreCase)&&(!legacyPrivate||changes.ContainsKey(f))) Link(source, target);
                     else Copy(source, target);
                 }
                 var assembled = new Tree(stage);
@@ -230,7 +239,11 @@ namespace Rink
                     Core.ValidGame(stage), "La copia di prova non corrisponde al gioco atteso.");
                 if (progress != null) progress("Verifica finale dei CAS…");
                 var after = ArchiveReport.Scan(stage, null);
-                Need(after.Complete && after.Pending < before.Pending && after.BoundaryBytes >= before.BoundaryBytes &&
+                // The five reconstructed headers have no catalog digest. Their bytes never
+                // count as recovered. Only the exact validated pair may leave totals unchanged.
+                if (arena) Need(Core.Hash(Path.Combine(stage,Arena35.Relative))==Arena35.Compatible &&
+                    Core.Hash(Path.Combine(original,Arena35.Relative))==Arena35.Original,"CAS 35 non riconosciuto. Ripeti la verifica.");
+                Need(after.Complete && (after.Pending < before.Pending || (arena && keys.Count==0 && after.Pending==before.Pending)) && after.BoundaryBytes >= before.BoundaryBytes &&
                     after.Matches == before.Matches + keys.Count && keys.All(after.Confirmed.ContainsKey) &&
                     before.Confirmed.All(p => after.Confirmed.ContainsKey(p.Key) && after.Confirmed[p.Key] == p.Value) &&
                     before.Pending - after.Pending == keys.Sum(k => after.Confirmed[k]),

@@ -1,4 +1,4 @@
-PuckLabs / NHL 27 · 1.0.0-rc.3	PuckLabs / NHL 27 · 1.0.0-rc.3	PuckLabs / NHL 27 · 1.0.0-rc.3
+PuckLabs / NHL 27 · 1.0.0-rc.4	PuckLabs / NHL 27 · 1.0.0-rc.4	PuckLabs / NHL 27 · 1.0.0-rc.4
 Puck	Puck	Puck
 Labs	Labs	Labs
 Grafica	Graphics	Grafik
@@ -880,3 +880,20 @@ Inserimento e verifica del CAS 22 locale…	Adding and checking the local CAS 22
 Controllo dei file estratti…	Checking extracted files…	Entpackte Dateien werden geprüft…
 Verifica finale non superata.	Final verification failed.	Abschließende Prüfung fehlgeschlagen.
 La destinazione è già occupata.	The destination is already in use.	Das Ziel ist bereits belegt.
+Verifica dei moduli e dei CAS…	Checking modules and CAS archives…	Module und CAS-Archive werden geprüft…
+File assenti, non leggibili o incompleti	Missing, unreadable or incomplete files	Fehlende, unlesbare oder unvollständige Dateien
+Avvio interrotto. Verifica la cartella di gioco.	Launch stopped. Check the game folder.	Start abgebrochen. Prüfe den Spielordner.
+CAS 35 riconosciuto. Disponibile una prova separata.	CAS 35 recognized. You can try a separate copy.	CAS 35 erkannt. Du kannst eine separate Kopie testen.
+Moduli e dimensioni dei CAS verificati.	Modules and CAS sizes checked.	Module und CAS-Größen geprüft.
+Questo CAS 35 contiene cinque intestazioni vuote. Potrebbe causare un arresto durante il caricamento dell’arena.	This CAS 35 has five blank headers. The game may crash while loading the arena.	Dieses CAS 35 enthält fünf leere Kopfzeilen. Beim Laden der Arena kann das Spiel abstürzen.
+Sì per preparare una copia di prova. No per giocare con i file attuali. Annulla per tornare a Integrità.	Choose Yes to prepare a test copy, No to play with the current files, or Cancel to return to Integrity.	Ja erstellt eine Testkopie. Nein startet mit den aktuellen Dateien. Abbrechen führt zurück zu Integrität.
+Prova CAS 35 nella nuova copia. Ricostruisco cinque intestazioni. Il contenuto mancante resta irrecuperato.	CAS 35 test in the new copy. Five headers will be rebuilt. Missing content will remain missing.	CAS-35-Test in der neuen Kopie. Fünf Kopfzeilen werden rekonstruiert. Die fehlenden Inhalte bleiben unvollständig.
+CAS 35 sperimentale	Experimental CAS 35	Experimentelles CAS 35
+Controllo CAS 35 non riuscito. La copia originale resta invariata.	CAS 35 check failed. The original copy is unchanged.	CAS-35-Prüfung fehlgeschlagen. Das Original bleibt unverändert.
+CAS 35 non riconosciuto. Ripeti la verifica.	CAS 35 not recognized. Run the check again.	CAS 35 nicht erkannt. Wiederhole die Prüfung.
+Registro incompleto. Verifica lo spazio libero.	Incomplete log. Check free disk space.	Protokoll unvollständig. Prüfe den freien Speicherplatz.
+Errore nel registro del motore.	The engine reported an error.	Die Engine hat einen Fehler gemeldet.
+Errore fatale del motore.	Fatal engine error.	Schwerwiegender Engine-Fehler.
+Verifica gli archivi in Integrità e riprova la stessa arena.	Check the archives under Integrity and try the same arena again.	Prüfe die Archive unter Integrität und versuche es erneut in derselben Arena.
+Profilo all’avvio	Profile at launch	Profil beim Start
+Spazio insufficiente per la copia di prova.	Not enough space for the test copy.	Nicht genug Speicherplatz für die Testkopie.

@@ -2,7 +2,7 @@
 param([string] $AdlxRoot, [switch] $Test, [switch] $Package)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$version='1.0.0-rc.3'
+$version='1.0.0-rc.4'
 $edition=if($AdlxRoot){'local'}else{'win-x64'}
 $out=Join-Path $PSScriptRoot "artifacts\$edition"
 $obj=Join-Path $out 'obj'
@@ -16,10 +16,10 @@ if($AdlxRoot){
 $exe=Join-Path $out 'PuckLabs.exe'
 $flags=@('/nologo','/utf8output','/codepage:65001','/platform:x64','/optimize+','/langversion:5','/warn:4')
 $ui=@('/r:System.Web.Extensions.dll','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Xaml.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll")
-$assets=@('official.json','duy.json','hashes.tsv','duy.tsv','ranges.txt','cas-map.tsv','cas-extra.tsv','textures.tsv','ebx.tsv','crowd.tsv','mesh.tsv','images.tsv','Main.xaml','cas22.tsv','extra-crowd.tsv','languages.tsv')
+$assets=@('archive-sizes.tsv','official.json','duy.json','hashes.tsv','duy.tsv','ranges.txt','cas-map.tsv','cas-extra.tsv','textures.tsv','ebx.tsv','crowd.tsv','mesh.tsv','images.tsv','Main.xaml','cas22.tsv','extra-crowd.tsv','languages.tsv')
 $resources=@("/resource:$out\hw.sha,hw.sha")
 foreach ($file in $assets){$resources+="/resource:$file,$file"}
-$source=@('Core.cs','DesktopMode.cs','Telemetry.cs','Archives.cs','Main.cs','Diagnostics.cs','Custom.cs','Benchmark.cs','BenchPanel.cs','Health.cs','Recovery.cs','TextureRecovery.cs','EbxRecovery.cs','CrowdRecovery.cs','MeshRecovery.cs','ImageRecovery.cs','Playable.cs','PkgImport.cs','PkgTool.cs','PkgPanel.cs','Cas22Repair.cs','ExtraCrowd.cs','UiLanguage.cs')
+$source=@('Core.cs','Arena35.cs','GameFolder.cs','Preflight.cs','SessionLog.cs','DesktopMode.cs','Telemetry.cs','Archives.cs','Main.cs','Diagnostics.cs','Custom.cs','Benchmark.cs','BenchPanel.cs','Health.cs','Recovery.cs','TextureRecovery.cs','EbxRecovery.cs','CrowdRecovery.cs','MeshRecovery.cs','ImageRecovery.cs','Playable.cs','PkgImport.cs','PkgTool.cs','PkgPanel.cs','Cas22Repair.cs','ExtraCrowd.cs','UiLanguage.cs')
 Push-Location -LiteralPath $PSScriptRoot
 try{
  & $compiler @flags @ui @resources /target:winexe "/out:$exe" @source
