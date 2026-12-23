@@ -15,15 +15,26 @@ namespace Rink {
 
   void ChoosePkg(){
    if(busy||running)return;
-   var f=new OpenFileDialog{Title="Scegli il pacchetto principale in chiaro",Filter="Pacchetto di gioco (*.pkg)|*.pkg",CheckFileExists=true,Multiselect=false};
+   var f=new OpenFileDialog{Title=UiLanguage.Tr("Scegli il pacchetto principale in chiaro"),Filter=UiLanguage.Tr("Pacchetto di gioco")+" (*.pkg)|*.pkg",CheckFileExists=true,Multiselect=false};
    if(f.ShowDialog(w)==true)BeginPackage(f.FileName);
   }
   void BindPackage(){
+   On("PkgReport",()=>{if(importing!=null&&importing.Recovery22!=null)ShowFolder(Path.GetDirectoryName(importing.Recovery22.ReportPath));});
    On("PkgHealth",ChoosePkg);On("PkgFirst",ChoosePkg);On("PkgSystem",ChoosePkg);
    On("PkgDestination",()=>{
-    if(!pkgReady||pkgCancel!=null)return;
+    if(pkgCancel!=null)return;
+    if(pkgFailed&&importing.Recovery22!=null){
+     using(var donor=new System.Windows.Forms.FolderBrowserDialog()){
+      donor.Description=UiLanguage.Tr("Scegli un’altra cartella con eboot.bin per cercare le risorse mancanti.");donor.ShowNewFolderButton=false;
+      if(donor.ShowDialog(new DialogOwner(w))!=System.Windows.Forms.DialogResult.OK)return;
+      string error;var root=Core.ResolveGame(donor.SelectedPath,out error);
+      if(root==""){T("PkgMessage").Text=error;return;}
+      string path=importing.Package;ClosePackage();BeginPackage(path,root);return;
+     }
+    }
+    if(!pkgReady)return;
     using(var f=new System.Windows.Forms.FolderBrowserDialog()){
-     f.Description="Scegli dove creare la nuova installazione. Verrà creata una sottocartella dedicata.";
+     f.Description=UiLanguage.Tr("Scegli dove creare la nuova installazione. Verrà creata una sottocartella dedicata.");
      f.ShowNewFolderButton=true;
      if(Directory.Exists(pkgParent))f.SelectedPath=pkgParent;
      if(f.ShowDialog(new DialogOwner(w))==System.Windows.Forms.DialogResult.OK){pkgParent=f.SelectedPath;PackageSpace();}
@@ -51,13 +62,16 @@ namespace Rink {
   void PackageSpace(){
    PackageDetails();
    string issue=importing.Problem(pkgParent);
+   if(importing.Recovery22!=null)B("PkgReport").Visibility=Visibility.Visible;
    bool ok=issue=="";
    B("PkgImport").IsEnabled=ok;B("PkgDestination").IsEnabled=true;
    T("PkgPhase").Text=ok?"Pronto per l’estrazione":"Controlla la destinazione";
-   T("PkgMessage").Text=ok?"Dopo l’estrazione verifico gli archivi, salvo il percorso e preparo il motore. Il gioco si avvia solo con Gioca.":issue+" Scegli una cartella diversa.";
+   string message=ok?"Dopo l’estrazione verifico gli archivi, salvo il percorso e preparo il motore. Il gioco si avvia solo con Gioca.":issue+" Scegli una cartella diversa.";
+   T("PkgMessage").Text=(importing.Recovery22==null?"":importing.Recovery22.Summary+"\n")+message;
    T("PkgMessage").Foreground=ColorOf(ok?"#C9D6E4":"#FFB568");
   }
   void PackageBusy(string text){
+   B("PkgReport").Visibility=Visibility.Collapsed;B("PkgDestination").Content="Cambia cartella";
    pkgReady=false;pkgFailed=false;B("PkgImport").Content="Estrai e configura";B("PkgImport").IsEnabled=false;B("PkgDestination").IsEnabled=false;
    T("PkgPhase").Text=text;T("PkgMessage").Foreground=ColorOf("#C9D6E4");
    T("PkgMessage").Text="Preparazione…";
@@ -73,10 +87,16 @@ namespace Rink {
    PackageIdle();PackageDetails();pkgReady=false;
    pkgFailed=!(error is OperationCanceledException);
    if(pkgFailed){B("PkgImport").Content="Usa cartella estratta";B("PkgImport").IsEnabled=true;}
-   T("PkgPhase").Text=error is OperationCanceledException?"Importazione annullata":"Importazione interrotta";
+   if(pkgFailed&&importing.Recovery22!=null){
+    B("PkgReport").Visibility=Visibility.Visible;
+    B("PkgDestination").IsEnabled=true;B("PkgDestination").Content="Confronta altra copia";
+    recoveryFolder=Path.GetDirectoryName(importing.Recovery22.ReportPath);
+   }
+   string phase=error is OperationCanceledException?"Importazione annullata":"Importazione interrotta";
+   T("PkgPhase").Text=phase;
    string why=error is OperationCanceledException?"Il profilo e il pacchetto sono rimasti invariati.":error.Message;
    T("PkgMessage").Text=why;T("PkgMessage").ToolTip=why;T("PkgMessage").Foreground=ColorOf("#FFB568");
-   Tell(T("PkgPhase").Text+"    ·    Installazione attiva invariata",true);
+   Tell(phase+"    ·    Installazione attiva invariata",true);
   }
   void ClosePackage(){
    if(pkgCancel!=null)return;
@@ -91,12 +111,12 @@ namespace Rink {
     if(msg.StartsWith("Verifica dei file di avvio"))PackageDetails();
    });
   }
-  async void BeginPackage(string path){
+  async void BeginPackage(string path,string donor=null){
    if(busy||running)return;
    if(Core.Busy()){Tell("Chiudi il motore prima di importare un pacchetto.",true);return;}
    if(changed&&!Confirm("Al termine dell’importazione salverò anche le modifiche al profilo attivo. Continuare?"))return;
    PkgImport job;
-   try{job=new PkgImport(path,Path.Combine(Core.User,"Strumenti"),p.Auto);}catch(Exception ex){Error(ex);return;}
+   try{job=new PkgImport(path,Path.Combine(Core.User,"Strumenti"),p.Auto,p.Game,donor,Core.Read(c,1).Game,Core.Read(c,2).Game,Core.Read(c,3).Game);}catch(Exception ex){Error(ex);return;}
    pkgParent=Path.GetDirectoryName(job.Package);
    importing=job;
    Lock(true);++generation;Get<StackPanel>("Menu").IsEnabled=false;

@@ -136,7 +136,7 @@ partial class Launcher {
  }
  void Pop(Button owner,string[] labels,Action<int> set,int current=-1){
   var m=new ContextMenu{PlacementTarget=owner,Placement=PlacementMode.Bottom,MinWidth=owner.ActualWidth,FontSize=14,Padding=new Thickness(5)};
-  for(int i=0;i<labels.Length;i++){int j=i;var item=new MenuItem{Header=labels[i],IsCheckable=true,IsChecked=i==current,Padding=new Thickness(8,6,9,6)};item.Click+=(s,e)=>{try{set(j);}catch(Exception ex){Error(ex);}};m.Items.Add(item);}
+  for(int i=0;i<labels.Length;i++){int j=i;var item=new MenuItem{Header=UiLanguage.Tr(labels[i]),IsCheckable=true,IsChecked=i==current,Padding=new Thickness(8,6,9,6)};item.Click+=(s,e)=>{try{set(j);}catch(Exception ex){Error(ex);}};m.Items.Add(item);}
   m.IsOpen=true;
  }
  void Preset(int i) {
@@ -167,8 +167,9 @@ partial class Launcher {
  }
  void Alter(){if(rendering)return;changed=true;selected=-1;Draw();}
  string AfState(){return c.AF==2?"attivo a livello globale":c.AF==1?"spento a livello globale":c.AF==0?"non supportato":c.AF==-2?"rilevamento…":"stato non disponibile";}
+ string helpAction;
  void Tip(string title,string text,string action="Controlla il sistema"){
-  T("HelpTitle").Text=title;T("Help").Text=text;B("HelpButton").Content=action;
+  helpAction=action;T("HelpTitle").Text=title;T("Help").Text=text;B("HelpButton").Content=action;
  }
  void Hint(int which){
   if(which==6&&c.Radeon&&p.Fifo){Tip("FIFO e AFMF","Stai usando FIFO a 60 FPS. Per provare AFMF imposta 60 FPS standard e verifica l’indicatore in Adrenalin. Lo stato globale del driver non conferma l’attivazione in partita.","Apri Adrenalin");return;}
@@ -280,14 +281,14 @@ partial class Launcher {
  }
  void ChooseFolder(){
   using(var f=new System.Windows.Forms.FolderBrowserDialog()){
-   f.Description="Scegli la cartella estratta che contiene eboot.bin, Data, Patch e sce_sys.";
+   f.Description=UiLanguage.Tr("Scegli la cartella estratta che contiene eboot.bin, Data, Patch e sce_sys.");
    f.ShowNewFolderButton=false;
    if(Directory.Exists(p.Game))f.SelectedPath=p.Game;
    if(f.ShowDialog(new DialogOwner(w))==System.Windows.Forms.DialogResult.OK)SelectGamePath(f.SelectedPath);
   }
  }
  void ChooseGame(){
-  var f=new OpenFileDialog{Title="Seleziona eboot.bin nella cartella estratta",Filter="File di avvio|eboot.bin",CheckFileExists=true};
+  var f=new OpenFileDialog{Title=UiLanguage.Tr("Seleziona eboot.bin nella cartella estratta"),Filter=UiLanguage.Tr("File di avvio")+"|eboot.bin",CheckFileExists=true};
   if(Directory.Exists(p.Game))f.InitialDirectory=p.Game;
   if(f.ShowDialog(w)==true)SelectGamePath(f.FileName);
  }
@@ -351,7 +352,7 @@ partial class Launcher {
  }
  void Load(){chosenLog="";p=Core.Read(c,profile);selected=File.Exists(Core.Profile(c,profile))?-1:profile==1?0:profile;changed=false;BeginPlan(!streamPreset);Draw();}
  void Select(int i){if(changed&&!Confirm("Ci sono modifiche non salvate. Passare all’altro profilo senza conservarle?"))return;profile=i;Load();}
- bool Confirm(string s){return MessageBox.Show(w,s,"PuckLabs",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;}
+ bool Confirm(string s){return MessageBox.Show(w,UiLanguage.Tr(s),"PuckLabs",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;}
  void Store(){
   bool automatic=AutoNow;
   if(automatic){
@@ -445,11 +446,11 @@ partial class Launcher {
   for(int z=0;z<tabs.Length;z++){int i=z;On(tabs[i],()=>Go(i));}
   for(int z=0;z<5;z++){int i=z;On("P"+i,()=>Preset(i));}
   foreach(var z in new[]{1,2,3,5,6,7}){int i=z;On("Opt"+i,()=>Pick(i));B("Opt"+i).MouseEnter+=(o,e)=>Hint(i);}
-  BindDrop();BindPackage();BindHealth();BindBench();BindCustom();Get<Slider>("Sharp").ValueChanged+=(o,e)=>Adjust(1,e.NewValue);
+  BindLanguage();BindDrop();BindPackage();BindHealth();BindBench();BindCustom();Get<Slider>("Sharp").ValueChanged+=(o,e)=>Adjust(1,e.NewValue);
   Get<Slider>("Sharp").MouseEnter+=(o,e)=>Hint(4);
   On("Ice4K",()=>Ice4K());On("Restore",()=>Load());On("Save",()=>Store());
   On("Profile",()=>Pop(B("Profile"),new[]{ProfileLabel(1),ProfileLabel(2),ProfileLabel(3)},i=>Select(i+1),profile-1));
-  On("HelpButton",()=>{var name=B("HelpButton").Content.ToString();if(name=="Usa 4K temporaneo"){p.TemporaryUhd=true;p.Full=true;p.Exact=false;Alter();Hint(7);}else if(name=="Apri Adrenalin")OpenAMD();else Go(name=="Vedi sessioni"?3:1);});
+  On("HelpButton",()=>{var name=helpAction;if(name=="Usa 4K temporaneo"){p.TemporaryUhd=true;p.Full=true;p.Exact=false;Alter();Hint(7);}else if(name=="Apri Adrenalin")OpenAMD();else Go(name=="Vedi sessioni"?3:1);});
   On("Check",()=>Prepare(false));On("Play",()=>Prepare(true));On("Detect",()=>Detect());On("AMD",()=>OpenAMD());
   On("Drivers",()=>OpenUrl(c.Driver));On("VCRedist",()=>OpenUrl("https://learn.microsoft.com/it-it/cpp/windows/latest-supported-vc-redist"));
   On("FitStream",()=>FitDisplay());On("CheckStream",()=>ShowStream());On("StreamLog",()=>Go(3));
@@ -491,7 +492,15 @@ partial class Launcher {
    var lines=new List<string>();
    foreach(string gpu in new[]{"AMD Radeon RX 7900 XT|1002|20420","AMD Radeon RX 9070 XT|1002|16384","NVIDIA GeForce RTX 5080|10de|16384","Intel Arc B580|8086|12288"}){
     c=Card.Parse("SYS|i9|32508|1920|1080|240|1\nGPU|"+gpu+"|2450");p.Game=Core.DefaultGame();c.AF=2;
-    for(int z=0;z<5;z++){Preset(z);p.Check(c);for(int i=0;i<tabs.Length;i++){Go(i);w.Measure(new Size(1050,754));w.Arrange(new Rect(0,0,1050,754));w.UpdateLayout();}lines.Add(c.Arch+" "+z+" "+p.Detail+" "+p.Upscale);}
+    for(int z=0;z<5;z++){
+     Preset(z);p.Check(c);
+     foreach(var code in new[]{"IT","EN","DE"}){
+      ChangeLanguage(code,false);
+      if(B("Graph").Content.ToString()!=UiLanguage.Tr("Grafica")||!B("Language").Content.ToString().StartsWith(code))throw new Exception("UI "+code);
+      for(int i=0;i<tabs.Length;i++){Go(i);w.Measure(new Size(1050,754));w.Arrange(new Rect(0,0,1050,754));w.UpdateLayout();}
+     }
+     lines.Add(c.Arch+" "+z+" "+p.Detail+" "+p.Upscale+" IT/EN/DE");
+    }
    }
    File.WriteAllLines(Path.Combine(Environment.CurrentDirectory,"ui-test.txt"),lines);app.Shutdown();return;
   }
@@ -501,7 +510,7 @@ partial class Launcher {
   bool self=args.Length==1&&args[0]=="--controllo-ui";
   try{new Launcher().Run(self,args.Length==1&&args[0]=="--apollo-4k",args.Length==1&&args[0]=="--apollo-4k-play");return 0;}catch(Exception ex){
    if(self)File.WriteAllText(Path.Combine(Environment.CurrentDirectory,"ui-error.txt"),ex.ToString());
-   else MessageBox.Show(ex.GetBaseException().Message,"PuckLabs",MessageBoxButton.OK,MessageBoxImage.Error);
+   else MessageBox.Show(UiLanguage.Tr(ex.GetBaseException().Message),"PuckLabs",MessageBoxButton.OK,MessageBoxImage.Error);
    return 1;
   }
  }

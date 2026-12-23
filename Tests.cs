@@ -164,6 +164,33 @@ class TestBench{
     var rows=Core.Resource(config).Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).Select(l=>l.Split('\t')).ToArray();
     Check(rows.Length==(config=="crowd.tsv"?165:config=="mesh.tsv"?2:180)&&rows.All(r=>catalog.Any(a=>a[0]==r[0]&&a[1]==r[1]&&a[4]==(config=="textures.tsv"?r[11]:r[3]))),"recovery sources");
    }
+   Check(UiLanguage.Count>=850,"language coverage");
+   Check(UiLanguage.Translate("Grafica","EN")=="Graphics"&&UiLanguage.Translate("Grafica","DE")=="Grafik","navigation");
+   Check(UiLanguage.Translate("Importa PKG","EN")=="Import PKG"&&UiLanguage.Translate("Importa PKG","DE")=="PKG importieren","pkg page");
+   Check(UiLanguage.Translate("▶    Gioca","DE").Contains("Spielen"),"play label");
+   Check(UiLanguage.Translate("Profilo 3    ▾","EN").Contains("Profile 3"),"dynamic label");
+   Check(UiLanguage.Translate("IT ▾","IT")=="IT ▾"&&UiLanguage.Translate("Grafica","XX")=="Grafica","language fallback");
+   Check(UiLanguage.Translate(@"C:\Grafica\Sistema\Gioca.pkg","DE")==@"C:\Grafica\Sistema\Gioca.pkg","literal path");
+   Check(UiLanguage.Translate("CAS 22    ·    44 / 65 risorse verificate    ·    21 da recuperare    ·    14 senza impronta","DE").Contains("21 fehlen"),"CAS count");
+   Check(UiLanguage.Translate("https://example.org/Grafica","DE")=="https://example.org/Grafica","literal URL");
+   var parts=Path.Combine(storage,"CAS22");
+   var missingCas=Cas22Repair.Find(new[]{absent,null,"",absent},parts,null,stop);
+   Check(!missingCas.Ready&&missingCas.Known==0&&missingCas.Examined==0&&missingCas.VerifiedBytes==0,"no local source");
+   Check(missingCas.UnknownBytes==8151359&&File.Exists(missingCas.ReportPath),"known boundaries");
+   var fields=File.ReadAllLines(missingCas.ReportPath).Skip(1).Select(a=>a.Split('\t')).ToArray();
+   Check(fields.Length==79&&fields.All(r=>r.Length==8)&&fields.Select(r=>r[0]).Distinct().Count()==79,"report shape");
+   Check(fields.Count(r=>r[3]=="unindexed")==14&&fields.Count(r=>r[3]=="missing")==65,"unknown hashes");
+   Check(fields.Where(r=>r[3]=="missing").Sum(r=>int.Parse(r[2]))==26189505,"mapped bytes");
+   var first=fields.First(r=>r[3]=="missing");
+   string bad=Path.Combine(parts,first[7]+".part");
+   File.WriteAllBytes(bad,new byte[int.Parse(first[1])]);
+   var damaged=Cas22Repair.Find(new string[0],parts,null,stop);
+   Check(!damaged.Ready&&damaged.Known==0&&damaged.ReportPath!=missingCas.ReportPath&&File.Exists(missingCas.ReportPath),"reject bad cache, keep prior report");
+   File.WriteAllBytes(bad,new byte[]{1,2});
+   Check(Cas22Repair.Find(new string[0],parts,null,stop).Known==0,"reject short cache");
+   blocked=false;
+   try{Cas22Repair.Find(new string[0],parts,null,new System.Threading.CancellationToken(true));}catch(OperationCanceledException){blocked=true;}
+   Check(blocked&&Directory.GetFiles(parts,"*.tsv").Length==3,"cancel recovery without publication");
    Console.WriteLine("OK "+n+" checks");return 0;
   }catch(Exception e){Console.Error.WriteLine(e);return 1;}
  }

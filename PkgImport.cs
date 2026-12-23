@@ -30,13 +30,21 @@ namespace Rink {
   long length;
   DateTime changed;
   bool probed;
-  public PkgImport(string path,string cache,bool allowDownload){
+  sealed class CompressedBlockException : IOException {
+   public CompressedBlockException(string message):base(message){}
+  }
+  public Cas22Repair Recovery22 {get;private set;}
+  readonly string[] installations;
+  public PkgImport(string path,string cache,bool allowDownload,params string[] installed){
    Check(!String.IsNullOrEmpty(path)&&Regex.IsMatch(path,@"^[A-Za-z]:[\\/]")&&
     String.Equals(Path.GetExtension(path),".pkg",StringComparison.OrdinalIgnoreCase),"Scegli un file .pkg locale.");
    Package=Path.GetFullPath(path);tools=cache;online=allowDownload;
+   var folder=Path.GetDirectoryName(Package);
+   installations=installed.Concat(Core.GameLocations()).Concat(new[]{folder,Path.Combine(folder,"app0"),
+    Path.Combine(folder,"Gioco"),Path.Combine(folder,InstallName)}).ToArray();
   }
   static void Check(bool ok,string message){if(!ok)throw new IOException(message);}
-  public static string Size(long bytes){return (bytes/(double)GiB).ToString("N2",CultureInfo.GetCultureInfo("it-IT"))+" GiB";}
+  public static string Size(long bytes){return (bytes/(double)GiB).ToString("N2",CultureInfo.GetCultureInfo(UiLanguage.Current=="EN"?"en-US":"it-IT"))+" GiB";}
   static void PlainPath(string path){
    var root=Path.GetPathRoot(path);
    Check(Regex.IsMatch(root,@"^[A-Za-z]:\\$")&&new DriveInfo(root).DriveType!=DriveType.Network,"Usa una cartella su disco locale.");
@@ -101,9 +109,16 @@ namespace Rink {
     return stream;
    }catch{stream.Dispose();throw;}
   }
-  string Run(string exe,string output,bool sample,Action<string> progress,CancellationToken cancel){
+  string Run(string exe,string output,bool sample,Action<string> progress,CancellationToken cancel,bool omitCas=false){
    var args=Quote(Package)+(output==null?" --list":" "+Quote(output)+" --jobs 2");
-   if(sample)foreach(string path in ProbePaths)args+=" --only "+Quote(path);
+   if(sample||omitCas){
+    var selected=sample?(IEnumerable<string>)ProbePaths:files.Keys;
+    foreach(string path in selected){
+     if(omitCas&&String.Equals(path,Sample,StringComparison.OrdinalIgnoreCase))continue;
+     args+=" --only "+Quote(path);
+    }
+    Check(args.Length+exe.Length<32000,"Troppi percorsi nel pacchetto.");
+   }
    var start=new ProcessStartInfo(exe,args){
     WorkingDirectory=Path.GetDirectoryName(exe),UseShellExecute=false,CreateNoWindow=true,
     RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8
@@ -127,7 +142,7 @@ namespace Rink {
      if(proc.ExitCode!=0){
       string detail=errors.ToString();
       if(detail.IndexOf("Kraken",StringComparison.OrdinalIgnoreCase)>=0)
-       throw new IOException(sample?"Dati compressi illeggibili nel campione che include il CAS 22 del pacchetto 05. Procurati una copia integra.":"Dati compressi del PKG illeggibili. Verifica la copia di origine.");
+       throw new CompressedBlockException("Dati compressi del PKG illeggibili. Verifica la copia di origine.");
       if(detail.IndexOf("encrypted",StringComparison.OrdinalIgnoreCase)>=0)throw new IOException("Dati protetti non supportati. Usa un pacchetto già in chiaro.");
       var reason=detail.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).LastOrDefault()??"";
       throw new IOException("Estrazione PKG interrotta ("+proc.ExitCode+"). "+reason.Substring(0,Math.Min(185,reason.Length)));
@@ -176,7 +191,7 @@ namespace Rink {
     Check(f.Read(header,0,6)==6&&header.SequenceEqual(new byte[]{127,69,76,70,2,1}),"Modulo non riconosciuto. "+Path.GetFileName(file));
    }
   }
-  string Validate(string stage,bool sample,CancellationToken cancel){
+  string Validate(string stage,bool sample,CancellationToken cancel,bool omitCas=false){
    var app=Path.Combine(stage,"app0");
    PlainPath(app);CheckVersion(app);
    foreach(string path in Boot){
@@ -194,7 +209,7 @@ namespace Rink {
     CheckModule(dst);
    }
    foreach(string name in sample?(IEnumerable<string>)ProbePaths:files.Keys){
-    if(Boot.Contains(name,StringComparer.OrdinalIgnoreCase))continue;
+    if(Boot.Contains(name,StringComparer.OrdinalIgnoreCase)||omitCas&&String.Equals(name,Sample,StringComparison.OrdinalIgnoreCase))continue;
     cancel.ThrowIfCancellationRequested();
     string file=Path.Combine(app,name);
     Check(File.Exists(file)&&new FileInfo(file).Length==files[name],"File assente o incompleto. "+name);
@@ -203,7 +218,7 @@ namespace Rink {
    return app;
   }
   public void Inspect(string scratch,Action<string> progress,CancellationToken cancel){
-   probed=false;cancel.ThrowIfCancellationRequested();
+   probed=false;Recovery22=null;cancel.ThrowIfCancellationRequested();
    using(Open(true)){
     string exe=PkgTool.Ensure(tools,online,progress,cancel);
     using(File.OpenRead(exe)){
@@ -213,10 +228,22 @@ namespace Rink {
      if(scratch.Length>110&&tools.Length<=110&&Free(tools)>=2*GiB)scratch=tools;
      Check(Free(scratch)>=2*GiB,"Servono 2 GiB liberi sull’unità temporanea per controllare il PKG.");
      Notify(progress,"Verifica dei file di avvio e del CAS 22…");
-     WithStage(scratch,dir=>{
-      Run(exe,dir,true,null,cancel);
-      Validate(dir,true,cancel);
-     });
+     try{
+      WithStage(scratch,dir=>{
+       Run(exe,dir,true,null,cancel);
+       Validate(dir,true,cancel);
+      });
+     }catch(CompressedBlockException){
+      // A failure in a boot file must not be mistaken for damage to the CAS.
+      if(files[Sample]!=Cas22Repair.Length)throw;
+      Notify(progress,"Controllo dei file di avvio senza CAS 22…");
+      WithStage(scratch,dir=>{
+       Run(exe,dir,true,null,cancel,true);
+       Validate(dir,true,cancel,true);
+      });
+      Recovery22=Cas22Repair.Find(installations,Path.Combine(Core.User,"Recuperi","CAS22"),progress,cancel);
+      if(!Recovery22.Ready)throw new IOException(Recovery22.Summary+"\nIl PKG resta invariato. Serve una copia migliore del CAS 22.");
+     }
      cancel.ThrowIfCancellationRequested();probed=true;
     }
    }
@@ -233,11 +260,16 @@ namespace Rink {
      Check(files.Count==before.Count&&before.All(p=>files.ContainsKey(p.Key)&&files[p.Key]==p.Value),"Indice del PKG cambiato.");
      WithStage(parent,dir=>{
       Notify(progress,"Estrazione dei dati e dei moduli…");
-      Run(exe,dir,false,progress,cancel);
+      Run(exe,dir,false,progress,cancel,Recovery22!=null);
+      if(Recovery22!=null){
+       Notify(progress,"Inserimento e verifica del CAS 22 locale…");
+       Recovery22.Supply(Path.Combine(dir,"app0"),cancel);
+      }
       Notify(progress,"Controllo dei file estratti…");
       string app=Validate(dir,false,cancel);
       var scan=ArchiveReport.Scan(app,(n,total)=>{cancel.ThrowIfCancellationRequested();Notify(progress,"Verifica CAS    "+n+" / "+total);});
       Check(scan.Complete&&scan.Checked==837&&scan.Mismatches==0,"Verifica finale non superata. "+scan.Summary);
+      Check(scan.Empty==0&&scan.Partial==0,"Intervalli vuoti o con lunghe sequenze di zeri. "+scan.Summary);
       cancel.ThrowIfCancellationRequested();
       string final=Target(parent);
       Check(!File.Exists(final)&&!Directory.Exists(final),"La destinazione è già occupata.");

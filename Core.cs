@@ -20,7 +20,7 @@ using Microsoft.Win32;
 [assembly: AssemblyFileVersion("1.0.0.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.0.0-rc.2")]
+[assembly: AssemblyInformationalVersion("1.0.0-rc.3")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -72,7 +72,7 @@ public class RemoteInfo {
  static readonly Regex ClientMode=new Regex(@"Display mode for client .*? requested to \[(\d{3,5}x\d{3,5})x(\d{1,3})\]");
  public bool RequestedUHD {get{return ClientSize=="3840x2160"&&ClientRate=="60";}}
  public bool MatchedUHD {get{return !Ended&&When!=""&&Size=="3840x2160"&&Rate=="60"&&RequestedUHD;}}
- public string Request {get{return ClientSize==""?"Richiesta client non disponibile":"Moonlight   "+ClientSize.Replace("x"," × ")+" a "+ClientRate+" FPS";}}
+ public string Request {get{return ClientSize==""?"Richiesta client non disponibile":"Moonlight   "+ClientSize.Replace("x"," × ")+" @ "+ClientRate+" FPS";}}
  static string Field(string line,string label){
   int i=line.IndexOf(label+" [",StringComparison.Ordinal);if(i<0)return "";
   i+=label.Length+2;int j=line.IndexOf(']',i);
@@ -252,8 +252,11 @@ public static class Core {
  static readonly string EngineDuy=Location("Duy",Path.Combine(Here,@"Motori\duy290"));
  public static string Resource(string name){using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var reader=new StreamReader(input))return reader.ReadToEnd();}
  public static string Hash(string path){using(var f=File.OpenRead(path))using(var algo=SHA256.Create())return BitConverter.ToString(algo.ComputeHash(f)).Replace("-","").ToLowerInvariant();}
+ public static IEnumerable<string> GameLocations(){
+  return new[]{Standard,Path.Combine(Here,"app0"),Path.Combine(Output,"Arena 1.6","Gioco"),Path.Combine(Output,"Arena 1.5","Gioco"),Path.Combine(Output,"Gioco"),Trial,Location("Donor","")};
+ }
  public static string DefaultGame(){
-  return new[]{Standard,Path.Combine(Here,"app0"),Path.Combine(Output,"Arena 1.6","Gioco"),Path.Combine(Output,"Arena 1.5","Gioco"),Path.Combine(Output,"Gioco"),Trial}.FirstOrDefault(ValidGame)??"";
+  return GameLocations().FirstOrDefault(ValidGame)??"";
  }
  public static bool Offers4k(Card c){return c.Fast&&c.VRAM>=15360&&(c.Radeon||c.RTX)&&DesktopMode.OffersUhd(c);}
  public static Setup ProfileSetup(Card c,int i){
@@ -466,7 +469,7 @@ public static class Core {
   progress("Scarico "+p.Engine+" per "+p.Upscale+" da GitHub…");
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.0.0-rc.2";req.Timeout=60000;req.ReadWriteTimeout=60000;
+   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.0.0-rc.3";req.Timeout=60000;req.ReadWriteTimeout=60000;
    using(var resp=(HttpWebResponse)req.GetResponse()){
     string host=resp.ResponseUri.Host.ToLowerInvariant();
     if(resp.ResponseUri.Scheme!="https"||(host!="github.com"&&!host.EndsWith(".githubusercontent.com")))throw new IOException("Origine del pacchetto non valida.");

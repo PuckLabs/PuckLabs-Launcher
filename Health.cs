@@ -12,7 +12,7 @@ partial class Launcher {
  static string RecoveryHome {get{return Path.Combine(Core.User,"Recuperi");}}
  static string Bytes(long n){return n>=1000000?(n/1000000d).ToString("N2")+" MB":n.ToString("N0")+" B";}
  static TextBlock RowLabel(string text,double left, string color){
-  return new TextBlock{Text=text,Foreground=ColorOf(color),FontSize=13,Margin=new Thickness(left,0,0,0),VerticalAlignment=VerticalAlignment.Center};
+  return new TextBlock{Text=UiLanguage.Tr(text),Foreground=ColorOf(color),FontSize=13,Margin=new Thickness(left,0,0,0),VerticalAlignment=VerticalAlignment.Center};
  }
  void ShowHealth(){
   bool game=Core.ValidGame(p.Game);
@@ -43,7 +43,7 @@ partial class Launcher {
   foreach(var item in report.Details.OrderBy(v=>v.Available).ThenByDescending(v=>v.Pending)){
    var parts=item.Path.Split('/');
    string name="Pacchetto "+parts[parts.Length-2].Split('_').Last()+"    /    CAS "+Path.GetFileNameWithoutExtension(item.Path).Split('_').Last();
-   var row=new Grid{Height=30,ToolTip=item.Path+"\n"+(item.Available?item.Pending.ToString("N0")+" byte da verificare    ·    "+item.Zeros.ToString("N0")+" a zero":"Lettura incompleta")};
+   var row=new Grid{Height=30,ToolTip=item.Path+"\n"+UiLanguage.Tr(item.Available?item.Pending.ToString("N0")+" byte da verificare    ·    "+item.Zeros.ToString("N0")+" a zero":"Lettura incompleta")};
    row.Children.Add(RowLabel(name,0,"#E1E9F3"));
    row.Children.Add(new Border{Height=7,Width=422,HorizontalAlignment=HorizontalAlignment.Left,CornerRadius=new CornerRadius(3),Margin=new Thickness(192,0,0,0),Background=ColorOf("#263B49")});
    if(item.Available&&item.Pending>0)row.Children.Add(new Border{Height=7,Width=Math.Max(3,422d*item.Pending/max),HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(192,0,0,0),CornerRadius=new CornerRadius(3),Background=ColorOf("#FFB568")});
@@ -63,7 +63,7 @@ partial class Launcher {
   if(Core.Busy()){Tell("Chiudi NHL prima di iniziare il recupero.",true);return;}
   string game=p.Game,donor=null;
   if(second){
-   var dialog=new OpenFileDialog{Title="Scegli eboot.bin di un’altra copia",Filter="NHL 27|eboot.bin",CheckFileExists=true};
+   var dialog=new OpenFileDialog{Title=UiLanguage.Tr("Scegli eboot.bin di un’altra copia"),Filter="NHL 27|eboot.bin",CheckFileExists=true};
    if(dialog.ShowDialog(w)!=true)return;
    donor=Path.GetDirectoryName(dialog.FileName);
    if(!Core.ValidGame(donor)){Tell("Serve un’altra installazione nella versione 01.003.001.",true);return;}

@@ -1,0 +1,882 @@
+PuckLabs / NHL 27 · 1.0.0-rc.3	PuckLabs / NHL 27 · 1.0.0-rc.3	PuckLabs / NHL 27 · 1.0.0-rc.3
+Puck	Puck	Puck
+Labs	Labs	Labs
+Grafica	Graphics	Grafik
+Benchmark	Benchmark	Benchmark
+Custom	Custom	Tuning
+Integrità	Integrity	Prüfung
+Sistema	System	System
+Comandi	Keys	Tasten
+Sessioni	Sessions	Sitzungen
+Streaming	Stream	Stream
+Diagnosi	Diagnostics	Diagnose
+IT ▾	EN ▾	DE ▾
+Lingua / Language / Sprache	Language / Sprache / Lingua	Sprache / Lingua / Language
+Profilo 1 ▾	Profile 1 ▾	Profil 1 ▾
+Scegli uno dei tre profili memorizzati su questo PC	Choose one of the three profiles saved on this PC.	Wähle eines der drei auf diesem PC gespeicherten Profile aus.
+Salva	Save	Speichern
+PUCKLABS / INTEGRITÀ · 1.0 RC 3	PUCKLABS / INTEGRITY · 1.0 RC 3	PUCKLABS / PRÜFUNG · 1.0 RC 3
+Archivi di gioco	Game archives	Spielarchive
+Importa PKG	Import PKG	PKG importieren
+Copia esito	Copy results	Ergebnis kopieren
+Confronta copia	Compare copy	Kopie vergleichen
+Verifica CAS	Check CAS	CAS prüfen
+Controllo mirato dei soli 62 intervalli noti. Nessun file verrà modificato.	Checks only the 62 known ranges. All files remain unchanged.	Prüft nur die 62 bekannten Bereiche. Alle Dateien bleiben unverändert.
+ARCHIVI LETTI	ARCHIVES READ	GELESENE ARCHIVE
+RISORSE CONFERMATE	VERIFIED ASSETS	BESTÄTIGTE RESSOURCEN
+DATI DA VERIFICARE	UNVERIFIED DATA	UNBESTÄTIGTE DATEN
+Pacchetto e archivio	Package and archive	Paket und Archiv
+Dati da verificare per archivio	Unverified data per archive	Unbestätigte Daten je Archiv
+Quantità	Size	Größe
+Impronte valide	Matching hashes	Passende Hashwerte
+Scegli cartella	Choose folder	Ordner wählen
+Scegli eboot.bin	Choose eboot.bin	eboot.bin wählen
+RECUPERO SU COPIE SEPARATE	RECOVERY IN SEPARATE COPIES	WIEDERHERSTELLUNG IN KOPIEN
+Apri risultati	Open results	Ergebnisse öffnen
+Recupera ▾	Recover ▾	Wiederherstellen ▾
+BENCHMARK IN PARTITA	IN-GAME BENCHMARK	BENCHMARK IM SPIEL
+Obiettivo 60 FPS	60 FPS target	Zielwert 60 FPS
+Ricalibra	Recalibrate	Neu kalibrieren
+Riparti dalla qualità iniziale su questo PC. La prossima partita sarà misurata.	Reset to the initial quality setting for this PC. The next match will be measured.	Setzt die Qualität auf den Startwert für diesen PC zurück. Die nächste Partie wird gemessen.
+Automatico	Automatic	Automatisch
+MEDIA IN AZIONE	GAMEPLAY AVERAGE	Ø IM SPIEL
+—	—	—
+CAMPIONI SOTTO 58 FPS	SAMPLES BELOW 58 FPS	MESSWERTE UNTER 58 FPS
+FOTOGRAMMI OLTRE 50 MS	FRAMES OVER 50 MS	FRAMES ÜBER 50 MS
+60	60	60
+45	45	45
+30	30	30
+In attesa della prima partita	Waiting for the first match	Warte auf die erste Partie
+Un campione ogni 5 secondi di azione · Fino a 36 campioni · FPS interni	One sample per 5 seconds of play · Up to 36 samples · Internal FPS	Alle 5 Spielsekunden · Bis zu 36 Messwerte · Interne FPS
+● 58 o più	● 58 or more	● Ab 58
+● Sotto 58	● Below 58	● Unter 58
+Vedi impostazioni	View settings	Einstellungen
+CUSTOM / PROFILO GRAFICO	CUSTOM / GRAPHICS PROFILE	TUNING / GRAFIKPROFIL
+Regolazioni avanzate	Advanced settings	Erweiterte Einstellungen
+Dettaglio dell’immagine	Image detail	Bilddetails
+Ripristina filtri	Reset filters	Filter zurücksetzen
+Torna al livello Qualità, senza nitidezza aggiuntiva. Ripristina la preparazione e il recupero dei fotogrammi.	Restores Quality mode with no extra sharpening. Resets pipeline preparation and late frame handling.	Aktiviert den Qualitätsmodus ohne Nachschärfen. Setzt die Pipeline-Vorbereitung und den Umgang mit verspäteten Frames zurück.
+Scala interna	Render scale	Renderskalierung
+Scala interna in percentuale	Internal render scale as a percentage	Interne Renderskalierung in Prozent
+Nitidezza RCAS	RCAS sharpening	RCAS-Schärfe
+Nitidezza in percentuale	Sharpening as a percentage	Schärfe in Prozent
+Confronta le linee del ghiaccio. Riduci il filtro se compaiono aloni.	Compare the lines on the ice. Reduce sharpening if you see halos.	Achte auf die Eislinien. Bei hellen Rändern reduziere die Schärfe.
+Fluidità e caricamento	Smoothness and loading	Spielfluss und Ladezeiten
+Obiettivo e sincronizzazione	FPS target and sync	FPS-Ziel und Synchronisierung
+Fotogrammi in ritardo	Late frames	Verspätete Frames
+Faceoff può mostrare un fotogramma in ritardo appena pronto oppure attendere la cadenza normale.	Faceoff can display a late frame as soon as it’s ready or wait for the next scheduled frame.	Faceoff kann verspätete Frames sofort anzeigen oder bis zum nächsten regulären Bildwechsel warten.
+Preparazione delle pipeline	Pipeline preparation	Pipeline-Vorbereitung
+Durata massima per preparare le pipeline in cache. Il caricamento può finire prima del limite.	Maximum time to prepare cached pipelines. Loading may finish sooner.	Maximale Vorbereitungszeit für zwischengespeicherte Pipelines. Das Laden kann früher enden.
+RENDERING STIMATO → USCITA	ESTIMATED RENDER SIZE → OUTPUT	RENDERAUFLÖSUNG (CA.) → AUSGABE
+Pixel interni rispetto all’uscita	Internal vs. output pixels	Interne Pixel je Ausgabepixel
+Confronto A/B	A/B comparison	A/B-Vergleich
+Azzera	Clear	Löschen
+Memorizza A	Store A	A merken
+Scambia A / B	Swap A / B	A / B tauschen
+PROFILO GRAFICO	GRAPHICS PROFILE	GRAFIKPROFIL
+Rilevamento della scheda video…	Detecting graphics card…	Grafikkarte wird erkannt…
+Consigliato	Recommended	Empfohlen
+In base al PC	For this PC	Für diesen PC
+Fluidità	Performance	Leistung
+1080p · Upscaling	1080p · Upscaling	1080p · Upscaling
+Full HD	Full HD	Full HD
+1080p · Nativo	1080p · Native	1080p · Nativ
+QHD	QHD	QHD
+2560 × 1440	2560 × 1440	2560 × 1440
+4K UHD	4K UHD	4K UHD
+3840 × 2160	3840 × 2160	3840 × 2160
+Immagine e fluidità	Image and performance	Bild und Leistung
+4K · 60 FPS FIFO	4K · 60 FPS FIFO	4K · 60 FPS FIFO
+Applica FSR 2 Qualità, FIFO a 60 FPS e schermo intero. Se necessario, propone il desktop 4K temporaneo. Mantiene la cartella di gioco selezionata.	Applies FSR 2 Quality, FIFO at 60 FPS and full screen. Offers a temporary 4K desktop if needed. Keeps the selected game folder.	Aktiviert FSR 2 Qualität, FIFO mit 60 FPS und Vollbild. Bei Bedarf wird ein temporärer 4K-Desktop angeboten. Der Spielordner bleibt ausgewählt.
+Ripristina profilo	Reset profile	Profil zurücksetzen
+Risoluzione	Resolution	Auflösung
+Upscaling	Upscaling	Upscaling
+Qualità di rendering	Rendering quality	Renderqualität
+Obiettivo in partita	In-game FPS target	FPS-Ziel im Spiel
+Generazione fotogrammi	Frame generation	Frame-Generierung
+Schermo	Display	Bildschirm
+‹	‹	‹
+›	›	›
+RENDERING STIMATO / USCITA	ESTIMATED RENDER SIZE / OUTPUT	RENDERAUFLÖSUNG (CA.) / AUSGABE
+Consiglio	Tip	Tipp
+Controlla il sistema	Check system	System prüfen
+CONFIGURAZIONE	SETUP	EINRICHTUNG
+Il tuo PC	Your PC	Dein PC
+Rileva di nuovo	Detect again	Neu erkennen
+Hardware	Hardware	Hardware
+Driver ufficiali	Official drivers	Offizielle Treiber
+Apri Adrenalin	Open Adrenalin	Adrenalin öffnen
+Componenti del profilo	Profile components	Profilkomponenten
+Verifica e prepara	Check and prepare	Prüfen und vorbereiten
+Visual C++	Visual C++	Visual C++
+Copia di gioco ▾	Game copy ▾	Spielkopie ▾
+Scegli fra la copia locale principale e la prova con salvataggi separati.	Choose the main local copy or the test copy with separate saves.	Wähle die lokale Hauptkopie oder die Testkopie mit eigenen Spielständen.
+Integrità e recupero	Integrity and recovery	Prüfen und reparieren
+Controlla i CAS o crea copie corrette senza toccare gli originali.	Check CAS files or create repaired copies. The originals stay intact.	Prüft die CAS-Dateien oder erstellt reparierte Kopien. Die Originale bleiben unverändert.
+Cartella di gioco	Game folder	Spielordner
+Scarica da GitHub il motore e il lettore PKG se necessari	Download the engine and PKG reader from GitHub if needed	Engine und PKG-Leser bei Bedarf von GitHub laden
+Verifica SHA-256 prima dell’estrazione. Il download comprende l’archivio della release. Il launcher estrae solo i file previsti per questo profilo. Gioco e driver restano separati.	The launcher checks the SHA-256 hash before extraction. It downloads the release archive and extracts only the files for this profile. Game files and drivers are separate.	Der Launcher lädt das Release-Archiv, prüft vor dem Entpacken den SHA-256-Hash und entpackt nur die Dateien für dieses Profil. Spiel und Treiber bleiben getrennt.
+TASTIERA	KEYBOARD	TASTATUR
+Gioca senza controller	Play without a controller	Ohne Controller spielen
+W A S D	W A S D	W A S D
+Levetta sinistra	Left stick	Linker Stick
+Frecce	Arrow keys	Pfeiltasten
+Croce direzionale	D-pad	Steuerkreuz
+J	J	J
+Croce · Conferma	Cross · Confirm	Kreuz · Bestätigen
+L	L	L
+Cerchio · Indietro	Circle · Back	Kreis · Zurück
+K	K	K
+Quadrato	Square	Quadrat
+I	I	I
+Triangolo	Triangle	Dreieck
+Q / E	Q / E	Q / E
+L1 e R1	L1 and R1	L1 und R1
+Invio	Enter	Eingabe
+Opzioni e pausa	Options and pause	Optionen und Pause
+Comandi predefiniti di Faceoff	Default Faceoff controls	Faceoff-Standardbelegung
+Per il gioco completo servono anche levetta destra e grilletti. Le combinazioni qui sopra coprono i comandi base di Faceoff. Le assegnazioni di duy64 possono differire. Il controller virtuale di collaudo rimane separato dalla partita normale.	The controls above cover the basics in Faceoff. Full control also requires the right stick and triggers. Key bindings in duy64 may differ. The virtual test controller stays separate from regular play.	Die Tasten oben decken die Grundfunktionen in Faceoff ab. Für alle Aktionen brauchst du auch den rechten Stick und die Trigger. Die Belegung in duy64 kann abweichen. Der virtuelle Testcontroller bleibt vom normalen Spiel getrennt.
+Per Moonlight, collega il controller al dispositivo client prima di aprire il gioco. Il limite di frame scelto nel launcher riguarda il gioco sul PC. La frequenza e il bitrate dello streaming si impostano nel client.	For Moonlight, connect your controller to the client device before starting the game. The launcher’s FPS limit applies to the game on the PC. Set the stream’s frame rate and bitrate in the client.	Verbinde den Controller vor dem Spielstart mit dem Moonlight-Clientgerät. Das FPS-Limit im Launcher gilt für das Spiel auf dem PC. Bildrate und Bitrate des Streams stellst du im Client ein.
+Diagnosi della partita	Game diagnostics	Spieldiagnose
+Aggiorna	Refresh	Aktualisieren
+Test 1080p	Test 1080p	1080p testen
+Imposta 1080p nativo a 60 FPS su Faceoff. Non avvia il gioco e non sovrascrive il profilo.	Sets Faceoff to native 1080p at 60 FPS. The game stays closed and the saved profile is unchanged.	Stellt Faceoff auf native 1080p mit 60 FPS. Das Spiel bleibt geschlossen und das gespeicherte Profil unverändert.
+Copia dati	Copy data	Daten kopieren
+RITMO DI GIOCO	FRAME PACING	BILDRHYTHMUS
+INTERVALLI OLTRE 50 MS	INTERVALS OVER 50 MS	INTERVALLE ÜBER 50 MS
+MEMORIA VIDEO DI NHL	NHL VIDEO MEMORY	NHL-GRAFIKSPEICHER
+Intera sessione	Full session	Gesamte Sitzung
+Cache e pipeline grafiche	Graphics cache and pipelines	Grafikcache und Pipelines
+APOLLO / MOONLIGHT	APOLLO / MOONLIGHT	APOLLO / MOONLIGHT
+Dal PC allo schermo remoto	From PC to remote display	Vom PC zum Zielbildschirm
+Aggiorna dati	Refresh data	Daten aktualisieren
+I fotogrammi ricevuti, gli scarti di rete e la latenza si misurano nelle statistiche di Moonlight.	Moonlight’s statistics show received frames, frames lost over the network and latency.	Die Moonlight-Statistik zeigt empfangene Frames, Bildverluste im Netzwerk und die Latenz.
+Come ottenere il 4K a 60 FPS	How to get 4K at 60 FPS	So erreichst du 4K mit 60 FPS
+1 Prima della connessione, scegli 3840 × 2160 e 60 FPS su Moonlight. Regola il bitrate in base alla rete.	1 Before connecting, select 3840 × 2160 and 60 FPS in Moonlight. Adjust the bitrate to suit your network.	1 Wähle vor dem Verbinden in Moonlight 3840 × 2160 und 60 FPS. Passe die Bitrate an dein Netzwerk an.
+2 Usa il display virtuale di Apollo. Se il client richiede 1080p o 30 FPS, il profilo grafico non può aumentare quel limite.	2 Use Apollo’s virtual display. If the client requests 1080p or 30 FPS, the graphics profile can’t raise that limit.	2 Nutze den virtuellen Bildschirm von Apollo. Fordert der Client 1080p oder 30 FPS an, bleibt dieses Limit auch mit einem höheren Grafikprofil bestehen.
+3 Seleziona 4K UHD e schermo intero. Dopo la partita, in Sessioni verifica che l’immagine sia 3840 × 2160.	3 Select 4K UHD and full screen. After the game, check Sessions to confirm the image is 3840 × 2160.	3 Wähle 4K UHD und Vollbild. Prüfe nach dem Spiel unter „Sitzungen“, ob das Bild 3840 × 2160 Pixel hat.
+Imposta 4K e 60 FPS	Set 4K at 60 FPS	4K mit 60 FPS
+Adatta al display	Fit to display	An Bildschirm anpassen
+Rileva di nuovo lo schermo e la GPU. Usa il profilo più adatto all’area 16:9, fino al 4K. Il formato di Moonlight resta invariato.	Checks the display and GPU again. Selects the best profile for the 16:9 area, up to 4K. Moonlight’s settings stay unchanged.	Erkennt Bildschirm und GPU erneut und wählt das passende Profil für die 16:9-Fläche bis 4K. Das Moonlight-Format bleibt unverändert.
+Copia comando per Apollo	Copy Apollo command	Apollo-Befehl kopieren
+Copia avvio diretto 4K	Copy direct 4K launch	4K-Direktstart kopieren
+Avvia NHL solo se Apollo e il desktop sono pronti per il 4K a 60 FPS e il gioco è installato.	Starts NHL only if the game is installed and Apollo and the desktop are ready for 4K at 60 FPS.	Startet NHL nur, wenn das Spiel installiert ist und Apollo sowie der Desktop für 4K mit 60 FPS bereit sind.
+Vedi sessioni	View sessions	Sitzungen anzeigen
+DIAGNOSTICA	DIAGNOSTICS	DIAGNOSE
+Fluidità della sessione	Session performance	Spielfluss der Sitzung
+Ultima sessione ▾	Last session ▾	Letzte Sitzung ▾
+0	0	0
+Nessun campione disponibile	No samples available	Keine Messwerte verfügbar
+Salvataggi del profilo	Profile saves	Spielstände im Profil
+Faceoff e duy64 hanno salvataggi separati. Leggere un registro di collaudo non cambia la cartella della carriera. I grafici mostrano i campioni dell’emulatore, compresi menu e replay a 30 FPS.	Faceoff and duy64 use separate saves. Opening a test log leaves your career folder unchanged. Charts show emulator samples, including menus and replays at 30 FPS.	Faceoff und duy64 speichern getrennt. Das Öffnen eines Testprotokolls ändert den Karriereordner nicht. Die Diagramme zeigen Messwerte des Emulators, auch aus Menüs und Wiederholungen mit 30 FPS.
+Apri cartella sessioni	Open sessions folder	Sitzungsordner öffnen
+Apri salvataggi	Open saves	Spielstände öffnen
+Crea copia dei salvataggi	Back up saves	Spielstände sichern
+▶ Gioca	▶ Play	▶ Spielen
+Preparazione…	Preparing…	Vorbereitung läuft…
+PUCKLABS / IMPORTAZIONE PKG	PUCKLABS / PKG IMPORT	PUCKLABS / PKG-IMPORT
+Controllo del pacchetto	Checking package	Paket wird geprüft
+SPAZIO RICHIESTO	SPACE REQUIRED	BENÖTIGTER SPEICHER
+SPAZIO LIBERO	FREE SPACE	FREIER SPEICHER
+Destinazione	Destination	Ziel
+Cambia cartella	Change folder	Ordner ändern
+Estrai e configura	Extract and set up	Entpacken und einrichten
+Annulla	Cancel	Abbrechen
+Rapporto	Report	Bericht
+Il PKG originale rimane invariato. La verifica avviene sul PC.	The original PKG stays unchanged. Verification runs on this PC.	Das Original-PKG bleibt unverändert. Die Prüfung erfolgt auf diesem PC.
+Scegli il pacchetto principale in chiaro	Select the unencrypted base package	Unverschlüsseltes Hauptpaket auswählen
+Pacchetto di gioco	Game package	Spielpaket
+Scegli un’altra cartella con eboot.bin per cercare le risorse mancanti.	Choose another folder containing eboot.bin to check for missing resources.	Wähle einen weiteren Ordner mit eboot.bin, um nach fehlenden Ressourcen zu suchen.
+Scegli dove creare la nuova installazione. Verrà creata una sottocartella dedicata.	Choose a location for the new installation. A separate subfolder will be created.	Wähle den Speicherort für die neue Installation. Ein eigener Unterordner wird erstellt.
+Annullamento e pulizia dei file temporanei…	Cancelling and removing temporary files…	Vorgang wird abgebrochen, temporäre Dateien werden entfernt…
+Da calcolare	Pending	Ausstehend
+file nell’indice · margine 2 GiB	indexed files · 2 GiB reserve	Dateien im Index · 2 GiB Reserve
+Indice da verificare	Index pending	Index ungeprüft
+Disponibili su	Free on	Frei auf
+Pronto per l’estrazione	Ready to extract	Bereit zum Entpacken
+Controlla la destinazione	Check the destination	Ziel überprüfen
+Dopo l’estrazione verifico gli archivi, salvo il percorso e preparo il motore. Il gioco si avvia solo con Gioca.	After extraction the launcher checks the archives, saves the path and prepares the engine. Click Play to start the game.	Nach dem Entpacken prüft der Launcher die Archive, speichert den Pfad und bereitet die Engine vor. Mit Spielen startest du das Spiel.
+Scegli una cartella diversa.	Choose a different folder.	Wähle einen anderen Ordner.
+Chiudi	Close	Schließen
+Usa cartella estratta	Use extracted folder	Entpackten Ordner nutzen
+Confronta altra copia	Compare another copy	Andere Kopie prüfen
+Importazione annullata	Import cancelled	Import abgebrochen
+Importazione interrotta	Import stopped	Import angehalten
+Il profilo e il pacchetto sono rimasti invariati.	The profile and package are unchanged.	Profil und Paket sind unverändert.
+Installazione attiva invariata	Active installation unchanged	Aktive Installation unverändert
+Chiudi il motore prima di importare un pacchetto.	Close the engine before importing a package.	Beende die Engine vor dem Paketimport.
+Al termine dell’importazione salverò anche le modifiche al profilo attivo. Continuare?	Importing will also save changes to your active profile. Continue?	Nach dem Import werden auch Änderungen am aktiven Profil gespeichert. Fortfahren?
+Chiudi il motore prima dell’estrazione.	Close the engine before extracting.	Beende die Engine vor dem Entpacken.
+Estrazione e verifica	Extracting and verifying	Entpacken und Prüfen
+Estrazione completata. Seleziona la nuova cartella in Sistema.	Extraction complete. Select the new folder in System.	Entpacken abgeschlossen. Wähle den neuen Ordner unter System aus.
+Copia estratta.	Copy extracted.	Kopie entpackt.
+risorse verificate	resources verified	Ressourcen geprüft
+da recuperare	to recover	fehlen
+senza impronta	without a checksum	ohne Prüfsumme
+Serve una base valida per i dati senza impronta.	A valid source is required for data without checksums.	Für Daten ohne Prüfsumme wird eine gültige Quelle benötigt.
+Il PKG resta invariato. Serve una copia migliore del CAS 22.	The PKG is unchanged. A better copy of CAS 22 is required.	Das PKG bleibt unverändert. Eine bessere Kopie von CAS 22 wird benötigt.
+Indice CAS 22 non valido.	Invalid CAS 22 index.	Ungültiger CAS-22-Index.
+Mappa CAS 22 incompleta.	Incomplete CAS 22 map.	Unvollständige CAS-22-Zuordnung.
+Scegli una cartella locale per i recuperi.	Choose a local recovery folder.	Wähle einen lokalen Ordner für die Wiederherstellung.
+Collegamento non ammesso nella cache CAS.	Links are not allowed in the CAS cache.	Verknüpfungen im CAS-Cache sind nicht zulässig.
+Confronto del CAS 22 con le installazioni locali…	Comparing CAS 22 with local installations…	CAS 22 wird mit lokalen Installationen verglichen…
+Ricostruzione delle risorse dal gioco installato…	Rebuilding resources from the installed game…	Ressourcen werden aus dem installierten Spiel wiederhergestellt…
+CAS 22 incompleto. Importazione sospesa.	CAS 22 incomplete. Import stopped.	CAS 22 unvollständig. Import angehalten.
+Il CAS 22 locale è cambiato.	The local CAS 22 has changed.	Die lokale Kopie von CAS 22 wurde geändert.
+Controllo del CAS 22 fallito.	CAS 22 check failed.	Prüfung von CAS 22 fehlgeschlagen.
+Risorsa CAS 22 non confermata.	Unverified CAS 22 resource.	Ungeprüfte CAS-22-Ressource.
+CAS con zeri	archives with zero runs	Archive mit Nullfolgen
+CAS illeggibili o parziali	unreadable or partial archives	unlesbare oder unvollständige Archive
+impronte valide	valid checksums	gültige Prüfsummen
+byte da verificare	bytes to check	Bytes zu prüfen
+Lingua	Language	Sprache
+Intervalli vuoti o con lunghe sequenze di zeri.	Empty ranges or long runs of zeros.	Leere Bereiche oder lange Nullfolgen.
+Ultima sessione	Last session	Letzte Sitzung
+In partita	In game	Im Spiel
+Attendi…	Please wait…	Bitte warten…
+Scegli gioco	Select game	Spiel wählen
+Memoria impegnabile non disponibile	Commit limit unavailable	Speicherlimit unbekannt
+Memoria impegnabile residua	Available commit	Verfügbarer Speicher
+· 28 GB consigliati	· 28 GB recommended	· 28 GB empfohlen
+REGISTRO APOLLO	APOLLO LOG	APOLLO-PROTOKOLL
+ULTIMA RICHIESTA /	LAST REQUEST /	LETZTE ANFRAGE /
+/ CONCLUSA	/ ENDED	/ BEENDET
+Collega Moonlight ad Apollo e premi Aggiorna dati. Il registro deve essere leggibile nel percorso standard.	Connect Moonlight to Apollo and click Refresh. The log must be readable in its default location.	Verbinde Moonlight mit Apollo und klicke auf Aktualisieren. Das Protokoll muss am Standardort lesbar sein.
+La sessione è conclusa. Riconnetti Moonlight e aggiorna per verificare il nuovo formato.	Session ended. Reconnect Moonlight and refresh to check the new format.	Sitzung beendet. Verbinde Moonlight erneut und aktualisiere die Daten, um das neue Format zu prüfen.
+Manca la richiesta iniziale del client. Verifica le impostazioni del dispositivo.	The initial client request is missing. Check the device settings.	Die erste Clientanfrage fehlt. Prüfe die Geräteeinstellungen.
+Il desktop e la richiesta del client corrispondono al 4K a 60 FPS. Controlla l’immagine di gioco in Diagnosi.	Desktop and client both use 4K at 60 FPS. Check the game image in Diagnostics.	Desktop und Client nutzen 4K mit 60 FPS. Prüfe das Spielbild unter Diagnose.
+Verifica il desktop virtuale di Apollo. Il client richiede già il 4K a 60 FPS.	Check Apollo’s virtual display. The client already requests 4K at 60 FPS.	Prüfe den virtuellen Bildschirm von Apollo. Der Client fordert bereits 4K mit 60 FPS an.
+Per il 4K a 60 FPS modifica il formato in Moonlight prima della prossima connessione.	For 4K at 60 FPS, change the Moonlight settings before reconnecting.	Stelle in Moonlight 4K mit 60 FPS ein, bevor du dich erneut verbindest.
+Profilo	Profile	Profil
+ULTIMI	LAST	LETZTE
+CAMPIONI · FPS INTERNI	SAMPLES · INTERNAL FPS	MESSWERTE · INTERNE FPS
+Ultimo campione	Last sample	Letzter Messwert
+ultimo campione	last sample	letzter Messwert
+campioni prima della fine	samples before the end	Messwerte vor dem Ende
+Ancora nessuna sessione	No sessions yet	Noch keine Sitzungen
+Dopo il primo avvio, apri questa scheda per verificare la risoluzione e la fluidità.	After the first launch, open this tab to check resolution and smoothness.	Prüfe hier nach dem ersten Start die Auflösung und den Bildfluss.
+PROFILO	PROFILE	PROFIL
+· parte finale	· final segment	· letzter Abschnitt
+Cambio di formato.	Format changed.	Format geändert.
+Sorgente	Source	Quelle
+Al primo campione, sorgente	Source at first sample	Quelle bei der ersten Messung
+La media in azione considera gli intervalli a ritmo di gioco senza cambi di frequenza, con i rallentamenti. I menu e i replay possono usare 30 FPS.	Gameplay averages include slowdowns and exclude refresh rate changes. Menus and replays may run at 30 FPS.	Der Spieldurchschnitt enthält Einbrüche, aber keine Frequenzwechsel. Menüs und Wiederholungen können mit 30 FPS laufen.
+Lettura in corso…	Reading…	Lese Daten…
+Lettura del registro…	Reading log…	Lese Protokoll…
+Cartella non disponibile.	Folder unavailable.	Ordner nicht verfügbar.
+Verifica lo schermo e la copia sperimentale in Sistema.	Check your display and test copy under System.	Prüfe Bildschirm und Testkopie unter System.
+Prova arena · CAS 06 + 35 incompleti · Salvataggi separati · Profilo non salvato	Arena test · CAS 06 + 35 incomplete · Separate saves · Unsaved profile	Arenatest · CAS 06 + 35 unvollständig · Eigene Spielstände · Profil ungespeichert
+attivo a livello globale	enabled globally	global aktiv
+spento a livello globale	disabled globally	global aus
+non supportato	unsupported	nicht unterstützt
+rilevamento…	detecting…	Erkennung läuft…
+stato non disponibile	status unavailable	Status unbekannt
+FIFO e AFMF	FIFO and AFMF	FIFO und AFMF
+Stai usando FIFO a 60 FPS. Per provare AFMF imposta 60 FPS standard e verifica l’indicatore in Adrenalin. Lo stato globale del driver non conferma l’attivazione in partita.	FIFO is active at 60 FPS. To try AFMF, select standard 60 FPS and check the Adrenalin indicator. A global setting alone cannot confirm AFMF in game.	FIFO mit 60 FPS ist aktiv. Wähle zum Testen von AFMF normale 60 FPS und prüfe die Anzeige in Adrenalin. Der globale Status bestätigt AFMF im Spiel nicht.
+. Per NHL scegli schermo intero e VSync disattivato. In Adrenalin controlla il profilo di kyty_emulator.exe. Lo stato globale non garantisce frame generati in partita.	. For NHL, use full screen and disable VSync. Check the kyty_emulator.exe profile in Adrenalin. Global status alone cannot confirm in-game frame generation.	. Wähle für NHL Vollbild ohne VSync. Prüfe in Adrenalin das Profil für kyty_emulator.exe. Der globale Status bestätigt keine Zwischenbilder im Spiel.
+Richiede DLSS e una RTX 40 o 50. Per 3× e 4× serve la serie 50. Richiede la pianificazione GPU con accelerazione hardware (HAGS). Il driver decide quali modalità sono utilizzabili.	Requires DLSS, an RTX 40 or 50 and hardware-accelerated GPU scheduling (HAGS). 3× and 4× require an RTX 50. The driver determines available modes.	Erfordert DLSS, eine RTX 40 oder 50 und hardwarebeschleunigte GPU-Planung (HAGS). 3× und 4× benötigen eine RTX 50. Der Treiber bestimmt die verfügbaren Modi.
+Il filtro agisce sull’immagine finale, quando il percorso di presentazione lo supporta. Parti da 10–20%. Un valore alto può creare aloni sulle linee della pista.	Sharpens the final image on supported output paths. Start at 10–20%. High settings can cause halos around rink markings.	Schärft das fertige Bild bei unterstützter Ausgabe. Beginne mit 10–20 %. Hohe Werte können Säume an den Eislinien erzeugen.
+Sincronizzazione FIFO	FIFO sync	FIFO-Synchronisierung
+I fotogrammi attendono il ciclo del display. La latenza dei comandi può cambiare. Per disattivare FIFO scegli 60 FPS in Obiettivo in partita.	Frames wait for the display refresh. Input latency may change. To turn FIFO off, choose 60 FPS under Gameplay target.	Bilder warten auf die Bildschirmaktualisierung. Die Eingabelatenz kann sich ändern. Wähle 60 FPS als Spielziel, um FIFO auszuschalten.
+Ritmo dei fotogrammi	Frame pacing	Bildabstände
+Inizia con 60 FPS. Le opzioni 120 e 144 chiedono una frequenza più alta all’emulatore e possono rendere il ritmo meno uniforme. Il menu può restare a 30 FPS.	Start at 60 FPS. Asking the emulator for 120 or 144 FPS can make frame timing less consistent. Menus may stay at 30 FPS.	Beginne mit 60 FPS. Bei 120 oder 144 FPS kann der Emulator Bilder ungleichmäßig ausgeben. Menüs können bei 30 FPS bleiben.
+Desktop 4K temporaneo	Temporary 4K desktop	Temporärer 4K-Desktop
+Durante la partita Windows passa a 3840 × 2160 conservando gli Hz attuali. Alla chiusura il launcher ripristina lo schermo. Il client Moonlight mantiene la sua risoluzione.	Windows switches to 3840 × 2160 at the current refresh rate while you play. The launcher restores the display when you exit. Moonlight keeps its resolution.	Windows wechselt im Spiel bei gleicher Frequenz zu 3840 × 2160. Danach stellt der Launcher den Bildschirm zurück. Moonlight behält seine Auflösung.
+Dimensioni della finestra	Window size	Fenstergröße
+Intero segue il display. Finestra si adatta al desktop. Finestra 1:1 mantiene la dimensione richiesta e può uscire dai bordi dello schermo. Premi F11 per tornare a schermo intero.	Full screen follows the display. Windowed fits the desktop. A 1:1 window keeps the requested size and may extend off screen. Press F11 to return to full screen.	Vollbild richtet sich nach dem Bildschirm. Fenster passen sich dem Desktop an. Ein 1:1-Fenster kann über den Rand hinausragen. F11 wechselt zurück ins Vollbild.
+FSR 4 · Sperimentale	FSR 4 · Experimental	FSR 4 · Experimentell
+Usa il motore duy64 e le sue librerie AMD. Il driver sceglie la versione disponibile. Verifica l’attivazione nel log. Con questa build cambia anche la cartella dei salvataggi.	Uses duy64 and its AMD libraries. The driver selects the available version. Check the log for activation. This build uses its own save folder.	Verwendet duy64 und dessen AMD-Bibliotheken. Der Treiber wählt die Version. Prüfe die Aktivierung im Protokoll. Diese Version hat eigene Spielstände.
+Scelta dell’upscaler	Choose an upscaler	Upscaler wählen
+FSR 2 è integrato in NHL. XeSS usa il componente Intel. FSR 4 richiede la build AMD separata. Il rendering nativo evita di ingrandire un’immagine più piccola.	NHL includes FSR 2. XeSS uses the Intel component. FSR 4 requires the separate AMD build. Native rendering avoids upscaling.	NHL enthält FSR 2. XeSS nutzt die Intel-Komponente. FSR 4 braucht die separate AMD-Version. Nativ wird ohne Hochskalierung gerendert.
+Usa un solo upscaler alla volta. Se il risultato è sfocato prova Qualità o Nativo, se la risoluzione lo consente.	Use one upscaler at a time. If the image looks blurry, try Quality or Native where supported.	Nutze nur einen Upscaler. Bei Unschärfe wähle Qualität oder Nativ, sofern die Auflösung es zulässt.
+4K non disponibile a	4K unavailable at	Kein 4K bei
+L’uscita visibile è limitata a	Visible output is limited to	Sichtbare Ausgabe begrenzt auf
+. Per lo streaming avvia Moonlight in 4K a 60 FPS con il display virtuale di Apollo, poi ripeti il rilevamento.	. To stream in 4K at 60 FPS, start Moonlight with Apollo’s virtual display and scan again.	. Starte Moonlight mit dem virtuellen Bildschirm von Apollo in 4K bei 60 FPS und wiederhole die Erkennung.
+Il desktop limita il 4K	Desktop limits 4K	Desktop begrenzt 4K
+A schermo intero hai	Full screen shows	Im Vollbild sind
+visibili. Prova il desktop 4K alla stessa frequenza del monitor solo durante la partita. Il client Moonlight mantiene la sua risoluzione.	visible. Try a temporary 4K desktop at your monitor’s refresh rate. Moonlight keeps its resolution.	sichtbar. Teste den temporären 4K-Desktop bei gleicher Frequenz. Moonlight behält seine Auflösung.
+Usa 4K temporaneo	Use temporary 4K	Temporäres 4K nutzen
+Risoluzione sullo schermo	Display resolution	Bildschirmauflösung
+Il desktop attuale mostra fino a	The current desktop shows up to	Der Desktop zeigt bis zu
+in formato 16:9. Per lo streaming 4K imposta 3840 × 2160 sia sul display virtuale di Apollo sia in Moonlight. Verifica le dimensioni in Sessioni.	in 16:9. For 4K streaming, set both Apollo’s virtual display and Moonlight to 3840 × 2160. Check the size in Sessions.	in 16:9. Stelle für 4K-Streaming den virtuellen Bildschirm von Apollo und Moonlight auf 3840 × 2160. Prüfe die Größe unter Sitzungen.
+Nativo	Native	Nativ
+Dettaglio sul ghiaccio	On-ice detail	Details auf dem Eis
+Il profilo usa	Profile uses	Profil nutzt
+p interni. Per ridurre i cali prova Fluidità. La prima visita a un’arena può avere pause mentre si preparano gli shader.	p internally. Try Smoothness to reduce drops. Shaders may cause stutters the first time you enter an arena.	p intern. Teste Flüssig bei Einbrüchen. Beim ersten Arenabesuch kann die Shader-Vorbereitung kurz ruckeln.
+Qualità o prestazioni	Quality or performance	Qualität oder Leistung
+La modalità Qualità conserva più dettaglio sulle maglie. Se il tempo dei fotogrammi è irregolare passa a Bilanciata. Confronta la stessa arena dopo il primo caricamento.	Quality preserves more jersey detail. If frame timing is uneven, switch to Balanced. Compare the same arena after the first load.	Qualität erhält mehr Trikotdetails. Bei unruhigem Bild wähle Ausgewogen. Vergleiche dieselbe Arena nach dem ersten Laden.
+100% · Nativo	100% · Native	100 % · Nativ
+Qualità · 67%	Quality · 67%	Qualität · 67 %
+Bilanciata · 59%	Balanced · 59%	Ausgewogen · 59 %
+Prestazioni · 50%	Performance · 50%	Leistung · 50 %
+· Sperimentale	· Experimental	· Experimentell
+Disattivata	Disabled	Aus
+Non disponibile	Unavailable	Nicht verfügbar
+4K temporaneo	Temporary 4K	Temporäres 4K
+Intero senza bordi	Borderless full screen	Randloses Vollbild
+Finestra 1:1	Windowed 1:1	Fenster 1:1
+Finestra	Windowed	Fenster
+Off	Off	Aus
+Desktop 4K solo durante la partita	4K desktop during gameplay only	4K-Desktop nur im Spiel
+Area 16:9 del desktop ·	16:9 desktop area ·	16:9-Desktopbereich ·
+Finestra più grande del desktop	Window exceeds desktop	Fenster größer als Desktop
+Limite del motore · 2560 × 1440 interni	Engine limit · 2560 × 1440 internal	Engine-Limit · intern 2560 × 1440
+sì	yes	ja
+n.d.	n/a	k. A.
+richiesto attivo in Windows	must be enabled in Windows	in Windows aktivieren
+da verificare	needs checking	zu prüfen
+Profilo compatibilità	Compatibility profile	Kompatibilitätsprofil
+da preparare	setup required	Einrichtung nötig
+file presenti	files present	Dateien vorhanden
+presente	installed	vorhanden
+assente	missing	fehlt
+Librerie AMD FidelityFX per DirectX 12	AMD FidelityFX libraries for DirectX 12	AMD FidelityFX für DirectX 12
+Componenti selezionati per	Components selected for	Komponenten für
+Archivio se necessario ·	Download if needed ·	Download bei Bedarf ·
+Seleziona la tua cartella	Select your folder	Ordner wählen
+Principale ▾	Main ▾	Hauptkopie ▾
+Copie locali ▾	Local copies ▾	Lokale Kopien ▾
+Prova CAS 06 + 35 · Tre risorse recuperate e cinque intestazioni ricostruite. Dati incompleti e salvataggi separati.	CAS 06 + 35 test · Three assets recovered and five headers rebuilt. Incomplete data and separate saves.	CAS 06 + 35 · Drei Ressourcen wiederhergestellt, fünf Header rekonstruiert. Daten unvollständig, eigene Spielstände.
+PPSA34063 · 01.003.001 · Installazione locale. Verifica gli archivi nella scheda Integrità.	PPSA34063 · 01.003.001 · Local installation. Check the archives under Integrity.	PPSA34063 · 01.003.001 · Lokale Installation. Archive unter Integrität prüfen.
+PPSA34063 · 01.003.001 · File di avvio presenti. Verifica parziale degli archivi.	PPSA34063 · 01.003.001 · Startup files present. Partial archive check.	PPSA34063 · 01.003.001 · Startdateien vorhanden. Archive teilweise geprüft.
+Scegli o trascina la cartella, eboot.bin o il PKG principale in chiaro.	Select or drop the folder, eboot.bin or the unencrypted main PKG.	Ordner, eboot.bin oder unverschlüsseltes Haupt-PKG wählen oder hierher ziehen.
+/ Uscita richiesta	/ Requested output	/ Gewünschte Ausgabe
+• Modifiche non salvate	• Unsaved changes	• Ungespeichert
+Seleziona la cartella di gioco	Select the game folder	Spielordner wählen
+AVX2 non rilevato	AVX2 not detected	AVX2 nicht erkannt
+Controlla i componenti in Sistema	Check components under System	Komponenten unter System prüfen
+Download automatico al primo avvio ·	Auto-download on first launch ·	Automatischer Download beim ersten Start ·
+Prepara il motore in Sistema	Set up the engine under System	Engine unter System einrichten
+Memoria di sistema ridotta	Low system memory	Wenig Arbeitsspeicher
+Profilo impegnativo per la memoria video	High VRAM usage expected	Profil benötigt viel Grafikspeicher
+Profilo sperimentale · Salvataggi separati	Experimental profile · Separate saves	Experimentelles Profil · Eigene Spielstände
+Prova CAS 06 + 35 · Salvataggi separati	CAS 06 + 35 test · Separate saves	CAS 06 + 35 · Eigene Spielstände
+Archivi da verificare · Vedi Integrità	Archives need checking · See Integrity	Archive prüfen · Siehe Integrität
+Controllo mirato completato	Targeted check complete	Gezielte Prüfung abgeschlossen
+Pronto per l’avvio · Archivi da verificare	Ready to launch · Check archives	Startbereit · Archive prüfen
+Adrenalin non trovato. Controlla il driver AMD.	Adrenalin not found. Check the AMD driver.	Adrenalin fehlt. Prüfe den AMD-Treiber.
+FSR 4 · duy64, sperimentale	FSR 4 · duy64, experimental	FSR 4 · duy64, experimentell
+FSR 2 · Integrato	FSR 2 · Built in	FSR 2 · Integriert
+120 FPS · Sperimentale	120 FPS · Experimental	120 FPS · Experimentell
+144 FPS · Sperimentale	144 FPS · Experimental	144 FPS · Experimentell
+60 FPS · FIFO sincronizzato	60 FPS · FIFO sync	60 FPS · FIFO-Sync
+Verifica stato AFMF nel driver	Check AFMF driver status	AFMF im Treiber prüfen
+Apri AMD Software	Open AMD Software	AMD Software öffnen
+Imposta schermo intero	Use full screen	Vollbild aktivieren
+Finestra adattata	Fit window to desktop	Fenster anpassen
+Finestra 1:1 ·	Windowed 1:1 ·	Fenster 1:1 ·
+4K temporaneo ·	Temporary 4K ·	Temporäres 4K ·
+Cartella selezionata · Premi Salva per ricordarla	Folder selected · Click Save to remember it	Ordner gewählt · Mit Speichern merken
+Scegli la cartella estratta che contiene eboot.bin, Data, Patch e sce_sys.	Select the extracted folder containing eboot.bin, Data, Patch and sce_sys.	Wähle den entpackten Ordner mit eboot.bin, Data, Patch und sce_sys.
+Seleziona eboot.bin nella cartella estratta	Select eboot.bin in the extracted folder	Wähle eboot.bin im entpackten Ordner
+Trascina una cartella, eboot.bin o un singolo PKG.	Drop a folder, eboot.bin or a single PKG.	Ziehe einen Ordner, eboot.bin oder ein einzelnes PKG hierher.
+Rilevamento di scheda video, memoria e schermo…	Detecting GPU, memory and display…	Erkenne GPU, Speicher und Bildschirm…
+In attesa del display di Apollo…	Waiting for the Apollo display…	Warte auf den Apollo-Bildschirm…
+Prima prepara il gioco e i componenti in Sistema.	Set up the game and components under System first.	Richte zuerst Spiel und Komponenten unter System ein.
+Poca memoria disponibile. Controlla il sistema prima di giocare.	Low memory. Check the system before playing.	Wenig Speicher. Prüfe das System vor dem Spielen.
+NHL è già aperto.	NHL is already open.	NHL läuft bereits.
+Ci sono modifiche non salvate. Passare all’altro profilo senza conservarle?	You have unsaved changes. Switch profiles and discard them?	Ungespeicherte Änderungen verwerfen und Profil wechseln?
+Automatico salvato · Grafica manuale conservata	Auto mode saved · Manual graphics settings kept	Automatik gespeichert · Manuelle Grafik bleibt
+salvato su questo PC	saved on this PC	auf diesem PC gespeichert
+Importa PKG…	Import PKG…	PKG importieren…
+Scegli cartella…	Select folder…	Ordner wählen…
+Scegli eboot.bin…	Select eboot.bin…	eboot.bin wählen…
+Kyty è già in esecuzione. Controlla la sessione prima di riavviare.	Kyty is already running. Check the session before restarting.	Kyty läuft bereits. Prüfe die Sitzung vor dem Neustart.
+RAM fisica residua	Available physical RAM	Freier Arbeitsspeicher
+(consigliati 28 GB)	(28 GB recommended)	(28 GB empfohlen)
+Per ridurre il rischio di blocchi, chiudi prima gli altri giochi. Vuoi avviare NHL comunque?	Close other games first to reduce the risk of freezing. Launch NHL anyway?	Schließe andere Spiele, um Hänger zu vermeiden. NHL trotzdem starten?
+Il display non offre il 4K a	The display does not support 4K at	Der Bildschirm unterstützt kein 4K bei
+Hz. Avviare a schermo intero sul desktop attuale? Il profilo salvato resterà invariato.	Hz. Launch full screen on the current desktop? The saved profile will stay unchanged.	Hz. Im Vollbild auf dem aktuellen Desktop starten? Das gespeicherte Profil bleibt unverändert.
+4K temporaneo indisponibile. Rileva lo schermo in Sistema o scegli Intero senza bordi.	Temporary 4K unavailable. Detect the display under System or select Borderless full screen.	Temporäres 4K nicht verfügbar. Erkenne den Bildschirm unter System oder wähle Randloses Vollbild.
+Passare a 3840 × 2160 a	Switch to 3840 × 2160 at	Für das Spiel auf 3840 × 2160 bei
+Hz mentre giochi? Lo schermo potrebbe oscurarsi per qualche secondo. Al termine il launcher ripristina il formato iniziale.	Hz while playing? The screen may go dark briefly. The launcher restores your original settings when you exit.	Hz wechseln? Der Bildschirm kann kurz schwarz werden. Danach stellt der Launcher das ursprüngliche Format wieder her.
+La finestra supera il desktop e una parte sarà fuori schermo. Premi F11 per adattarla. Proseguire in modalità 1:1?	The window extends beyond the desktop. Press F11 to fit it to the screen. Continue in 1:1 mode?	Das Fenster ragt über den Desktop hinaus. Drücke F11 zum Anpassen. Im Modus 1:1 fortfahren?
+HAGS non risulta esplicitamente attivo. La generazione DLSS potrebbe non funzionare. Provare comunque?	HAGS may be off. DLSS frame generation might not work. Try anyway?	HAGS ist möglicherweise aus. DLSS-Zwischenbilder könnten ausfallen. Trotzdem versuchen?
+FSR 4 usa duy64 290, una build sperimentale con salvataggi separati da Faceoff. Continuare con questa build?	FSR 4 uses the experimental duy64 290 build with separate saves from Faceoff. Continue?	FSR 4 nutzt die experimentelle Version duy64 290 mit eigenen Spielständen. Fortfahren?
+In esecuzione	Running	Läuft
+Verifica SHA-256 completata ·	SHA-256 check complete ·	SHA-256 geprüft ·
+FPS interni	internal FPS	interne FPS
+Sessione terminata	Session ended	Sitzung beendet
+Benchmark completato ·	Benchmark complete ·	Benchmark abgeschlossen ·
+Benchmark incompleto · Profilo invariato	Benchmark incomplete · Profile unchanged	Benchmark unvollständig · Profil unverändert
+Uscita 0x	Exit 0x	Exitcode 0x
+· Controlla Diagnosi	· Check Diagnostics	· Diagnose prüfen
+Attendi la chiusura del gioco prima della copia.	Wait for the game to close before copying.	Warte mit dem Kopieren, bis das Spiel beendet ist.
+Copia e verifica dei salvataggi…	Copying and verifying saves…	Kopiere und prüfe Spielstände…
+Copia già presente.	Copy already exists.	Kopie bereits vorhanden.
+Cartella collegata non prevista.	Unexpected folder link.	Unerwartete Ordnerverknüpfung.
+File collegato non previsto.	Unexpected file link.	Unerwartete Dateiverknüpfung.
+Verifica salvataggio fallita.	Save verification failed.	Prüfung des Spielstands fehlgeschlagen.
+Copia verificata ·	Copy verified ·	Kopie geprüft ·
+file ·	files ·	Dateien ·
+Profilo 4K a 60 FPS applicato al gioco. Salva per mantenerlo.	4K at 60 FPS applied. Save to keep this profile.	4K mit 60 FPS übernommen. Zum Behalten speichern.
+Comando copiato. In Apollo abilita il display virtuale.	Command copied. Enable the virtual display in Apollo.	Befehl kopiert. Aktiviere den virtuellen Bildschirm in Apollo.
+Principale · Carriera abituale	Main · Current career	Hauptkopie · Laufende Karriere
+Prova arena 4K · CAS 06 + 35 · 60 FPS FIFO	4K arena test · CAS 06 + 35 · 60 FPS FIFO	4K-Arenatest · CAS 06 + 35 · 60 FPS FIFO
+Esito copiato con elenco degli intervalli verificati.	Results copied with the list of checked ranges.	Ergebnis und geprüfte Bereiche kopiert.
+Comando copiato. Avvio diretto solo con desktop e flusso 4K a 60 FPS.	Command copied. Direct launch requires 4K at 60 FPS for both desktop and stream.	Befehl kopiert. Direktstart nur mit Desktop und Stream in 4K bei 60 FPS.
+Sostituire le modifiche non salvate con il profilo di prova a 1080p?	Replace unsaved changes with the 1080p test profile?	Ungespeicherte Änderungen durch das 1080p-Testprofil ersetzen?
+Test 1080p nativo a 60 FPS · Gioca nella stessa arena. Ripristina profilo per tornare indietro.	Native 1080p test at 60 FPS · Play in the same arena. Restore profile to go back.	Test mit nativen 1080p und 60 FPS · Spiele in derselben Arena. Zurück mit Profil wiederherstellen.
+Riepilogo copiato senza percorsi, account o registro grezzo.	Summary copied without paths, account details or raw log data.	Zusammenfassung ohne Pfade, Kontodaten oder Rohprotokoll kopiert.
+Attendi il completamento dell’operazione.	Wait for the operation to finish.	Warte, bis der Vorgang abgeschlossen ist.
+Chiudere senza salvare le modifiche al profilo?	Close without saving profile changes?	Profiländerungen verwerfen und schließen?
+Aggiorna A	Update A	A aktualisieren
+Ora	Now	Aktuell
+Nessuna configurazione di confronto	No comparison profile	Kein Vergleichsprofil
+Memorizza A, cambia i valori e scambia A e B. Solo la configurazione attiva viene salvata con Salva.	Save A, change the settings, then swap A and B. Save only keeps the active profile.	A merken, Werte ändern und A und B tauschen. „Speichern“ sichert nur das aktive Profil.
+ritardi	delays	Verzögerungen
+schermo	display	Bildschirm
+generazione	generation	Generierung
+Pixel interni rispetto a	Internal pixels compared with	Interne Pixel im Vergleich zu
+Altre differenze	Other differences	Weitere Unterschiede
+Il confronto resta in memoria fino alla chiusura.	Comparison data stays in memory until you close the launcher.	Der Vergleich bleibt bis zum Schließen im Speicher.
+Recupero differito	Deferred recovery	Verzögerte Wiederherstellung
+Recupero standard	Standard recovery	Standardwiederherstellung
+· Custom	· Custom	· Eigene Werte
+· Nativo	· Native	· Nativ
+· Qualità	· Quality	· Qualität
+· Bilanciata	· Balanced	· Ausgewogen
+· Prestazioni	· Performance	· Leistung
+Tempo obiettivo per fotogramma	Target frame time	Zielzeit pro Frame
+Desktop 4K solo in partita. Il client Moonlight mantiene la risoluzione richiesta.	4K desktop only during play. Moonlight keeps the requested resolution.	4K-Desktop nur im Spiel. Moonlight behält die angeforderte Auflösung bei.
+Schermo attuale limitato a	Current display limited to	Aktueller Bildschirm begrenzt auf
+. Controlla la modalità Schermo.	. Check the Display setting.	. Prüfe den Bildschirmmodus.
+Valori teorici. Verifica gli FPS misurati in Diagnosi.	Estimates only. Check actual FPS in Diagnostics.	Schätzwerte. Tatsächliche FPS findest du unter „Diagnose“.
+Custom ·	Custom ·	Eigene Werte ·
+Qualità	Quality	Qualität
+Bilanciata	Balanced	Ausgewogen
+Prestazioni	Performance	Leistung
+Modifiche non salvate	Unsaved changes	Ungespeicherte Änderungen
+Per regolare la scala scegli un upscaler, per esempio FSR 2.	To adjust the scale, choose an upscaler such as FSR 2.	Wähle zum Skalieren einen Upscaler wie FSR 2.
+Per FSR 4 scegli uno dei tre livelli in Grafica.	For FSR 4, choose one of the three levels in Graphics.	Wähle für FSR 4 eine der drei Stufen unter „Grafik“.
+50–66,7% dell’uscita 4K. Il motore arriva a 2560 × 1440 interni.	50–66.7% of 4K output. The engine supports up to 2560 × 1440 internally.	50–66,7 % der 4K-Ausgabe. Die Engine unterstützt intern bis zu 2560 × 1440.
+50–100% dell’uscita. Una scala più alta aumenta i pixel da calcolare.	50–100% of output. Higher scales require more pixels to render.	50–100 % der Ausgabe. Bei höherer Skalierung sind mehr Pixel zu berechnen.
+Default duy64	duy64 default	duy64-Standard
+Fino a	Up to	Bis zu
+secondi ▾	seconds ▾	Sekunden ▾
+Attendi il ciclo ▾	Wait for cycle ▾	Zyklus abwarten ▾
+Appena pronti ▾	As soon as ready ▾	Sobald bereit ▾
+La build sperimentale usa la preparazione standard.	The experimental build uses standard preparation.	Die experimentelle Version nutzt die Standardvorbereitung.
+Il recupero differito è sperimentale. Controlla le pause nella stessa arena.	Deferred recovery is experimental. Check for pauses in the same arena.	Die verzögerte Wiederherstellung ist experimentell. Prüfe auf Aussetzer in derselben Arena.
+Una preparazione più breve può spostare alcune pause in partita.	Shorter preparation may shift some pauses into gameplay.	Kürzere Vorbereitung kann zu Aussetzern im Spiel führen.
+La preparazione finisce appena la cache è pronta. Il limite è di 60 secondi.	Preparation ends as soon as the cache is ready, after 60 seconds at most.	Die Vorbereitung endet, sobald der Cache bereit ist, spätestens nach 60 Sekunden.
+15 secondi	15 seconds	15 Sekunden
+30 secondi	30 seconds	30 Sekunden
+60 secondi · Standard	60 seconds · Default	60 Sekunden · Standard
+Appena pronti · Standard	As soon as ready · Default	Sobald bereit · Standard
+Attendi il ciclo · Prova	Wait for cycle · Test	Zyklus abwarten · Test
+Chiudi NHL prima di confrontare le copie.	Close NHL before comparing copies.	Schließe NHL vor dem Vergleich.
+Scegli eboot.bin della seconda copia estratta	Select eboot.bin from the second extracted copy	Wähle eboot.bin aus der zweiten entpackten Kopie
+Serve una seconda copia PPSA34063 versione 01.003.001.	A second copy of PPSA34063 version 01.003.001 is required.	Eine zweite Kopie von PPSA34063 in Version 01.003.001 ist erforderlich.
+Seleziona una cartella diversa da quella attiva.	Select a folder other than the active one.	Wähle einen anderen Ordner als den aktiven.
+Copia attiva	Active copy	Aktive Kopie
+Seconda copia	Second copy	Zweite Kopie
+Seconda copia ·	Second copy ·	Zweite Kopie ·
+risorse confermate solo qui ·	resources verified only here ·	nur hier bestätigte Ressourcen ·
+byte nelle aree sospette	bytes in suspect regions	Byte in auffälligen Bereichen
+· Lettura incompleta	· Incomplete read	· Unvollständig gelesen
+byte	bytes	Byte
+· Copia esito per i dettagli	· Copy results for details	· Für Details Ergebnis kopieren
+Applicare il profilo automatico al posto delle modifiche grafiche non salvate?	Replace unsaved graphics changes with the automatic profile?	Ungespeicherte Grafikänderungen durch das automatische Profil ersetzen?
+Il benchmark usa Faceoff 0.60.1 con salvataggi separati da duy64. Passare a Faceoff?	The benchmark uses Faceoff 0.60.1 with separate saves from duy64. Switch to Faceoff?	Der Benchmark nutzt Faceoff 0.60.1 mit eigenen, von duy64 getrennten Spielständen. Zu Faceoff wechseln?
+Benchmark attivo dal prossimo avvio · Gioca una partita	Benchmark starts next launch · Play a match	Benchmark ab nächstem Start · Spiele eine Partie
+Modalità manuale · Nessuna modifica automatica	Manual mode · No automatic changes	Manueller Modus · Keine automatischen Änderungen
+Cali ripetuti. Ho ridotto il carico per il prossimo avvio. Il nuovo profilo verrà misurato in partita.	Repeated drops. Load reduced for the next launch. The new profile will be measured in play.	Wiederholte Einbrüche. Beim nächsten Start sinkt die Last. Das neue Profil wird im Spiel gemessen.
+Due sessioni stabili. Al prossimo avvio provo un livello di qualità superiore.	Two stable sessions. A higher quality level will be tested next launch.	Zwei stabile Sitzungen. Beim nächsten Start wird eine höhere Qualität getestet.
+Il profilo minimo fatica a raggiungere 60 FPS. Controlla la scheda Diagnosi e chiudi le altre applicazioni pesanti.	Even the lowest profile struggles to reach 60 FPS. Check Diagnostics and close other demanding apps.	Selbst das niedrigste Profil erreicht kaum 60 FPS. Prüfe die Diagnose und schließe andere rechenintensive Apps.
+Cali sporadici. Mantengo il profilo per un’altra misurazione.	Occasional drops. Keeping the profile for another measurement.	Gelegentliche Einbrüche. Das Profil bleibt für eine weitere Messung aktiv.
+Primo test stabile. Con altri 90 secondi stabili nella prossima partita potrò aumentare la qualità.	First test stable. Another 90 stable seconds next match will allow a quality increase.	Erster Test stabil. Nach weiteren 90 stabilen Sekunden in der nächsten Partie kann die Qualität steigen.
+Mantengo il profilo. Gli scatti isolati non fanno scendere la qualità.	Keeping the profile. Isolated stutters won't reduce quality.	Profil bleibt aktiv. Einzelne Ruckler senken die Qualität nicht.
+Gioca normalmente. Dopo circa 15 s di riscaldamento misuro almeno 60 s sul ghiaccio. Escludo i menu e i replay riconosciuti. Regolo la qualità al prossimo avvio.	Play as usual. After about 15 s of warm-up, the benchmark measures at least 60 s on the ice. Detected menus and replays are excluded. Quality adjusts next launch.	Spiele wie gewohnt. Nach etwa 15 s Aufwärmzeit misst der Benchmark mindestens 60 s auf dem Eis. Erkannte Menüs und Wiederholungen zählen nicht. Die Qualität wird beim nächsten Start angepasst.
+PROFILO GRAFICO / BENCHMARK AUTO 60 FPS	GRAPHICS PROFILE / AUTO 60 FPS BENCHMARK	GRAFIKPROFIL / AUTO-BENCHMARK 60 FPS
+PROFILO GRAFICO / MANUALE	GRAPHICS PROFILE / MANUAL	GRAFIKPROFIL / MANUELL
+Passa a manuale	Switch to manual	Manuell einstellen
+Riprendi automatico	Resume auto mode	Automatik fortsetzen
+Attiva automatico	Enable auto mode	Automatik aktivieren
+IN PARTITA / MISURAZIONE	IN GAME / MEASURING	IM SPIEL / MESSUNG
+AUTOMATICO / PROSSIMO AVVIO	AUTOMATIC / NEXT LAUNCH	AUTOMATISCH / NÄCHSTER START
+MANUALE / BENCHMARK SOSPESO	MANUAL / BENCHMARK PAUSED	MANUELL / BENCHMARK PAUSIERT
+Impostazioni personalizzate	Custom settings	Eigene Einstellungen
+fotogrammi	frames	Frames
+Minimo 60 s di azione	At least 60 s of play	Mindestens 60 s Spielzeit
+Peggior campione	Worst sample	Schlechtester Messwert
+Finestre da circa 5 secondi	Roughly 5-second intervals	Intervalle von etwa 5 Sekunden
+Picco	Peak	Spitze
+campioni	samples	Messwerte
+Dati dei tempi in attesa	Waiting for timing data	Warte auf Zeitmessung
+Misura in corso	Measuring	Messung läuft
+Ultima misura	Last measurement	Letzte Messung
+Misura parziale	Partial measurement	Teilmessung
+Andamento sul ghiaccio	Performance on ice	Leistung auf dem Eis
+Sessione attuale	Current session	Aktuelle Sitzung
+Le tue scelte restano attive. Attiva l’automatico per misurare il gioco e regolare la qualità. I profili manuali vengono conservati.	Your settings remain active. Enable auto mode to measure gameplay and adjust quality. Manual profiles are preserved.	Deine Einstellungen bleiben aktiv. Aktiviere die Automatik, um die Leistung im Spiel zu messen und die Qualität anzupassen. Manuelle Profile bleiben erhalten.
+Aspetto una fase di gioco alla risoluzione richiesta. Menu, replay e cambi di scena sono esclusi.	Waiting for gameplay at the requested resolution. Menus, replays and scene changes are excluded.	Warte auf Spielzeit in der gewählten Auflösung. Menüs, Wiederholungen und Szenenwechsel zählen nicht.
+Sessione non valida. Il profilo rimane invariato.	Invalid session. Profile unchanged.	Ungültige Sitzung. Profil unverändert.
+Riscaldamento	Warm-up	Aufwärmphase
+/ 3 campioni. Questi dati non incidono sul risultato.	/ 3 samples. These do not affect the result.	/ 3 Messwerten. Diese Daten beeinflussen das Ergebnis nicht.
+Raccolta dati in corso. Gioca almeno un minuto effettivo dopo il riscaldamento.	Collecting data. Play for at least one full minute after warm-up.	Messung läuft. Spiele nach der Aufwärmphase mindestens eine Minute aktiv.
+Campione sufficiente. Continuo fino alla chiusura del gioco e applico il risultato all’avvio successivo.	Enough data collected. Measurement continues until the game closes. Results apply next launch.	Genug Daten erfasst. Die Messung läuft bis zum Spielende. Das Ergebnis gilt ab dem nächsten Start.
+Aspetto i campioni di gioco	Waiting for gameplay samples	Warte auf Messwerte im Spiel
+In attesa della prima misurazione	Waiting for the first measurement	Warte auf die erste Messung
+Campione	Sample	Messwert
+Sessione interrotta o dati non affidabili. Il profilo resta invariato.	Session interrupted or data unreliable. Profile unchanged.	Sitzung unterbrochen oder Daten unzuverlässig. Profil unverändert.
+Nessun tratto di gioco nel formato richiesto. Verifica risoluzione e schermo in Diagnosi.	No gameplay at the requested settings. Check resolution and display in Diagnostics.	Keine Spielzeit im gewählten Format. Prüfe Auflösung und Bildschirm unter „Diagnose“.
+Campione troppo breve. Alla prossima partita misuro di nuovo, senza modificare il profilo.	Sample too short. The benchmark will run again next match with the same profile.	Messung zu kurz. In der nächsten Partie wird erneut mit demselben Profil gemessen.
+4K · Qualità	4K · Quality	4K · Qualität
+4K · Bilanciata	4K · Balanced	4K · Ausgewogen
+4K · Prestazioni	4K · Performance	4K · Leistung
+1440p · Qualità	1440p · Quality	1440p · Qualität
+1440p · Prestazioni	1440p · Performance	1440p · Leistung
+1080p · Qualità	1080p · Quality	1080p · Qualität
+1080p · Prestazioni	1080p · Performance	1080p · Leistung
+intervalli esaminati	ranges checked	Bereiche geprüft
+32 archivi in 4 pacchetti	32 archives in 4 packages	32 Archive in 4 Paketen
+nelle aree esaminate	in the checked areas	in den geprüften Bereichen
+837 impronte disponibili	837 hashes available	837 Prüfsummen verfügbar
+risorse con impronta diversa	resources with a hash mismatch	Ressourcen mit abweichender Prüfsumme
+Controllo incompleto	Check incomplete	Prüfung unvollständig
+Da misurare sulla copia attiva	Active copy not yet checked	Aktive Kopie noch ungeprüft
+Controllo mirato dei CAS · La barra più lunga indica il residuo maggiore. Gli zeri da soli non dimostrano un danno.	Targeted CAS check · The longest bar shows the largest remaining area. Zeros alone do not prove damage.	Gezielte CAS-Prüfung · Der längste Balken zeigt den größten Restbereich. Nullen allein belegen keinen Schaden.
+PPSA34063 / 01.003.001 · Nessun dato di gioco viene inviato online.	PPSA34063 / 01.003.001 · No game data is sent online.	PPSA34063 / 01.003.001 · Es werden keine Spieldaten ins Internet übertragen.
+Verifica i file di questa installazione	Verify files in this installation	Dateien dieser Installation prüfen
+Scegli una copia del gioco	Choose a game copy	Spielkopie wählen
+Premi Verifica CAS per esaminare le 62 zone note in sola lettura.	Select Verify CAS to check the 62 known regions in read-only mode.	Wähle „CAS prüfen“, um die 62 bekannten Bereiche schreibgeschützt zu prüfen.
+Trascina il PKG principale in chiaro, la cartella estratta oppure eboot.bin.	Drop the unencrypted main PKG, extracted folder or eboot.bin here.	Ziehe das unverschlüsselte Haupt-PKG, den entpackten Ordner oder eboot.bin hierher.
+Apri i risultati per il rapporto. La copia attiva è rimasta invariata.	Open results to view the report. The active copy is unchanged.	Öffne die Ergebnisse, um den Bericht zu lesen. Die aktive Kopie blieb unverändert.
+Usa i dati locali o una seconda installazione. Salvo solo i CAS modificati con risorse verificate. Gli originali rimangono intatti.	Use local data or a second installation. Only modified CAS files with verified resources are saved. Originals remain intact.	Nutze lokale Daten oder eine zweite Installation. Nur geänderte CAS-Dateien mit geprüften Ressourcen werden gespeichert. Die Originale bleiben erhalten.
+Pacchetto	Package	Paket
+byte da verificare ·	bytes to verify ·	Byte zu prüfen ·
+a zero	zeroed	auf null gesetzt
+Lettura incompleta	Incomplete read	Unvollständig gelesen
+Illeggibile	Unreadable	Nicht lesbar
+Senza impronta	No hash	Keine Prüfsumme
+Crea e seleziona copia corretta • NTFS	Create and select repaired copy • NTFS	Reparierte Kopie erstellen und wählen • NTFS
+Salva i soli archivi corretti	Save repaired archives only	Nur reparierte Archive speichern
+Usa anche una seconda copia…	Also use a second copy…	Zweite Kopie einbeziehen…
+Chiudi NHL prima di iniziare il recupero.	Close NHL before starting recovery.	Schließe NHL vor der Wiederherstellung.
+Scegli eboot.bin di un’altra copia	Select eboot.bin from another copy	Wähle eboot.bin aus einer anderen Kopie
+Serve un’altra installazione nella versione 01.003.001.	Another installation of version 01.003.001 is required.	Eine weitere Installation der Version 01.003.001 ist erforderlich.
+Percorso di gioco non valido.	Invalid game path.	Ungültiger Spielpfad.
+Creo e seleziono una copia separata sullo stesso disco NTFS in	A separate copy will be created and selected on the same NTFS drive in	Eine separate Kopie wird auf demselben NTFS-Laufwerk erstellt und ausgewählt unter
+. I CAS invariati saranno condivisi. Non modificarli a mano. I salvataggi del launcher restano gli stessi.	. Unchanged CAS files will be shared. Do not edit them manually. Launcher saves stay the same.	. Unveränderte CAS-Dateien werden gemeinsam genutzt. Bearbeite sie nicht manuell. Die Spielstände des Launchers bleiben gleich.
+Salvo copie separate dei soli CAS corretti in	Separate copies of repaired CAS files only will be saved in	Separate Kopien nur der reparierten CAS-Dateien werden gespeichert unter
+. L’installazione attiva resta invariata.	. The active installation remains unchanged.	. Die aktive Installation bleibt unverändert.
+Servono diversi GB liberi. Il recupero può essere parziale. Continuare?	Several GB of free space are required. Recovery may be partial. Continue?	Mehrere GB freier Speicherplatz erforderlich. Eine teilweise Wiederherstellung ist möglich. Fortfahren?
+Copia corretta selezionata. Premi Salva per usarla ai prossimi avvii.	Repaired copy selected. Select Save to use it on future launches.	Reparierte Kopie ausgewählt. Wähle „Speichern“, um sie bei künftigen Starts zu nutzen.
+Copia separata verificata ·	Separate copy verified ·	Separate Kopie geprüft ·
+File di avvio	Startup file	Startdatei
+Registro non disponibile	Log unavailable	Protokoll nicht verfügbar
+Scegli un altro registro o premi Aggiorna.	Choose another log or select Refresh.	Wähle ein anderes Protokoll oder klicke auf „Aktualisieren“.
+Verifica del display attivo…	Checking the active display…	Aktiver Bildschirm wird geprüft…
+Adattato al desktop ·	Matched to desktop ·	An Desktop angepasst ·
+· 60 FPS in partita	· 60 FPS in game	· 60 FPS im Spiel
+· Test mirato	· Targeted test	· Gezielter Test
+Chiudi NHL prima di verificare gli archivi.	Close NHL before checking the archives.	Schließe NHL vor der Archivprüfung.
+Verifica mirata in sola lettura…	Targeted read-only check…	Gezielte Prüfung im Lesemodus…
+Lettura degli archivi in corso…	Reading archives…	Archive werden gelesen…
+Controllo le risorse e i dati ai margini degli intervalli.	Checking resources and data at the edges of each range.	Ressourcen und Daten an den Bereichsgrenzen werden geprüft.
+Verifica degli archivi CAS	Checking CAS archives	CAS-Archive werden geprüft
+Archivi da controllare. Usa Copia esito per vedere i dettagli.	Some archives need attention. Select Copy results for details.	Einige Archive müssen geprüft werden. Wähle „Ergebnis kopieren“ für Details.
+Controlli disponibili superati. Rimangono zone senza riferimento.	All available checks passed. Some areas lack reference data.	Alle verfügbaren Prüfungen bestanden. Für einige Bereiche fehlen Referenzdaten.
+REGISTRO INTERNO	INTERNAL LOG	INTERNES PROTOKOLL
+/ PARTE FINALE	/ FINAL SEGMENT	/ LETZTER ABSCHNITT
+fotogrammi interni	internal frames	interne Frames
+Nessun tratto di gioco identificato	No gameplay detected	Keine Spielzeit erkannt
+Dati di gioco da abbinare	Waiting for matching gameplay data	Warte auf passende Spieldaten
+di picco	peak	Spitzenwert
+Ultimo dato	Latest reading	Letzter Messwert
+su	of	von
+Consumo video non disponibile	VRAM usage unavailable	VRAM-Belegung nicht verfügbar
+Nella parte finale,	In the final segment,	Im letzten Abschnitt gab es
+Con avvio, menu e regia,	Including startup, menus and cutscenes,	Mit Start, Menüs und Zwischensequenzen gab es
+intervalli oltre 50 ms. L’intervallo più lungo è durato	intervals exceeded 50 ms. The longest lasted	Intervalle über 50 ms. Das längste dauerte
+Il registro non riporta i tempi tra i fotogrammi.	The log contains no frame times.	Das Protokoll enthält keine Framezeiten.
+Nessun dato sul budget video.	No VRAM budget data.	Keine Daten zum VRAM-Budget.
+Consumo entro il budget video in tutti i	VRAM usage within budget in all	VRAM-Budget eingehalten bei allen
+campioni.	samples.	Messwerten.
+Budget video superato in	VRAM budget exceeded in	VRAM-Budget überschritten bei
+campioni su	samples out of	Messwerten von
+. Eccesso massimo di	. Maximum overrun	. Größte Überschreitung
+. Ultimo dato nella norma.	. Latest reading within budget.	. Letzter Messwert im Budget.
+Solo finestre stabili con sorgente, immagine e superficie 3840 × 2160. La finestra può superare il desktop.	Only stable intervals with source, image and surface at 3840 × 2160. The window can be larger than the desktop.	Nur stabile Intervalle mit Quelle, Bild und Ausgabefläche in 3840 × 2160. Das Fenster kann größer als der Desktop sein.
+Formato non disponibile	Format unavailable	Format nicht verfügbar
+Ultima immagine	Last image	Letztes Bild
+cambi	changes	Änderungen
+Avvio	Startup	Start
+Hz · Immagine	Hz · Image	Hz · Bild
+pipeline in cache all’avvio.	pipelines cached at startup.	Pipelines beim Start im Cache.
+già pronte,	already available,	schon verfügbar,
+preparate durante l’avvio e	prepared at startup and	beim Start vorbereitet und
+errori.	errors.	Fehler.
+Il registro non indica quante pipeline erano disponibili all’avvio.	The log does not show how many pipelines were available at startup.	Das Protokoll enthält keine Anzahl der beim Start verfügbaren Pipelines.
+Al secondo	At second	Zeitpunkt in s
+, su una pausa di	, out of a pause of	, Pause von
+riguardavano le pipeline grafiche.	were due to graphics pipelines.	davon entfielen auf Grafikpipelines.
+La compilazione più lunga ha richiesto	The longest compilation took	Die längste Kompilierung dauerte
+Nessuna durata associabile alle pipeline.	No timings linked to pipelines.	Keine Zeitangaben zu Pipelines.
+Valori letti dal motore	Engine readings	Messwerte der Engine
+Come leggere questi dati	How to read these results	So liest du diese Ergebnisse
+La media usa i tratti a ritmo di gioco dopo l’avvio. Esclude i cambi di frequenza. Gli FPS visualizzati dal PC e quelli ricevuti da Moonlight si misurano separatamente.	The average uses gameplay intervals after startup, excluding refresh rate changes. FPS displayed on the PC and received by Moonlight are measured separately.	Der Durchschnitt basiert auf Spielphasen nach dem Start. Frequenzwechsel zählen nicht. Die FPS auf dem PC und die von Moonlight empfangenen FPS werden getrennt gemessen.
+Scegli una sessione o avvia NHL. I dati compaiono quando il motore registra i primi campioni.	Select a session or start NHL. Data appears as soon as the engine records samples.	Wähle eine Sitzung oder starte NHL. Die Daten erscheinen, sobald die Engine erste Messwerte erfasst.
+Uscita con codice	Exit code	Exitcode
+Conserva il registro della sessione e confronta l’orario con gli eventi di Windows. Il codice da solo non identifica la causa.	Keep the session log and compare the time with Windows events. The code alone cannot identify the cause.	Bewahre das Sitzungsprotokoll auf und vergleiche die Uhrzeit mit den Windows-Ereignissen. Der Code allein verrät die Ursache nicht.
+Accesso alla memoria non valido · 0xC0000005	Invalid memory access · 0xC0000005	Ungültiger Speicherzugriff · 0xC0000005
+Il registro segnala dati danneggiati in una risorsa non identificata. Controlla gli archivi CAS in Integrità e riprova la stessa arena.	The log reports corrupt data in an unidentified resource. Check CAS archives under Integrity and retry the same arena.	Das Protokoll meldet beschädigte Daten in einer unbekannten Ressource. Prüfe die CAS-Archive unter „Integrität“ und teste dieselbe Arena erneut.
+Il gioco si è chiuso con un errore di accesso alla memoria. Verifica gli archivi CAS e riprova la stessa scena. Questo errore da solo non dimostra un guasto della GPU.	The game closed after a memory access error. Check the CAS archives and retry the same scene. This error alone does not prove a GPU fault.	Das Spiel wurde nach einem Speicherzugriffsfehler beendet. Prüfe die CAS-Archive und teste dieselbe Szene erneut. Dieser Fehler allein belegt keinen GPU-Defekt.
+Errore già osservato al caricamento dell’arena	Recurring error when loading the arena	Wiederholter Fehler beim Laden der Arena
+Accesso alla memoria non valido (0xC0000005). Controlla gli archivi in Integrità. La causa esatta è da confermare.	Invalid memory access (0xC0000005). Check the archives under Integrity. The exact cause is still unknown.	Ungültiger Speicherzugriff (0xC0000005). Prüfe die Archive unter „Integrität“. Die genaue Ursache ist noch ungeklärt.
+Il budget video risulta ancora superato	VRAM usage still over budget	VRAM-Budget weiterhin überschritten
+La memoria video è tornata entro il budget	VRAM usage back within budget	VRAM-Belegung wieder im Budget
+Prima di riprovare il 4K, chiudi gli altri giochi. Se il problema si ripete con NHL da solo, confronta il profilo 1440p. Un superamento isolato non dimostra un guasto della scheda video.	Close other games before trying 4K again. If it recurs with only NHL running, compare with the 1440p profile. A single overrun does not prove a graphics card fault.	Schließe andere Spiele vor dem nächsten 4K-Test. Tritt das Problem auch mit NHL allein auf, vergleiche mit dem 1440p-Profil. Eine einzelne Überschreitung belegt keinen Grafikkartendefekt.
+L’ultima immagine è stata ridimensionata	The last image was resized	Die Größe des letzten Bilds wurde geändert
+. Per il 4K remoto verifica il display virtuale e il formato richiesto da Moonlight.	. For remote 4K, check the virtual display and the format requested by Moonlight.	. Prüfe für 4K-Streaming den virtuellen Bildschirm und das von Moonlight angeforderte Format.
+Verifica lo schermo usato in partita	Check the display used in game	Prüfe den Bildschirm im Spiel
+Desktop all’avvio di	Desktop at startup was	Desktop beim Start mit
+pixel. L’immagine del gioco è 3840 × 2160. Il formato del desktop può cambiare durante la partita. Per lo streaming controlla sia la risoluzione di Apollo sia le statistiche di Moonlight.	pixels. The game image is 3840 × 2160. The desktop resolution may change during play. For streaming, check both Apollo's resolution and Moonlight's stats.	Pixeln. Das Spielbild hat 3840 × 2160 Pixel. Die Desktopauflösung kann sich im Spiel ändern. Prüfe beim Streaming die Auflösung in Apollo und die Statistik in Moonlight.
+Una parte della pausa dipende dalle pipeline	Pipelines account for part of the pause	Pipelines verursachen einen Teil der Pause
+Conserva la cache e ripeti la stessa partita a parità di impostazioni. Confronta gli intervalli oltre 50 ms durante il gioco.	Keep the cache and replay the same match with the same settings. Compare intervals over 50 ms during play.	Behalte den Cache und wiederhole die Partie mit denselben Einstellungen. Vergleiche die Intervalle über 50 ms im Spiel.
+FPS visualizzati sul PC ·	FPS displayed on PC ·	FPS auf dem PC ·
+s di azione	s of gameplay	s Spielzeit
+Oltre 50 ms	Over 50 ms	Über 50 ms
+· Picco	· Peak	· Spitze
+· Fotogrammi scartati	· Dropped frames	· Verworfene Frames
+Misura locale più lunga associata al registro. Le statistiche del client si leggono in Moonlight.	Longest local measurement linked to this log. See Moonlight for client statistics.	Längste lokale Messung zu diesem Protokoll. Die Clientstatistik findest du in Moonlight.
+Apri integrità	Open Integrity	Integrität öffnen
+Apri streaming	Open Streaming	Streaming öffnen
+Apri sistema	Open System	System öffnen
+Media interna dopo il primo menu. Esclude avvio, menu e transizioni. Gli FPS ricevuti sul client vanno misurati in Moonlight.	Internal average after the first menu. Excludes startup, menus and transitions. Measure FPS received by the client in Moonlight.	Interner Durchschnitt nach dem ersten Menü. Start, Menüs und Übergänge zählen nicht. Miss die vom Client empfangenen FPS in Moonlight.
+Tempi a ritmo di gioco. Le finestre di circa 5 s sono abbinate entro 1 s. Il conteggio può essere parziale.	Gameplay timings. Intervals of about 5 s are paired within 1 s. The count may be incomplete.	Zeiten im Spiel. Intervalle von ca. 5 s werden mit bis zu 1 s Abweichung zugeordnet. Die Anzahl kann unvollständig sein.
+Il budget video è la memoria disponibile per NHL e varia con il carico degli altri programmi.	The VRAM budget is the video memory available to NHL. It varies with the load from other apps.	Das VRAM-Budget ist der für NHL verfügbare Grafikspeicher. Es hängt von der Auslastung durch andere Programme ab.
+non esaminati	not checked	ungeprüft
+PC attuale	Current PC	Aktueller PC
+Desktop attuale	Current desktop	Aktueller Desktop
+Profilo selezionato adesso	Currently selected profile	Aktuell gewähltes Profil
+CAS della copia selezionata	CAS files in selected copy	CAS-Dateien der gewählten Kopie
+Registro	Log	Protokoll
+USB precedente	Previous USB	Frühere USB-Kopie
+Uscita	Exit	Exitcode
+Lettura troncata	Truncated read	Gekürzt gelesen
+Access violation	Access violation	Zugriffsverletzung
+Firma caricamento arena	Arena loading error signature	Fehlermuster beim Laden der Arena
+Risorsa danneggiata	Corrupt resource	Beschädigte Ressource
+Perdita dispositivo Vulkan	Vulkan device loss	Vulkan-Geräteverlust
+Vulkan ha perso il dispositivo.	Vulkan lost the device.	Vulkan hat das Gerät verloren.
+Eccessi VRAM	VRAM budget overruns	VRAM-Budgetüberschreitungen
+Picco VRAM	Peak VRAM	VRAM-Spitze
+Campioni azione	Gameplay samples	Messwerte im Spiel
+Errori pipeline	Pipeline errors	Pipelinefehler
+Errori da specificare a parte arena, squadre, modalità e momento del crash.	For errors, report the arena, teams, mode and time of the crash separately.	Gib bei Fehlern Arena, Teams, Modus und Zeitpunkt des Absturzes separat an.
+Scala motore	Engine scale	Engine-Skalierung
+Eccezione nel processo. Conserva il registro.	Process exception. Keep the log.	Ausnahme im Prozess. Bewahre das Protokoll auf.
+→ immagine	→ image	→ Bild
+nella finestra	in window	im Fenster
+ha presentato fotogrammi.	presented frames.	hat Frames ausgegeben.
+Provider	Provider	Anbieter
+non riuscito. Controlla il registro.	failed. Check the log.	fehlgeschlagen. Prüfe das Protokoll.
+inizializzato, uscita da confermare.	initialized, output unconfirmed.	initialisiert, Ausgabe noch unbestätigt.
+Generazione disattivata.	Frame generation disabled.	Framegenerierung deaktiviert.
+DLSS FG ha presentato più fotogrammi.	DLSS FG presented additional frames.	DLSS FG hat zusätzliche Frames ausgegeben.
+Uscita prima di rilevare azione	Exited before gameplay was detected	Vor der ersten Spielphase beendet
+In attesa di azione	Waiting for gameplay	Warte auf Spielbeginn
+Formato non rilevato	Format not detected	Format nicht erkannt
+Nessun tratto 4K confermato	No confirmed 4K interval	Kein bestätigtes 4K-Intervall
+Parziale ·	Partial ·	Teilweise ·
+s su superficie 4K ·	s on a 4K surface ·	s mit 4K-Ausgabefläche ·
+FPS interni ·	internal FPS ·	interne FPS ·
+s a ritmo di gioco	s of gameplay	s Spielzeit
+campioni, inclusi i menu	samples including menus	Messwerte inklusive Menüs
+Dati FPS non disponibili	FPS data unavailable	Keine FPS-Daten verfügbar
+Compilazione massima	Longest compilation	Längste Kompilierung
+ms. Mantieni la cache.	ms. Keep the cache.	ms. Behalte den Cache.
+Dati interni, senza fotogrammi generati dal driver.	Internal data excludes driver-generated frames.	Interne Messung ohne vom Treiber erzeugte Frames.
+intervalli oltre 50 ms, caricamenti inclusi.	intervals over 50 ms, including loading.	Intervalle über 50 ms inklusive Ladezeiten.
+Launcher indipendente per Windows x64	Independent launcher for Windows x64	Unabhängiger Launcher für Windows x64
+GPU non rilevata	GPU not detected	GPU nicht erkannt
+Compatibile	Compatible	Kompatibel
+CPU non rilevata	CPU not detected	CPU nicht erkannt
+Hardware.exe mancante o modificato. Ripristina la cartella del launcher.	Hardware.exe is missing or modified. Restore the launcher folder.	Hardware.exe fehlt oder wurde geändert. Stelle den Launcher-Ordner wieder her.
+Rilevamento scaduto. Riprova dalla scheda Sistema.	Detection timed out. Try again under System.	Zeitüberschreitung bei der Erkennung. Versuche es unter „System“ erneut.
+Nessuna risposta dal rilevamento hardware.	Hardware detection did not respond.	Die Hardwareerkennung reagiert nicht.
+Richiesta client non disponibile	Client request unavailable	Clientanfrage nicht verfügbar
+Nessuna sessione rilevata	No session detected	Keine Sitzung erkannt
+Risoluzione n.d.	Resolution n/a	Auflösung k. A.
+FPS n.d.	FPS n/a	FPS k. A.
+Collega Moonlight ad Apollo prima dell’avvio diretto.	Connect Moonlight to Apollo before launching directly.	Verbinde Moonlight vor dem Direktstart mit Apollo.
+Formato richiesto da Moonlight non disponibile. Controlla Streaming.	Requested Moonlight format unavailable. Check Streaming.	Das von Moonlight angeforderte Format ist nicht verfügbar. Prüfe „Streaming“.
+Moonlight deve richiedere 3840 × 2160 e 60 FPS.	Moonlight must request 3840 × 2160 at 60 FPS.	Moonlight muss 3840 × 2160 bei 60 FPS anfordern.
+Apollo non sta acquisendo il desktop 4K a 60 FPS.	Apollo is not capturing the 4K desktop at 60 FPS.	Apollo erfasst den 4K-Desktop nicht mit 60 FPS.
+Verifica che il desktop principale sia 3840 × 2160 ad almeno 60 Hz.	Check that the primary desktop is set to 3840 × 2160 at 60 Hz or higher.	Prüfe, ob der Hauptbildschirm auf 3840 × 2160 bei mindestens 60 Hz eingestellt ist.
+Profilo non valido. Scegli Consigliato.	Invalid profile. Select Recommended.	Ungültiges Profil. Wähle „Empfohlen“.
+Tecnologia non disponibile.	Technology unavailable.	Technologie nicht verfügbar.
+Scala personalizzata fuori intervallo.	Custom scale out of range.	Eigene Skalierung außerhalb des zulässigen Bereichs.
+Opzioni di presentazione non valide per questa build.	Invalid presentation options for this build.	Ungültige Ausgabeoptionen für diese Version.
+La sincronizzazione FIFO è disponibile con FSR 2 e 60 FPS.	FIFO sync is available with FSR 2 at 60 FPS.	FIFO-Synchronisierung ist mit FSR 2 bei 60 FPS verfügbar.
+Il desktop 4K temporaneo richiede il profilo 4K a schermo intero.	Temporary 4K desktop requires the full-screen 4K profile.	Der temporäre 4K-Desktop benötigt das 4K-Vollbildprofil.
+Per il 4K scegli un upscaler. Il rendering interno arriva a 1440p.	Choose an upscaler for 4K. Internal rendering is limited to 1440p.	Wähle für 4K einen Upscaler. Die interne Auflösung ist auf 1440p begrenzt.
+FSR 4 richiede una Radeon supportata e driver compatibili.	FSR 4 requires a supported Radeon and compatible drivers.	FSR 4 benötigt eine unterstützte Radeon und kompatible Treiber.
+DLSS richiede una scheda RTX.	DLSS requires an RTX graphics card.	DLSS benötigt eine RTX-Grafikkarte.
+Generazione DLSS non disponibile con questo profilo.	DLSS frame generation is unavailable with this profile.	DLSS-Framegenerierung ist mit diesem Profil nicht verfügbar.
+Opzione non riconosciuta.	Unknown option.	Unbekannte Option.
+GB disponibili	GB available	GB verfügbar
+Scegli una cartella locale o il file eboot.bin.	Choose a local folder or the eboot.bin file.	Wähle einen lokalen Ordner oder die Datei eboot.bin.
+Seleziona Importa PKG e scegli un file .pkg esistente.	Select Import PKG and choose an existing .pkg file.	Wähle „PKG importieren“ und dann eine vorhandene .pkg-Datei.
+Estrai prima l’archivio e seleziona la cartella con eboot.bin.	Extract the archive first, then select the folder containing eboot.bin.	Entpacke zuerst das Archiv und wähle dann den Ordner mit eboot.bin.
+File di avvio incompleti o versione diversa. Serve PPSA34063 01.003.001.	Startup files incomplete or wrong version. PPSA34063 01.003.001 required.	Startdateien unvollständig oder falsche Version. PPSA34063 01.003.001 erforderlich.
+Più copie trovate. Scegli la cartella esatta o il suo eboot.bin.	Multiple copies found. Select the exact folder or its eboot.bin file.	Mehrere Kopien gefunden. Wähle den genauen Ordner oder dessen eboot.bin.
+Rilevato un pacchetto. Scegli Importa PKG e seleziona il file principale.	Package detected. Select Import PKG and choose the main file.	Paket erkannt. Wähle „PKG importieren“ und dann die Hauptdatei.
+eboot.bin non trovato. Scegli la cartella che contiene Data, Patch e sce_sys.	eboot.bin not found. Select the folder containing Data, Patch and sce_sys.	eboot.bin nicht gefunden. Wähle den Ordner mit Data, Patch und sce_sys.
+Lettura non riuscita. Controlla il percorso della cartella.	Read failed. Check the folder path.	Lesefehler. Prüfe den Ordnerpfad.
+Accesso negato. Scegli una cartella locale accessibile.	Access denied. Choose an accessible local folder.	Zugriff verweigert. Wähle einen lokalen Ordner mit Zugriffsrechten.
+La copia sperimentale è cambiata. Seleziona la copia principale in Sistema.	The experimental copy has changed. Select the main copy under System.	Die experimentelle Kopie wurde geändert. Wähle unter „System“ die Hauptkopie.
+Pacchetto con dimensione o SHA-256 errati. Nessun avvio.	Wrong package size or SHA-256 hash. Launch blocked.	Paketgröße oder SHA-256-Prüfsumme falsch. Start blockiert.
+Elemento assente o non valido:	Missing or invalid item:	Fehlender oder ungültiger Eintrag:
+Percorso non valido.	Invalid path.	Ungültiger Pfad.
+Controllo fallito:	Check failed:	Prüfung fehlgeschlagen:
+Estrazione incompleta.	Incomplete extraction.	Unvollständig entpackt.
+Controllo dei file di	Checking files for	Prüfe Dateien für
+Pacchetto già verificato sul PC. Preparo	Package already verified on this PC. Preparing	Paket auf diesem PC bereits geprüft. Vorbereitung für
+Motore assente o modificato. Attiva il download automatico nella scheda Sistema.	Engine missing or modified. Enable automatic downloads under System.	Engine fehlt oder wurde geändert. Aktiviere automatische Downloads unter „System“.
+Spazio insufficiente per il motore. Libera almeno 800 MB sul disco del profilo.	Not enough space for the engine. Free at least 800 MB on the profile drive.	Zu wenig Platz für die Engine. Gib auf dem Profillaufwerk mindestens 800 MB frei.
+Scarico	Downloading	Download von
+per	for	für
+da GitHub…	from GitHub…	von GitHub…
+Origine del pacchetto non valida.	Invalid package source.	Ungültige Paketquelle.
+Dimensione della release inattesa.	Unexpected release size.	Unerwartete Größe der Veröffentlichung.
+Dimensione non valida.	Invalid size.	Ungültige Größe.
+da GitHub	from GitHub	von GitHub
+Verifica SHA-256 ed estrazione dei componenti…	Verifying SHA-256 and extracting components…	SHA-256 wird geprüft, Komponenten werden entpackt…
+Download interrotto per	Download interrupted for	Download unterbrochen für
+). Riprova in Sistema o usa una cartella Motori verificata.	). Try again under System or use a verified Motori folder.	). Versuche es unter „System“ erneut oder nutze einen geprüften Motori-Ordner.
+Cache non verificata.	Cache not verified.	Cache nicht geprüft.
+Cache in aggiornamento.	Cache update in progress.	Cache wird aktualisiert.
+Nessuna GPU rilevata. Verifica il driver e riprova da Sistema.	No GPU detected. Check the driver and try again under System.	Keine GPU erkannt. Prüfe den Treiber und versuche es unter „System“ erneut.
+Non è stato rilevato il supporto AVX2.	AVX2 support not detected.	Keine AVX2-Unterstützung erkannt.
+Mancano i runtime Microsoft Visual C++ x64. Vedi Sistema.	Microsoft Visual C++ x64 runtimes are missing. See System.	Microsoft Visual C++ x64-Laufzeitbibliotheken fehlen. Siehe „System“.
+Runtime Vulkan assente. Controlla il driver video.	Vulkan runtime missing. Check the graphics driver.	Vulkan-Laufzeitumgebung fehlt. Prüfe den Grafiktreiber.
+Seleziona la cartella di NHL 27 con eboot.bin e versione 01.003.001.	Select the NHL 27 folder containing eboot.bin and version 01.003.001.	Wähle den Ordner von NHL 27 mit eboot.bin in Version 01.003.001.
+NHL è già aperto. Chiudilo prima di cambiare profilo.	NHL is already open. Close it before switching profiles.	NHL läuft bereits. Schließe es vor dem Profilwechsel.
+Seleziona prima la cartella di gioco nella scheda Sistema.	Select the game folder under System first.	Wähle zuerst unter „System“ den Spielordner.
+Controllo SHA-256 dei due archivi di prova…	Checking SHA-256 hashes of both test archives…	SHA-256-Prüfsummen beider Testarchive werden geprüft…
+Profilo di collaudo non disponibile.	Test profile unavailable.	Testprofil nicht verfügbar.
+Altra sessione in corso.	Another session is running.	Eine andere Sitzung läuft.
+Apertura del desktop 4K temporaneo…	Switching to temporary 4K desktop…	Wechsel zum temporären 4K-Desktop…
+In esecuzione ·	Running ·	Läuft ·
+Scegli una cartella locale assoluta.	Select a local folder using its full path.	Wähle einen lokalen Ordner mit vollständigem Pfad.
+Non usare la radice del disco.	Do not use the drive root.	Verwende nicht das Stammverzeichnis des Laufwerks.
+Serve un disco NTFS locale.	A local NTFS drive is required.	Ein lokales NTFS-Laufwerk ist erforderlich.
+Cartella assente, collegata o non valida.	Folder missing, linked or invalid.	Ordner fehlt, ist verknüpft oder ungültig.
+Impossibile risolvere la cartella.	Could not resolve the folder path.	Ordnerpfad konnte nicht aufgelöst werden.
+Collegamento o percorso anomalo nella cartella.	Link or unexpected path in folder.	Verknüpfung oder unerwarteter Pfad im Ordner.
+Cartella duplicata.	Duplicate folder.	Doppelter Ordner.
+File duplicato.	Duplicate file.	Doppelte Datei.
+Cartella troppo estesa per il gioco supportato.	Folder exceeds the size limit for this game.	Ordner überschreitet die Größe für dieses Spiel.
+Riepilogo mancante o eccessivo.	Summary missing or too large.	Zusammenfassung fehlt oder ist zu groß.
+Riepilogo di recupero non riconosciuto.	Unrecognized recovery summary.	Unbekannte Wiederherstellungsübersicht.
+Risorsa inattesa o duplicata nel riepilogo.	Unexpected or duplicate resource in summary.	Unerwartete oder doppelte Ressource in der Übersicht.
+Nel recupero sono presenti file o cartelle inattesi, oppure manca un CAS.	Recovery contains unexpected files or folders, or a CAS file is missing.	Die Wiederherstellung enthält unerwartete Dateien oder Ordner, oder eine CAS-Datei fehlt.
+Dimensioni CAS non valide.	Invalid CAS file size.	Ungültige CAS-Dateigröße.
+Intervalli CAS non validi.	Invalid CAS ranges.	Ungültige CAS-Bereiche.
+Lettura CAS incompleta.	Incomplete CAS read.	CAS-Datei unvollständig gelesen.
+Modifica esterna alle zone verificate in	Change outside verified areas in	Änderung außerhalb der geprüften Bereiche in
+Collegamento NTFS non riuscito, codice	NTFS link failed, code	NTFS-Verknüpfung fehlgeschlagen, Code
+Impossibile verificare il collegamento al CAS.	Could not verify the CAS link.	CAS-Verknüpfung konnte nicht geprüft werden.
+Controllo della copia non riuscito.	Copy verification failed.	Prüfung der Kopie fehlgeschlagen.
+Usa due cartelle separate sullo stesso volume NTFS.	Use two separate folders on the same NTFS volume.	Nutze zwei separate Ordner auf demselben NTFS-Volume.
+La cartella Gioco esiste già.	The Gioco folder already exists.	Der Ordner Gioco ist bereits vorhanden.
+Nessun CAS recuperato da applicare. Nessuna copia creata.	No recovered CAS files to apply. No copy created.	Keine wiederhergestellten CAS-Dateien zum Anwenden. Keine Kopie erstellt.
+Copia di partenza non compatibile.	Incompatible source copy.	Inkompatible Ausgangskopie.
+File fuori formato nella cartella di partenza.	Unexpected file format in source folder.	Unerwartetes Dateiformat im Quellordner.
+Verifica della copia di partenza…	Verifying source copy…	Ausgangskopie wird geprüft…
+Copia originale incompleta o già aggiornata.	Original copy incomplete or already updated.	Originalkopie unvollständig oder bereits aktualisiert.
+Creazione della copia separata…	Creating separate copy…	Separate Kopie wird erstellt…
+Creazione cartella temporanea non riuscita.	Failed to create temporary folder.	Temporärer Ordner konnte nicht erstellt werden.
+Cartella di prova non creata.	Test folder not created.	Testordner wurde nicht erstellt.
+La copia di prova non corrisponde al gioco atteso.	Test copy does not match the expected game.	Testkopie entspricht nicht dem erwarteten Spiel.
+Verifica finale dei CAS…	Running final CAS check…	Abschließende CAS-Prüfung läuft…
+Non tutte le risorse sono confermate oppure una verifica precedente è peggiorata.	Some resources are unverified or a previous check now gives a worse result.	Einige Ressourcen sind unbestätigt oder eine frühere Prüfung fällt jetzt schlechter aus.
+Composizione interrotta. Non usare la cartella temporanea	Assembly interrupted. Do not use the temporary folder	Erstellung abgebrochen. Verwende nicht den temporären Ordner
+Il display iniziale non è disponibile. Verifica lo schermo in Windows. Gli altri display sono rimasti invariati.	Original display unavailable. Check your Windows display settings. Other displays were left unchanged.	Ursprünglicher Bildschirm nicht verfügbar. Prüfe die Anzeigeeinstellungen in Windows. Andere Bildschirme blieben unverändert.
+Impossibile rilevare il display principale.	Could not detect the primary display.	Hauptbildschirm konnte nicht erkannt werden.
+Lo schermo è cambiato. Premi Rileva di nuovo in Sistema.	The display has changed. Select Detect again under System.	Der Bildschirm hat sich geändert. Wähle unter „System“ erneut „Erkennen“.
+Il display non mantiene il formato 4K. Controlla il profilo di Apollo.	The display does not stay in 4K. Check your Apollo profile.	Der Bildschirm bleibt nicht in 4K. Prüfe das Apollo-Profil.
+4K alla frequenza attuale non disponibile. Scegli Intero senza bordi o Adatta al display.	4K unavailable at the current refresh rate. Select Borderless full screen or Fit to display.	4K ist bei der aktuellen Bildwiederholrate nicht verfügbar. Wähle „Randloses Vollbild“ oder „An Bildschirm anpassen“.
+Controlla il ripristino dello schermo in Windows. Formato iniziale	Check in Windows that the display was restored. Original format	Prüfe in Windows, ob die Anzeige wiederhergestellt wurde. Ursprüngliches Format
+Scarico duy64 290 per	Downloading duy64 290 for	Download von duy64 290 für
+Scarico Faceoff 0.60.1 per	Downloading Faceoff 0.60.1 for	Download von Faceoff 0.60.1 für
+GB su	GB of	GB von
+La cartella degli strumenti non ammette collegamenti o giunzioni.	The tools folder cannot contain links or junctions.	Der Werkzeugordner darf keine Verknüpfungen oder Verzeichnisverbindungen enthalten.
+File o cartella inattesi nella cache del lettore PKG.	Unexpected file or folder in the PKG reader cache.	Unerwartete Datei oder unerwarteter Ordner im Cache des PKG-Lesers.
+Scegli una cartella locale per il lettore PKG.	Choose a local folder for the PKG reader.	Wähle einen lokalen Ordner für den PKG-Leser.
+Usa una sottocartella per gli strumenti.	Use a subfolder for the tools.	Verwende einen Unterordner für die Werkzeuge.
+La cache degli strumenti richiede un disco locale.	The tools cache requires a local drive.	Für den Werkzeug-Cache ist ein lokales Laufwerk erforderlich.
+Cartella degli strumenti non disponibile.	The tools folder is unavailable.	Der Werkzeugordner ist nicht verfügbar.
+File incompleto	Incomplete file	Unvollständige Datei
+Dimensione eccessiva	File too large	Datei zu groß
+Impronta SHA-256 diversa da quella ufficiale	SHA-256 checksum differs from the official value	SHA-256-Prüfsumme weicht vom offiziellen Wert ab
+File assente nella cache	File missing from cache	Datei fehlt im Cache
+Dimensione inattesa	Unexpected file size	Unerwartete Dateigröße
+Cache del lettore PKG incompleta o con elementi inattesi. Scegli una nuova cartella.	The PKG reader cache is incomplete or contains unexpected items. Choose a new folder.	Der Cache des PKG-Lesers ist unvollständig oder enthält unerwartete Einträge. Wähle einen neuen Ordner.
+Reindirizzamento non autorizzato per il lettore PKG.	Redirect blocked while downloading the PKG reader.	Beim Herunterladen des PKG-Lesers wurde eine Weiterleitung blockiert.
+Destinazione di download del lettore PKG non riconosciuta.	Unrecognized download destination for the PKG reader.	Unbekanntes Downloadziel für den PKG-Leser.
+La risposta di GitHub non corrisponde al pacchetto ufficiale.	The response from GitHub does not match the official package.	Die Antwort von GitHub stimmt nicht mit dem offiziellen Paket überein.
+Troppi reindirizzamenti durante il download del lettore PKG.	Too many redirects while downloading the PKG reader.	Zu viele Weiterleitungen beim Herunterladen des PKG-Lesers.
+Struttura dello ZIP del lettore PKG inattesa.	The PKG reader ZIP has an unexpected structure.	Die ZIP-Datei des PKG-Lesers hat eine unerwartete Struktur.
+Voce ZIP mancante o incompleta	Missing or incomplete ZIP entry	Fehlender oder unvollständiger ZIP-Eintrag
+Impossibile creare la cartella temporanea del lettore PKG.	Could not create the temporary folder for the PKG reader.	Der temporäre Ordner für den PKG-Leser konnte nicht erstellt werden.
+Verifica del lettore PKG 0.2.5…	Checking PKG reader 0.2.5…	PKG-Leser 0.2.5 wird geprüft…
+Verifica dello ZIP locale del lettore PKG…	Checking the local PKG reader ZIP…	Die lokale ZIP-Datei des PKG-Lesers wird geprüft…
+Per l'installazione offline inserisci lo ZIP ufficiale in	For offline installation, place the official ZIP in	Speicherort für die offizielle ZIP-Datei bei der Offline-Installation
+Download del lettore PKG 0.2.5 da GitHub…	Downloading PKG reader 0.2.5 from GitHub…	PKG-Leser 0.2.5 wird von GitHub heruntergeladen…
+Download del lettore PKG non riuscito. Riprova o usa lo ZIP ufficiale locale.	Could not download the PKG reader. Try again or use a local copy of the official ZIP.	Der PKG-Leser konnte nicht heruntergeladen werden. Versuche es erneut oder verwende die offizielle ZIP-Datei von deinem Computer.
+Controllo SHA-256 del programma, della licenza e della guida…	Checking SHA-256 checksums for the program, license and guide…	SHA-256-Prüfsummen für Programm, Lizenz und Anleitung werden geprüft…
+Scegli un file .pkg locale.	Choose a local .pkg file.	Wähle eine lokale .pkg-Datei.
+Usa una cartella su disco locale.	Use a folder on a local drive.	Verwende einen Ordner auf einem lokalen Laufwerk.
+Scegli un percorso locale senza collegamenti o cartelle virtuali.	Choose a local path without links or virtual folders.	Wähle einen lokalen Pfad ohne Verknüpfungen oder virtuelle Ordner.
+Scegli una cartella di destinazione locale.	Choose a local destination folder.	Wähle einen lokalen Zielordner.
+Scegli un’unità NTFS o exFAT.	Choose an NTFS or exFAT drive.	Wähle ein NTFS- oder exFAT-Laufwerk.
+Scegli un percorso più corto per l’estrazione.	Choose a shorter extraction path.	Wähle zum Entpacken einen kürzeren Pfad.
+Questa installazione esiste già. Scegli un’altra cartella o aprila da Sistema.	This installation already exists. Choose another folder or open it from System.	Diese Installation ist bereits vorhanden. Wähle einen anderen Ordner oder öffne sie unter „System“.
+Spazio insufficiente. Mancano	Not enough space. Free up another	Nicht genug Speicherplatz. Es fehlen
+Percorso PKG non valido.	Invalid PKG path.	Ungültiger PKG-Pfad.
+Serve un PKG FIH in chiaro del titolo PPSA34063.	An unencrypted FIH package for title PPSA34063 is required.	Ein unverschlüsseltes FIH-Paket für den Titel PPSA34063 ist erforderlich.
+Indice del PKG non riconosciuto.	Unrecognized PKG index.	Unbekannter PKG-Index.
+Percorso non valido o duplicato nel PKG.	The PKG contains an invalid or duplicate path.	Das PKG enthält einen ungültigen oder doppelt vorhandenen Pfad.
+Dimensione del file non valida.	Invalid file size.	Ungültige Dateigröße.
+Indice incompleto o dimensioni non previste.	Incomplete index or unexpected sizes.	Unvollständiger Index oder unerwartete Dateigrößen.
+Nel PKG manca	The PKG is missing	Im PKG fehlt
+. Serve il pacchetto completo con la patch.	. The complete package with the patch is required.	. Das vollständige Paket mit Patch ist erforderlich.
+Dimensione del campione non compatibile.	The sample size is incompatible.	Die Größe der Stichprobe ist nicht kompatibel.
+Il pacchetto è vuoto o troncato.	The package is empty or truncated.	Das Paket ist leer oder unvollständig.
+Pacchetto LIH non supportato. Seleziona il PKG principale FIH già in chiaro.	LIH packages are unsupported. Choose the unencrypted main FIH package.	LIH-Pakete werden nicht unterstützt. Wähle das unverschlüsselte FIH-Hauptpaket.
+Formato non supportato. Sono ammessi solo pacchetti FIH in chiaro.	Unsupported format. Only unencrypted FIH packages are supported.	Nicht unterstütztes Format. Nur unverschlüsselte FIH-Pakete werden unterstützt.
+Il PKG è cambiato dopo il controllo. Selezionalo di nuovo.	The PKG changed after verification. Select it again.	Das PKG wurde nach der Prüfung geändert. Wähle es erneut aus.
+Troppi percorsi nel pacchetto.	Too many paths in the package.	Das Paket enthält zu viele Pfade.
+Estrazione	Extracting	Entpacken
+Impossibile avviare il lettore PKG.	Could not start the PKG reader.	Der PKG-Leser konnte nicht gestartet werden.
+Dati compressi del PKG illeggibili. Verifica la copia di origine.	Cannot read compressed PKG data. Check your source copy.	Die komprimierten Daten im PKG sind nicht lesbar. Prüfe deine Ausgangskopie.
+Dati protetti non supportati. Usa un pacchetto già in chiaro.	Protected data is unsupported. Use an unencrypted package.	Geschützte Daten werden nicht unterstützt. Verwende ein unverschlüsseltes Paket.
+Estrazione PKG interrotta (	PKG extraction stopped (	Entpacken des PKG abgebrochen (
+Pulizia temporanea sospesa.	Temporary cleanup paused.	Bereinigung der temporären Dateien angehalten.
+Cartella temporanea non ordinaria.	Unexpected temporary folder type.	Unerwarteter Typ des temporären Ordners.
+Elemento temporaneo non ordinario.	Unexpected temporary item type.	Unerwarteter temporärer Eintrag.
+Non riesco a creare la cartella temporanea. Scegli un percorso breve e scrivibile.	Could not create the temporary folder. Choose a short, writable path.	Der temporäre Ordner konnte nicht erstellt werden. Wähle einen kurzen Pfad mit Schreibzugriff.
+Importazione sospesa.	Import paused.	Import angehalten.
+Installazione completata.	Installation complete.	Installation abgeschlossen.
+Controlla la cartella temporanea	Check the temporary folder	Prüfe den temporären Ordner
+Metadati del PKG non disponibili.	PKG metadata is unavailable.	Die PKG-Metadaten sind nicht verfügbar.
+Versione non compatibile. Serve PPSA34063 01.003.001.	Incompatible version. PPSA34063 01.003.001 is required.	Inkompatible Version. PPSA34063 01.003.001 ist erforderlich.
+Modulo non riconosciuto.	Unrecognized module.	Unbekanntes Modul.
+Modulo duplicato imprevisto.	Unexpected duplicate module.	Ein Modul ist unerwartet doppelt vorhanden.
+File assente o incompleto.	Missing or incomplete file.	Datei fehlt oder ist unvollständig.
+Installazione incompleta. Nessun cambio di profilo.	Installation incomplete. Your profile is unchanged.	Installation unvollständig. Dein Profil bleibt unverändert.
+Lettura dell’indice del pacchetto…	Reading the package index…	Paketindex wird gelesen…
+Servono 2 GiB liberi sull’unità temporanea per controllare il PKG.	Checking the PKG requires 2 GiB of free space on the temporary drive.	Für die PKG-Prüfung sind 2 GiB freier Speicher auf dem Laufwerk für temporäre Dateien erforderlich.
+Verifica dei file di avvio e del CAS 22…	Checking startup files and CAS 22…	Startdateien und CAS 22 werden geprüft…
+Controllo dei file di avvio senza CAS 22…	Checking startup files without CAS 22…	Startdateien werden ohne CAS 22 geprüft…
+Controlla il PKG prima dell’estrazione.	Check the PKG before extracting it.	Prüfe das PKG vor dem Entpacken.
+Indice del PKG cambiato.	The PKG index has changed.	Der PKG-Index hat sich geändert.
+Estrazione dei dati e dei moduli…	Extracting data and modules…	Daten und Module werden entpackt…
+Inserimento e verifica del CAS 22 locale…	Adding and checking the local CAS 22…	Die lokale Datei CAS 22 wird eingefügt und geprüft…
+Controllo dei file estratti…	Checking extracted files…	Entpackte Dateien werden geprüft…
+Verifica finale non superata.	Final verification failed.	Abschließende Prüfung fehlgeschlagen.
+La destinazione è già occupata.	The destination is already in use.	Das Ziel ist bereits belegt.

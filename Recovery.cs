@@ -241,7 +241,7 @@ namespace Rink
                 this.stage = stage;
                 original = new byte[bufferSize];
                 candidate = new byte[bufferSize];
-                textures = TextureRecovery.Items(game).Concat(EbxRecovery.Items(game)).Concat(CrowdRecovery.Items(game)).Concat(MeshRecovery.Items(game)).Concat(ImageRecovery.Items(game)).Where(t => t != null && t.Item3 != null &&
+                textures = TextureRecovery.Items(game).Concat(EbxRecovery.Items(game)).Concat(CrowdRecovery.Items(game)).Concat(ExtraCrowd.Items(game)).Concat(MeshRecovery.Items(game)).Concat(ImageRecovery.Items(game)).Where(t => t != null && t.Item3 != null &&
                     t.Item3.Length > 0 && t.Item3.Length <= bufferSize).ToLookup(t => t.Item1, StringComparer.Ordinal);
             }
 
@@ -269,6 +269,16 @@ namespace Rink
                         Buffer.BlockCopy(t.Item3, 0, candidate, 0, item.Size);
                         if (Hash(candidate, item.Size) != item.Expected) continue;
                         item.Source = item.Size>65536?"Immagine locale":item.Size==192?"Metadati texture locali":arc.Path.Contains("package_02/")?"EBX folla locali":"Metadati EBX locali";
+                        return true;
+                    }
+                }
+                if (arc.Path == Cas22Repair.Relative)
+                {
+                    byte[] verified = Cas22Repair.Cached(item.Size, item.Expected);
+                    if (verified != null)
+                    {
+                        Buffer.BlockCopy(verified, 0, candidate, 0, item.Size);
+                        item.Source = "Cache CAS 22";
                         return true;
                     }
                 }
@@ -320,7 +330,7 @@ namespace Rink
                 using (var source = Open(game, arc.Path))
                 using (var other = Open(donor, arc.Path))
                 {
-                    if (source == null || source.Length < arc.Minimum)
+                    if (source == null || source.Length < arc.Minimum || (arc.Path == Cas22Repair.Relative && source.Length != Cas22Repair.Length))
                     {
                         skipped += arc.Items.Count;
                         log.AppendLine("CAS assente o troncato, ignorato    " + arc.Path);

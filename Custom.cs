@@ -16,7 +16,7 @@ partial class Launcher {
  bool sliders;
  static string Pct(double x){return (100*x).ToString("0.#")+"%";}
  static string Side(Setup s){
-  return s.Height+"p   ·   "+s.Upscale+"   ·   "+Pct(s.Ratio)+"   ·   "+s.Fps+(s.Fifo?" FIFO":" FPS")+"   ·   RCAS "+s.Sharp+"%";
+  return s.Height+"p · "+s.Upscale+" · "+Pct(s.Ratio)+" · "+s.Fps+(s.Fifo?" FIFO":" FPS")+" · RCAS "+s.Sharp+"%";
  }
  void CompareView(){
   bool ok=held!=null&&heldDevice==c.Key;
@@ -70,7 +70,7 @@ partial class Launcher {
    }
    changed=true;selected=-1;
    for(int i=0;i<5;i++)Paint(B("P"+i),false);
-   if(!T("Summary").Text.Contains("Modifiche non salvate"))T("Summary").Text+="   •   Modifiche non salvate";
+   if(!T("Summary").Text.Contains(UiLanguage.Tr("Modifiche non salvate")))T("Summary").Text+="   •   Modifiche non salvate";
    Paint(B("Ice4K"),false);SliderLabels();
    if(page==0)Hint(4);RefreshBench();
   }finally{sliders=false;}
@@ -114,7 +114,7 @@ partial class Launcher {
  async void CompareCas(){
   if(busy||!Core.ValidGame(p.Game))return;
   if(Core.Busy()){Tell("Chiudi NHL prima di confrontare le copie.",true);return;}
-  var dialog=new OpenFileDialog{Title="Scegli eboot.bin della seconda copia estratta",Filter="NHL 27|eboot.bin",CheckFileExists=true};
+  var dialog=new OpenFileDialog{Title=UiLanguage.Tr("Scegli eboot.bin della seconda copia estratta"),Filter="NHL 27|eboot.bin",CheckFileExists=true};
   if(dialog.ShowDialog(w)!=true)return;
   var second=Path.GetDirectoryName(dialog.FileName);
   if(!Core.ValidGame(second)){Tell("Serve una seconda copia PPSA34063 versione 01.003.001.",true);return;}

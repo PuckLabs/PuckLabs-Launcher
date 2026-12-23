@@ -2,9 +2,13 @@
 
 Launcher indipendente per Windows x64 dedicato a «Gioco di hockey conosciuto 2027». Profili grafici automatici, benchmark sul ghiaccio, controllo dei file e diagnostica per lo streaming.
 
-**1.0.0-rc.2** · Versione di prova per Windows · Interfaccia in italiano
+**1.0.0-rc.3** · Versione di prova per Windows · Italiano · English · Deutsch
 
 PuckLabs rileva l’hardware e propone un profilo per puntare a 60 FPS. Dopo una partita usa le misure raccolte sul ghiaccio per regolare la qualità al successivo avvio. Il risultato dipende dal PC, dai driver, dai file disponibili e dall’arena scelta.
+
+## Lingua del launcher
+
+Apri **IT**, **EN** o **DE** accanto al profilo e scegli Italiano, English o Deutsch. La scelta vale per i tre profili ed è salvata in `%LOCALAPPDATA%\PuckLabs\lingua.txt`. Cambiano i comandi e i messaggi del launcher. Lingua, voci, sottotitoli e salvataggi del gioco restano invariati. Windows gestisce i propri pulsanti di sistema. I log del motore, i percorsi e i rapporti tecnici mantengono il formato originale.
 
 ## Prima partita
 
@@ -26,6 +30,16 @@ Sono necessari Windows x64 con .NET Framework 4.8, una CPU con AVX2, una GPU con
 Se il PKG è illeggibile, l’importazione si ferma e la copia attiva resta invariata. **Usa cartella estratta** permette di selezionare un’installazione già disponibile con `eboot.bin`, `Data`, `Patch` e `sce_sys`. Un PKG danneggiato richiede una sorgente integra. Non basta rinominare un file o ignorare gli errori.
 
 Per lavorare offline, prima di importare inserisci lo ZIP originale `pkg-to-anyps5-v0.2.5-windows-x86_64.zip` in `%LOCALAPPDATA%\PuckLabs\Strumenti`. Il launcher verifica lo ZIP e i singoli file prima dell’uso. Se hai disattivato i download in **Sistema**, prepara anche il motore in anticipo.
+
+### Se il CAS 22 non si estrae
+
+Se il lettore segnala un errore nei dati compressi, il launcher riprova il campione senza il CAS 22 della patch 05. Se i file di avvio superano la seconda prova, confronta le installazioni conosciute e cerca risorse compatibili nel gioco già estratto. La verifica riguarda 65 risorse con impronta in due intervalli specifici. Le 14 risorse senza impronta e gli spazi fuori indice restano distinti nel conteggio.
+
+- **Rapporto** apre la cartella locale `%LOCALAPPDATA%\PuckLabs\Recuperi\CAS22`. Ogni TSV elenca posizione, dimensione, byte interessati, stato, tipo, nome, dimensioni grafiche e impronta. Gli stati `installed`, `rebuilt` e `cache` identificano la fonte verificata. `missing` richiede un’altra sorgente e `unindexed` indica l’assenza di un’impronta.
+- **Confronta altra copia** consente di aggiungere una cartella della stessa versione. I frammenti verificati restano sul PC e vengono ricontrollati anche da **Recupera**. Evita di condividere i file `.part`.
+- Per proseguire automaticamente servono tutte e 65 le risorse e una copia della lunghezza corretta, compatibile fuori dagli intervalli danneggiati, senza evidenti vuoti nelle zone senza impronta. La copia si compone in una cartella temporanea. Le 837 verifiche finali e il controllo delle lunghe sequenze di zeri possono ancora interrompere l’importazione.
+
+Le verifiche riducono il rischio di usare dati incompleti. Manca un’impronta ufficiale dell’intero CAS. Se i risultati restano parziali, procurati una nuova copia integra della stessa versione dalla tua installazione originale.
 
 ## Profili e streaming
 
@@ -64,16 +78,19 @@ Installa Visual Studio Build Tools con gli strumenti desktop C++ x64 e Windows S
 .\build.ps1 -Test -Package
 ```
 
-La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali e produce `artifacts\PuckLabs-1.0.0-rc.2-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
+La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.0.0-rc.3-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
 
 ### Controllo da terminale
 
 ```powershell
-.\PuckLabs.Audit.exe pkg-check 'D:\Pacchetti\base.pkg'
+.\PuckLabs.Audit.exe cas22 'D:\Giochi\Gioco'
+.\PuckLabs.Audit.exe pkg-check 'D:\Pacchetti\base.pkg' 'D:\Giochi\Gioco'
 .\PuckLabs.Audit.exe pkg-install 'D:\Pacchetti\base.pkg' 'D:\Giochi'
 .\PuckLabs.Audit.exe scan 'D:\Giochi\Gioco'
 .\PuckLabs.Audit.exe recover 'D:\Giochi\Gioco' 'D:\Recupero-nuovo'
 ```
+
+`cas22` accetta una o più cartelle e produce il rapporto locale. Restituisce 0 se è disponibile una base per il recupero, 2 se i dati restano incompleti o 1 in caso di errore. Per i comandi PKG puoi aggiungere cartelle già estratte dopo gli argomenti obbligatori.
 
 `pkg-check` verifica formato, indice e campione. `pkg-install` esegue anche l’estrazione in una sottocartella nuova senza modificare il profilo grafico. Entrambi possono scaricare il lettore. Con Ctrl+C annulli l’operazione.
 
