@@ -1,0 +1,132 @@
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+namespace Rink {
+partial class Launcher {
+ void LogUnavailable(){
+  ShowDiagnosis(null,"Registro non disponibile");T("LogStats").Text="Registro non disponibile";
+  T("LogInfo").Text="Scegli un altro registro o premi Aggiorna.";Plot(new SessionInfo());
+ }
+ async void FitDisplay(){
+  if(busy)return;
+  Lock(true);Tell("Verifica del display attivo…");
+  try{
+   var card=await Task.Run(()=>Card.Detect());
+   var preset=Setup.ForDisplay(card);preset.Auto=p.Auto;preset.Game=p.Game;
+   c=card;p=preset;selected=-1;changed=true;Go(0);Draw();ShowMemory();
+   Tell("Adattato al desktop   ·   "+p.Size+"   ·   "+p.Upscale+"   ·   60 FPS in partita");
+   if(c.Radeon)CheckAmd(c);
+  }catch(Exception e){Error(e);}finally{Lock(false);}
+ }
+ string lastFolder="";
+ ArchiveReport lastArchive;
+ void UpdateCas(bool game){
+  bool valid=game&&lastArchive!=null&&lastFolder==p.Game;
+  B("CompareCas").IsEnabled=game;B("ScanCas").IsEnabled=game;B("CopyCas").IsEnabled=valid;
+  if(valid)T("GameState").Text=lastArchive.Summary+"    ·    Test mirato";
+  T("GameState").ToolTip=valid?lastArchive.Balance:null;
+  T("GameState").Foreground=ColorOf(valid&&lastArchive.Warning?"#FFB568":"#A1B0C6");
+ }
+ async void ScanCas(){
+  if(busy)return;
+  if(Core.Busy()){Tell("Chiudi NHL prima di verificare gli archivi.",true);return;}
+  string root=p.Game;int version=++generation;
+  Lock(true);Tell("Verifica mirata in sola lettura…");
+  try{
+   lastArchive=null;lastFolder=compared="";ShowHealth();T("HEmpty").Text="Lettura degli archivi in corso…";T("HHelp").Text="Controllo le risorse e i dati ai margini degli intervalli.";
+   var report=await Task.Run(()=>ArchiveReport.Scan(root,(i,n)=>Post(()=>{if(version==generation){Tell("Verifica degli archivi CAS    "+i+" / "+n);T("HFiles").Text=i+" / "+n;}})));
+   lastFolder=root;lastArchive=report;Draw();
+   Tell(report.Warning?"Archivi da controllare. Usa Copia esito per vedere i dettagli.":"Controlli disponibili superati. Rimangono zone senza riferimento.",report.Warning);
+  }catch(Exception e){Draw();Error(e);}
+  finally{++generation;Lock(false);}
+ }
+ string diagnosis="";
+ int diagDestination=3;
+ static string Ms(double n){return n.ToString("0.#")+" ms";}
+ static string GiB(double mb){return (mb/1024).ToString("0.0")+" GB";}
+ void ShowDiagnosis(SessionInfo data,string label){
+  bool usable=data!=null;
+  var a=data??new SessionInfo();
+  B("DiagSelect").Content=B("PickLog").Content;B("DiagSelect").IsEnabled=B("PickLog").IsEnabled;
+  B("DiagCopy").IsEnabled=usable;
+  T("DTitle").Text="REGISTRO INTERNO"+"    /    "+label+(a.Truncated?"    /    PARTE FINALE":"");
+  T("DRate").Text=a.Seconds>0?(a.Frames/a.Seconds).ToString("0.00")+" FPS":"—";
+  T("DRateHint").Text=a.Seconds>0?a.Seconds.ToString("0.0")+" s    ·    "+(int)a.Frames+" fotogrammi interni":"Nessun tratto di gioco identificato";
+  T("DLate").Text=a.Paired>0?a.ActionOver50.ToString():"—";
+  T("DLate").Foreground=ColorOf(a.ActionPeak>100?"#FFB568":"#F3F6FB");
+  T("DLateHint").Text=a.Paired>0?"Picco "+Ms(a.ActionPeak)+"    ·    "+a.Paired+"/"+a.Turns+" campioni":"Dati di gioco da abbinare";
+  T("DRam").Text=a.MemSamples>0?GiB(a.MaxVram)+" di picco":"—";
+  T("DRamHint").Text=a.MemSamples>0?"Ultimo dato    "+GiB(a.Used)+" su "+GiB(a.Budget):"Consumo video non disponibile";
+  T("DRam").Foreground=ColorOf(a.Used>a.Budget?"#FFB568":"#F3F6FB");
+  T("DAggregate").Text=a.Peak>0?(a.Truncated?"Nella parte finale, ":"Con avvio, menu e regia, ")+a.Over50+" intervalli oltre 50 ms.\nL’intervallo più lungo è durato "+Ms(a.Peak)+".":"Il registro non riporta i tempi tra i fotogrammi.";
+  T("DVideo").Text=a.MemSamples==0?"Nessun dato sul budget video.":a.Deficits==0?"Consumo entro il budget video in tutti i "+a.MemSamples+" campioni.":"Budget video superato in "+a.Deficits+" campioni su "+a.MemSamples+".\nEccesso massimo di "+a.Deficit.ToString("0")+" MB"+(a.Used<=a.Budget?". Ultimo dato nella norma.":".");
+  T("DFormat").Text=a.Surface;
+  T("DFormat").Foreground=ColorOf(a.UHDWindows==a.Turns&&a.Turns>0?"#67F2D2":"#C6D5E4");
+  T("DFormat").ToolTip="Solo finestre stabili con sorgente, immagine e superficie 3840 × 2160. La finestra può superare il desktop.";
+  T("DOutput").Text=a.FrameSize==""?"Formato non disponibile":"Ultima immagine    "+a.FrameSize+(a.Mode!=""?"   ·   "+a.Mode:"")+(a.Resizes>0?"   ·   "+a.Resizes+" cambi":"");
+  if(a.Desktop!="")T("DOutput").Text="Avvio    "+a.Desktop+" @ "+a.DesktopHz+" Hz    ·    Immagine    "+(a.FrameSize==""?"—":a.FrameSize)+(a.Mode==""?"":"    ·    "+(a.Mode=="Fifo"?"FIFO":a.Mode));
+  T("DOutput").ToolTip=a.Route+"   "+a.Mode+"\n"+a.Filters;
+  T("DOutput").Foreground=ColorOf(a.Reduced?"#FFBD7A":"#C6D5E4");
+  T("DVideo").Foreground=ColorOf(a.Deficits>0?"#FFBD7A":"#A1B0C6");
+  T("DCache").Text=a.Stored>=0?a.Stored+" pipeline in cache all’avvio. "+a.Already+" già pronte,\n"+a.Built+" preparate durante l’avvio e "+a.Failed+" errori.":"Il registro non indica quante pipeline erano disponibili all’avvio.";
+  T("DHitch").Text=a.PipeMs>0?"Al secondo "+a.HitchTime.ToString("0.0")+", su una pausa di "+Ms(a.HitchMs)+",\n"+Ms(a.PipeMs)+" riguardavano le pipeline grafiche.":a.Compile>0?"La compilazione più lunga ha richiesto "+Ms(a.Compile)+".":"Nessuna durata associabile alle pipeline.";
+  if(a.Filters!=""&&a.PipeMs==0&&a.Compile<100)T("DHitch").Text="Valori letti dal motore\n"+a.Filters;
+  string heading="Come leggere questi dati",note="La media usa i tratti a ritmo di gioco dopo l’avvio. Esclude i cambi di frequenza. Gli FPS visualizzati dal PC e quelli ricevuti da Moonlight si misurano separatamente.";
+  diagDestination=3;
+  if(!usable){heading=label;note="Scegli una sessione o avvia NHL. I dati compaiono quando il motore registra i primi campioni.";}
+  else if(a.Issue!=""||a.ExitCode!=""&&a.ExitCode!="0x00000000"){
+   heading=a.Issue!=""?a.Issue:"Uscita con codice "+a.ExitCode;
+   note="Conserva il registro della sessione e confronta l’orario con gli eventi di Windows. Il codice da solo non identifica la causa.";
+   if(a.AccessViolation){
+    heading="Accesso alla memoria non valido    ·    0xC0000005";
+    note=a.BrokenResource?"Il registro segnala dati danneggiati in una risorsa non identificata. Controlla gli archivi CAS in Integrità e riprova la stessa arena.":"Il gioco si è chiuso con un errore di accesso alla memoria. Verifica gli archivi CAS e riprova la stessa scena. Questo errore da solo non dimostra un guasto della GPU.";
+    if(a.RepeatedLoadingFault){
+     heading="Errore già osservato al caricamento dell’arena";
+     note="Accesso alla memoria non valido (0xC0000005). Controlla gli archivi in Integrità. La causa esatta è da confermare.";
+    }
+    diagDestination=8;
+   }
+  }else if(a.Deficits>0){
+   heading=a.Used>a.Budget?"Il budget video risulta ancora superato":"La memoria video è tornata entro il budget";
+   note="Prima di riprovare il 4K, chiudi gli altri giochi. Se il problema si ripete con NHL da solo, confronta il profilo 1440p. Un superamento isolato non dimostra un guasto della scheda video.";
+  }else if(a.Reduced){
+   heading="L’ultima immagine è stata ridimensionata";
+   note=a.Route+". Per il 4K remoto verifica il display virtuale e il formato richiesto da Moonlight.";diagDestination=4;
+  }else if(a.UHDWindows>0&&a.FrameSize=="3840x2160"&&a.Desktop!=""&&a.Desktop!="3840x2160"){
+   heading="Verifica lo schermo usato in partita";
+   note="Desktop all’avvio di "+a.Desktop+" pixel. L’immagine del gioco è 3840 × 2160. Il formato del desktop può cambiare durante la partita. Per lo streaming controlla sia la risoluzione di Apollo sia le statistiche di Moonlight.";diagDestination=4;
+  }else if(a.PipeMs>=250){
+   heading="Una parte della pausa dipende dalle pipeline";
+   note="Conserva la cache e ripeti la stessa partita a parità di impostazioni. Confronta gli intervalli oltre 50 ms durante il gioco.";
+  }
+  if(a.Shown!=null&&a.Issue==""&&a.ExitCode=="0x00000000"&&!a.AccessViolation){
+   var pm=a.Shown;
+   heading="PresentMon    ·    "+pm.fps.ToString("0.00")+" FPS visualizzati sul PC    ·    "+pm.action_s.ToString("0.0")+" s di azione";
+   note="Oltre 50 ms    "+pm.over50+"    ·    P99    "+Ms(pm.p99_ms)+"    ·    Picco    "+Ms(pm.max_ms)+"    ·    Fotogrammi scartati    "+pm.dropped+"\nMisura locale più lunga associata al registro. Le statistiche del client si leggono in Moonlight.";
+   diagDestination=3;
+  }
+  T("DHeadline").ToolTip=a.TimingSource==""?null:a.TimingSource;
+  T("DHeadline").Text=heading;T("DAdvice").Text=note;
+  B("DiagLink").Content=diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
+  T("DRate").ToolTip="Media interna dopo il primo menu. Esclude avvio, menu e transizioni. Gli FPS ricevuti sul client vanno misurati in Moonlight.";
+  T("DLate").ToolTip="Tempi a ritmo di gioco. Le finestre di circa 5 s sono abbinate entro 1 s. Il conteggio può essere parziale.";
+  T("DRam").ToolTip="Il budget video è la memoria disponibile per NHL e varia con il carico degli altri programmi.";
+  // Export only normalized metrics. Free text from a log can contain personal paths.
+  var check=lastFolder==p.Game&&lastArchive!=null?lastArchive.Summary:"non esaminati";
+  string code=System.Text.RegularExpressions.Regex.IsMatch(a.ExitCode??"",@"^0x[0-9A-Fa-f]{8}$")?a.ExitCode:"n.d.";
+  diagnosis=String.Join("\r\n",new[]{
+   "PuckLabs 1.0.0-rc.1   /   NHL 27   /   PPSA34063 01.003.001",
+   "PC attuale   "+c.Cpu+"   "+c.Name+"   "+c.VRAM+" MiB VRAM   "+c.RAM+" MiB RAM   AVX2 "+c.AVX,
+   "Desktop attuale   "+c.W+"x"+c.H+" @ "+c.Hz+" Hz",
+   "Profilo selezionato adesso   "+p.Engine+"   "+p.Height+"p   "+p.Upscale+"   "+p.Fps+" FPS   FIFO "+p.Fifo,
+   "CAS della copia selezionata   "+check,
+   "Registro   "+(label.StartsWith("USB")?"USB precedente":"PuckLabs")+"   Uscita "+code+"   Lettura troncata "+a.Truncated,
+   "Access violation "+a.AccessViolation+"   Firma caricamento arena "+a.RepeatedLoadingFault+"   Risorsa danneggiata "+a.BrokenResource,
+   "Perdita dispositivo Vulkan "+(a.Issue=="Vulkan ha perso il dispositivo.")+"   Eccessi VRAM "+a.Deficits+"   Picco VRAM "+a.MaxVram+" MiB",
+   "Campioni azione "+a.Turns+"   In UHD "+a.UHDWindows+"   Picco "+Ms(a.ActionPeak)+"   Errori pipeline "+a.Failed,
+   "Errori da specificare a parte   arena, squadre, modalità e momento del crash."
+  });
+ }
+}
+}

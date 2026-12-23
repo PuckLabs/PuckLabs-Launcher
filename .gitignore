@@ -1,0 +1,36 @@
+# Build, local tools and system state
+/artifacts/
+/bin/
+/obj/
+/.vs/
+/private/
+/Sandbox-tests/
+*.exe
+*.dll
+*.pdb
+*.obj
+*.zip
+*.7z
+*.user
+*.suo
+*.log
+*.ini
+*.dmp
+*.bak
+*.tmp
+.env
+.env.*
+
+# Never add a game installation or personal data
+/Gioco/
+/app0/
+/Arena */
+/Partite/
+/Recuperi/
+*.bin
+*.pkg
+*.cas
+*.cat
+*.toc
+*.sb
+*.torrent

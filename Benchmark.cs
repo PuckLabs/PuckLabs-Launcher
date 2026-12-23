@@ -1,0 +1,197 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Web.Script.Serialization;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Security.Cryptography;
+
+namespace Rink {
+public sealed class BenchResult {
+ public int Windows,Warm,Skipped,Slow,Soft,Paired,Uneven,Over50,Frames,Level;
+ public double Seconds,Worst,Peak;
+ public bool Format,Failed;
+ public double[] Recent=new double[0];
+ public double Fps {get{return Seconds>0?Frames/Seconds:0;}}
+ public bool Enough {get{return Windows>=12&&Seconds>=60&&Format&&!Failed;}}
+ public bool Sustained {get{
+  if(Recent==null||Recent.Length<12)return false;
+  var tail=Recent.Skip(Recent.Length-12).ToArray();
+  return tail.Average()<59.0&&(tail.Count(v=>v<58)>=5||tail.Count(v=>v<59)>=8);
+ }}
+ public bool Low {get{return Enough&&(Sustained||(Fps<59.3&&(Slow*4>=Windows||Soft*3>=Windows))||
+    (Paired*5>=Windows*4&&Uneven*3>=Paired&&Fps<59.6));}}
+ public bool Strong {get{return Enough&&!Low&&Seconds>=90&&Paired*5>=Windows*4&&Fps>=59.65&&Soft*10<=Windows&&Uneven*10<=Paired&&Over50*5<=Paired;}}
+ public BenchResult Copy(){return (BenchResult)MemberwiseClone();}
+}
+public sealed class BenchRun {
+ static readonly Regex Surface=new Regex(@"^NHL27PRESENT window=(\d+)x(\d+) source=(\d+)x(\d+) image=(\d+)x(\d+)");
+ static readonly Regex Route=new Regex(@"^NHL27VIDEO: swapchain present mode \w+ .*? (\d+)x(\d+)\s*$");
+ static readonly Regex Window=new Regex(@"^NHL27WHYSUM t=([\d.]+) win=([\d.]+) frames=(\d+) slow=\d+ rate=(\d+) mixed=(\d+) dt=(\d+)\b");
+ static readonly Regex Times=new Regex(@"^NHL27FRAMETIME t=([\d.]+) .*?max=([\d.]+)ms .*?over34=(\d+).*?over50=(\d+)");
+ readonly Queue<double> recent=new Queue<double>();
+ readonly BenchResult data=new BenchResult();
+ readonly Setup cfg;
+ bool menu,format,change,pairedPlay;
+ string seen="";
+ double last=-1,stamp=-100,frame=-100,peak;
+ int slow34,slow50;
+ public BenchRun(Setup setup,int level){cfg=setup.Copy();data.Level=level;}
+ public BenchResult Sample {get{return data.Copy();}}
+ static double N(Match m,int index){double x;return Double.TryParse(m.Groups[index].Value,NumberStyles.Float,CultureInfo.InvariantCulture,out x)&&!Double.IsInfinity(x)?x:-1;}
+ void Pair(){
+  if(stamp<0||frame<0||Math.Abs(stamp-frame)>1)return;
+  if(pairedPlay){
+   data.Paired++;data.Peak=Math.Max(data.Peak,peak);
+   data.Over50+=slow50;if(slow34>=4)data.Uneven++;
+  }
+  stamp=frame=-100;
+ }
+ public bool Line(string line){
+  if(data.Failed)return false;
+  try{return Accept(line);}catch{data.Failed=true;return true;}
+ }
+ bool Accept(string line){
+  if(line.StartsWith("Unhandled host exception:")||line.Contains("VK_ERROR_DEVICE_LOST")||
+   line.IndexOf("broken data",StringComparison.OrdinalIgnoreCase)>=0||
+   (line.StartsWith("NHL27DLSS ")&&(line.Contains("status=failed")||line.Contains("status=rejected")||line.Contains("status=unsupported")))){
+    data.Failed=true;return true;
+  }
+  if(!line.StartsWith("NHL27",StringComparison.Ordinal))return false;
+  Match m;
+  if(line.StartsWith("NHL27FLIPRATE:")&&line.Contains("rate=0 -> 1"))menu=true;
+  else if((m=Route.Match(line)).Success){
+   if(seen!=""&&seen!=m.Groups[1].Value+"x"+m.Groups[2].Value){change=true;format=false;}
+  }else if((m=Surface.Match(line)).Success){
+   string dims=m.Groups[1].Value+"x"+m.Groups[2].Value;
+   bool ok=N(m,3)==cfg.Width&&N(m,4)==cfg.Height&&N(m,1)>=cfg.Width&&N(m,2)>=cfg.Height&&N(m,5)>=cfg.Width&&N(m,6)>=cfg.Height;
+   if(seen!=""&&(seen!=dims||ok!=format))change=true;
+   seen=dims;format=ok;
+  }else if((m=Times.Match(line)).Success){
+   frame=N(m,1);peak=N(m,2);slow34=(int)N(m,3);slow50=(int)N(m,4);
+   if(peak>=0&&slow34>=0&&slow50>=0&&slow50<=slow34&&slow34<2000)Pair();
+   else frame=-100;
+  }else if((m=Window.Match(line)).Success){
+   double t=N(m,1),ms=N(m,6);int frames=(int)N(m,3);
+   if(t<0||t<=last)return false;
+   last=t;stamp=t;
+   bool play=m.Groups[4].Value=="0";if(!play)menu=true;
+   bool eligible=menu&&play&&m.Groups[5].Value=="0"&&ms>=4500&&ms<=5500&&
+     Math.Abs(N(m,2)*1000-ms)<20&&frames>0&&frames*1000.0/ms<=66;
+   pairedPlay=false;
+   if(eligible&&!change&&format){
+    data.Format=true;
+    if(data.Warm<3)data.Warm++;
+    else{
+     double fps=1000.0*frames/ms;
+     pairedPlay=true;data.Seconds+=ms/1000;data.Frames+=frames;data.Windows++;
+     if(fps<58)data.Slow++;if(fps<59)data.Soft++;
+     if(data.Worst==0||fps<data.Worst)data.Worst=fps;
+     recent.Enqueue(fps);if(recent.Count>36)recent.Dequeue();data.Recent=recent.ToArray();
+    }
+   }else{
+    data.Skipped++;
+    if(eligible&&!format&&data.Windows>0)data.Failed=true;
+   }
+   change=false;Pair();return true;
+  }
+  return false;
+ }
+}
+public sealed class BenchState {
+ public int Version=1,Level,Good,Cooldown;
+ public bool Enabled=true;
+ public string Stamp="",Decision="";
+ public BenchResult Last;
+}
+public sealed class BenchPlan {
+ public readonly string FileName;
+ public readonly Card Card;
+ public readonly int Top;
+ public BenchState State;
+ public static string Label(int level){
+  return new[]{"4K · Qualità","4K · Bilanciata","4K · Prestazioni","1440p · Qualità","1440p · Prestazioni","1080p · Qualità","1080p · Prestazioni"}[level];
+ }
+ public static int Highest(Card c){
+  if(c.Fast&&(c.Radeon||c.RTX)&&DesktopMode.OffersUhd(c))return c.VRAM>=15360?0:1;
+  if(c.W>=2560&&c.H>=1440&&c.VRAM>=8192&&c.RAM>=15360)return 3;
+  return c.VRAM<6000?6:5;
+ }
+ public static string Identity(Card c,Setup p,int slot){
+  var s=String.Join("|",new[]{Core.Here,c.Cpu,c.Name,c.Key,c.Hz.ToString(),(c.RAM/1024).ToString(),(c.VRAM/512).ToString(),slot.ToString(),"Faceoff 0.60.1",
+   (p.Game??"").TrimEnd('\\').ToUpperInvariant()});
+  using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(s))).Replace("-","").Substring(0,32);
+ }
+ public BenchPlan(Card c,Setup p,int slot,bool first,string storage=null){
+  Card=c;Top=Highest(c);
+  FileName=Path.Combine(storage??Path.Combine(Core.User,"Benchmark"),Identity(c,p,slot)+".json");
+  State=new BenchState{Level=Top,Enabled=first};
+  try{
+   var f=new FileInfo(FileName);
+   if(f.Exists&&f.Length<=65536&&(f.Attributes&FileAttributes.ReparsePoint)==0){
+    var d=new JavaScriptSerializer().Deserialize<BenchState>(File.ReadAllText(FileName));
+    if(d!=null&&d.Version==1&&d.Level>=0&&d.Level<=6&&d.Good>=0&&d.Good<=2&&d.Cooldown>=0&&d.Cooldown<=3&&
+       (d.Last==null||(d.Last.Level>=0&&d.Last.Level<=6&&d.Last.Recent!=null&&d.Last.Recent.Length<=36&&d.Last.Enough))){
+     if(d.Level<Top||d.Level>=3&&d.Level<5&&!Qhd())d.Level=Top;
+     State=d;
+    }
+   }
+  }catch{}
+ }
+ bool Qhd(){return Card.W>=2560&&Card.H>=1440;}
+ int Lower(int level){
+  int next=Math.Min(6,level+1);
+  if(!Qhd()&&next>=3&&next<=4)next=5;
+  return next;
+ }
+ int Higher(int level){
+  int next=level-1;if(!Qhd()&&next==4)next=2;return Math.Max(Top,next);
+ }
+ public Setup Target(Setup basis){
+  int k=State.Level;
+  Setup p=Setup.Preset(Card,k<=2?3:k<=4?2:4);
+  p.SetUpscale(Card.RTX?"DLSS":"FSR 2");
+  p.Quality=k<=2?k:(k==3||k==5?0:2);
+  p.Fifo=Card.Radeon;p.TemporaryUhd=k<=2&&DesktopMode.Suitable(Card);
+  p.Auto=basis.Auto;p.Game=basis.Game;p.Check(Card);return p;
+ }
+ public bool Matches(Setup p){
+  if(!State.Enabled)return false;
+  var t=Target(p);
+  return t.Height==p.Height&&t.Fps==p.Fps&&t.Quality==p.Quality&&t.Upscale==p.Upscale&&p.ScalePct==0&&p.Sharp==0&&
+   t.Fifo==p.Fifo&&t.TemporaryUhd==p.TemporaryUhd&&p.Full&&!p.Exact&&p.Gen==0&&p.PrebuildSeconds==60&&!p.DeferLateFlip;
+ }
+ void Commit(BenchState next){
+  string parent=Path.GetDirectoryName(FileName);
+  Directory.CreateDirectory(parent);
+  string temp=FileName+"."+Guid.NewGuid().ToString("N")+".tmp";
+  try{
+   File.WriteAllText(temp,new JavaScriptSerializer().Serialize(next),Encoding.UTF8);
+   if(File.Exists(FileName))File.Replace(temp,FileName,null);else File.Move(temp,FileName);
+   State=next;
+  }finally{if(File.Exists(temp))File.Delete(temp);}
+ }
+ public void Set(bool enabled,bool reset){
+  var copy=reset?new BenchState{Level=Top}:new BenchState{Level=State.Level,Good=State.Good,Cooldown=State.Cooldown,Last=State.Last,Stamp=State.Stamp,Decision=State.Decision};
+  copy.Enabled=enabled;Commit(copy);
+ }
+ public bool Finish(BenchResult r,int code){
+  if(!State.Enabled||code!=0||r==null||!r.Enough||r.Level!=State.Level)return false;
+  var d=new BenchState{Level=State.Level,Last=r.Copy(),Stamp=DateTime.Now.ToString("dd/MM  HH:mm"),
+   Cooldown=Math.Max(0,State.Cooldown-1),Good=0};
+  if(r.Low){
+   d.Level=Lower(d.Level);
+   if(r.Fps<48&&d.Level==1)d.Level=2;
+   d.Cooldown=3;d.Decision=d.Level!=State.Level?"down":"floor";
+  }else{
+   if(r.Strong&&State.Cooldown==0&&State.Level>Top)d.Good=State.Good+1;
+   if(d.Good>=2){
+    d.Level=Higher(d.Level);d.Good=0;d.Decision="up";
+   }else d.Decision=r.Fps<59.3?"wait":"keep";
+  }
+  Commit(d);return true;
+ }
+}
+}
