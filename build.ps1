@@ -27,6 +27,8 @@ try{
  & $compiler @flags "/r:$exe" "/out:$out\PuckLabs.Audit.exe" Audit.cs
  if($LASTEXITCODE -ne 0){throw 'CLI build failed'}
  if($Test){
+  $info=(Get-Item -LiteralPath $exe).VersionInfo
+  if($info.ProductVersion -cne $version){throw "Package version $version does not match executable $($info.ProductVersion)"}
   & $compiler @flags /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/r:$exe" "/out:$out\PuckLabs.Tests.exe" Tests.cs CareerTests.cs InstallBundle.cs
   if($LASTEXITCODE -ne 0){throw 'Test build failed'}
   Push-Location -LiteralPath $obj

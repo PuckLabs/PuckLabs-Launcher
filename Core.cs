@@ -519,7 +519,7 @@ public static class Core {
   progress("Scarico "+p.Engine+" per "+p.Upscale+" da GitHub…");
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.1.4";req.Timeout=60000;req.ReadWriteTimeout=60000;
+   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/"+ReleaseFeed.Current;req.Timeout=60000;req.ReadWriteTimeout=60000;
    using(var resp=(HttpWebResponse)req.GetResponse()){
     string host=resp.ResponseUri.Host.ToLowerInvariant();
     if(resp.ResponseUri.Scheme!="https"||(host!="github.com"&&!host.EndsWith(".githubusercontent.com")))throw new IOException("Origine del pacchetto non valida.");

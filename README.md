@@ -4,7 +4,7 @@ Amo l’hockey e la modalità che mi mancava di più su PC era **Be a Pro**. Vol
 
 PuckLabs è un launcher per Windows che riconosce la scheda video, propone un profilo grafico e prepara i componenti per avviare il gioco. A fine partita puoi rivedere i dati della sessione e confrontare le prestazioni dei diversi profili.
 
-**[Scarica PuckLabs 1.1.4 per Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.1.4/PuckLabs-1.1.4-win-x64.zip)** · [Note della versione](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.1.4)
+**[Scarica PuckLabs 1.1.4 per Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.1.4/PuckLabs-1.1.4-r2-win-x64.zip)** · [Note della versione](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.1.4)
 
 Lo ZIP contiene solo il launcher. Ti serve una copia compatibile del gioco. Al momento PuckLabs riconosce la versione `01.003.001` di `PPSA34063`.
 
@@ -68,6 +68,8 @@ In 4K con Replay lascio i fotogrammi su **Appena pronti**. Con **Attendi il cicl
 Se hai scatti o il gioco si chiude, prova **Diagnosi → Test 1080p** e ripeti la partita con le stesse squadre nella stessa arena. Il profilo salvato resta invariato. Se il problema si ripete, [apri una segnalazione](https://github.com/PuckLabs/PuckLabs-Launcher/issues) indicando scheda video, modalità, squadre, arena e momento in cui si verifica. Mi aiuta a riprodurlo sul mio PC.
 
 ## Aggiornamenti
+
+Nella prima build della 1.1.4 ho lasciato per errore la scritta 1.1.3 nel titolo della finestra. La revisione **r2** legge la versione direttamente dall’eseguibile. Se hai ricevuto la 1.1.4 con l’aggiornamento automatico, hai già le novità per Be a Pro. La revisione mantiene le stesse impostazioni di gioco.
 
 Quando pubblico una nuova versione stabile su GitHub, PuckLabs la cerca all’avvio, la installa e si riapre. Il gioco, le impostazioni e i salvataggi rimangono al loro posto. Con l’avvio diretto da Apollo il controllo automatico viene saltato.
 

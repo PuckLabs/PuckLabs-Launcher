@@ -583,6 +583,7 @@ partial class Launcher {
   checkOnLaunch=!self&&!streamPreset;
   var app=new Application();
   w=(Window)XamlReader.Parse(Core.Resource("Main.xaml"));
+  w.Title+="   ·   "+ReleaseFeed.Current;
   w.Width=Math.Min(w.Width,SystemParameters.WorkArea.Width-10);
   w.Height=Math.Min(w.Height,SystemParameters.WorkArea.Height-10);
   Bind();Go(0);
@@ -594,6 +595,7 @@ partial class Launcher {
      Preset(z);p.Check(c);
      foreach(var code in new[]{"IT","EN","DE"}){
       ChangeLanguage(code,false);
+      if(w.Title!="PuckLabs   /   NHL 27   ·   "+ReleaseFeed.Current)throw new Exception("Window version "+code);
       if(B("UpdateCheck").Content.ToString()!=UiLanguage.Tr("Controlla aggiornamenti")||Get<CheckBox>("AutoUpdate").Content.ToString()!=UiLanguage.Tr("Aggiorna automaticamente all’avvio"))throw new Exception("Update UI "+code);
       if(B("Graph").Content.ToString()!=UiLanguage.Tr("Grafica")||!B("Language").Content.ToString().StartsWith(code))throw new Exception("UI "+code);
       if(z==3&&p.Fifo!=c.Radeon)throw new Exception("Local 4K sync");
