@@ -46,9 +46,15 @@ Le verifiche riducono il rischio di usare dati incompleti. Manca un’impronta u
 | Sezione | Cosa puoi fare |
 | --- | --- |
 | Grafica | Scegli fra tre profili salvabili e controlla risoluzione interna e uscita. Il 4K ricostruito usa un’immagine di partenza più piccola. |
-| Benchmark | Confronta gli FPS medi con il campione peggiore. L’automatico usa DLSS sulle RTX riconosciute e FSR 2 sugli altri profili. Puoi tornare alle scelte manuali. |
+| Benchmark | Confronta gli FPS medi con il campione peggiore. L’automatico può scegliere il Full HD nativo. Per la ricostruzione usa DLSS sulle RTX riconosciute e FSR 2 sugli altri profili. Puoi tornare alle scelte manuali. |
 | Custom | Regola la resa e prova, se compatibili, XeSS, FSR 4 o la generazione di fotogrammi DLSS. Sono opzioni sperimentali. |
 | Streaming | Confronta la modalità richiesta da Moonlight con quella acquisita da Apollo. Verifica risoluzione e frequenza anche sul client. |
+
+### Full HD automatico
+
+Su un desktop a 1920 × 1080 e almeno 59 Hz, se il profilo 4K non è disponibile, il launcher può partire con il rendering interno al 100%. Per questa scelta servono almeno 15 GiB di memoria video rilevata e 22 GiB di RAM rilevata, con una Radeon RX serie 7000 o 9000 oppure una GeForce RTX. Il profilo nativo punta a 60 FPS e lascia disattivata l’opzione FIFO del launcher.
+
+Se la misura valida mostra cali ripetuti, al prossimo avvio il launcher mantiene l’uscita Full HD e prova la ricostruzione in modalità Qualità. Con una Radeon questo profilo usa FSR 2 e FIFO. Il ritorno al nativo richiede due prove stabili di almeno 90 secondi ciascuna dopo tre sessioni valide di attesa. I vecchi profili automatici conservano le impostazioni di partenza. **Benchmark → Ricalibra** ricalcola il punto di partenza sul display attuale. I profili manuali restano separati.
 
 Gli FPS misurati dal motore, i fotogrammi generati e le immagini ricevute dal client sono misure diverse. Un buon valore medio può nascondere brevi rallentamenti.
 

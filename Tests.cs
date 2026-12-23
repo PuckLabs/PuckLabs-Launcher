@@ -191,6 +191,83 @@ class TestBench{
    blocked=false;
    try{Cas22Repair.Find(new string[0],parts,null,new System.Threading.CancellationToken(true));}catch(OperationCanceledException){blocked=true;}
    Check(blocked&&Directory.GetFiles(parts,"*.tsv").Length==3,"cancel recovery without publication");
+   // Simulate the monitor modes as well as the GPU. Never query the host display here.
+   {
+    const string rx7="AMD Radeon RX 7900 XT|1002|20420|744c";
+    const string rx9="AMD Radeon RX 9070 XT|1002|16384|7550";
+    const string rtx="NVIDIA GeForce RTX 5080|10de|16384|2C02";
+    const string fhd="1920|1080|60";
+    var source1080=new Setup{Game=skeleton,Auto=false,Height=1440,Sharp=23};
+    string lab1080=Path.Combine(storage,"native1080");
+    Directory.CreateDirectory(lab1080);
+    foreach(string model1080 in new[]{rx7,rx9,rtx}){
+     var gpu1080=GPU(model1080,fhd);
+     var auto1080=new BenchPlan(gpu1080,source1080,1,true,lab1080,false);
+     var native=auto1080.Target(source1080);
+     Check(auto1080.Top==5&&auto1080.State.Level==5&&auto1080.State.Native1080&&auto1080.Matches(native),"native FHD start "+model1080);
+     Check(native.Upscale=="Nativo"&&native.InternalW==1920&&native.InternalH==1080&&native.Height==1080&&native.Fps==60&&native.Full&&!native.TemporaryUhd&&!native.Fifo&&native.Gen==0,"native FHD presentation");
+     Check(native.Game==skeleton&&!native.Auto&&native.Sharp==0&&source1080.Sharp==23&&source1080.Height==1440,"native FHD base preserved");
+     var env1080=native.Env(gpu1080);
+     Check(env1080["KYTY_NHL_RES_SCALE"]=="1.0000"&&env1080["KYTY_OUTPUT_1080P"]=="1"&&env1080["KYTY_FSR1"]=="0"&&env1080["KYTY_XESS"]=="0"&&env1080["KYTY_DLSS"]=="0"&&env1080["KYTY_DLSSG"]=="0"&&Core.Pack(native)=="rc15","native FHD env");
+     var stable1080=Scenario(auto1080,native,300).Sample;
+     Check(stable1080.Native1080&&stable1080.Strong&&auto1080.Finish(stable1080,0)&&auto1080.State.Native1080&&auto1080.State.Good==0,"native FHD ceiling");
+     string saved1080=File.ReadAllText(auto1080.FileName);
+     var low1080=Scenario(auto1080,native,266).Sample;
+     Check(low1080.Native1080&&low1080.Low&&!auto1080.Finish(low1080,1)&&!auto1080.Finish(Scenario(auto1080,native,266,11).Sample,0)&&File.ReadAllText(auto1080.FileName)==saved1080,"native FHD crash and short run ignored");
+     Check(auto1080.Finish(Scenario(auto1080,native,300,12,1).Sample,0)&&auto1080.State.Native1080,"native FHD isolated stutter");
+     Check(auto1080.Finish(low1080,0)&&auto1080.State.Level==5&&!auto1080.State.Native1080&&auto1080.State.Decision=="down"&&auto1080.State.Cooldown==3,"native FHD to quality");
+     auto1080=new BenchPlan(gpu1080,source1080,1,false,lab1080,false);
+     var quality1080=auto1080.Target(source1080);
+     Check(auto1080.State.Enabled&&!auto1080.State.Native1080&&auto1080.State.Last!=null&&auto1080.State.Last.Native1080&&auto1080.State.Last.Level==5,"native FHD history after restart");
+     Check(auto1080.Matches(quality1080)&&!auto1080.Matches(native)&&quality1080.Upscale==(gpu1080.RTX?"DLSS":"FSR 2")&&quality1080.Fifo==gpu1080.Radeon&&quality1080.InternalW==1280&&quality1080.InternalH==720&&quality1080.Height==1080&&quality1080.Quality==0,"native FHD quality fallback");
+     Check(Core.Pack(quality1080)==(gpu1080.RTX?"rc15-dlss":"rc15")&&quality1080.Env(gpu1080)["KYTY_NHL_RES_SCALE"]=="0.6667","native FHD fallback pack and scale");
+     Check(!auto1080.Finish(low1080,0),"native FHD stale native sample at level 5");
+     var staleQuality=Scenario(auto1080,quality1080,300).Sample;
+     Check(!staleQuality.Native1080,"native FHD quality measurement");
+     for(int round1080=0;round1080<5;round1080++){
+      Check(auto1080.Finish(Scenario(auto1080,source1080,300).Sample,0)&&auto1080.State.Level==5&&auto1080.State.Native1080==(round1080==4),"native FHD cooldown and promotion "+round1080);
+     }
+     auto1080=new BenchPlan(gpu1080,source1080,1,false,lab1080,false);
+     Check(auto1080.Matches(native)&&!auto1080.State.Last.Native1080&&!auto1080.Finish(staleQuality,0),"native FHD promotion persists and rejects stale quality");
+     Check(auto1080.Finish(low1080,0)&&auto1080.Finish(Scenario(auto1080,source1080,266).Sample,0)&&auto1080.State.Level==6&&!auto1080.State.Native1080&&auto1080.Target(source1080).Quality==2,"native FHD to performance");
+     auto1080.Set(true,true);
+     Check(auto1080.State.Native1080&&auto1080.State.Last==null&&auto1080.Matches(native),"native FHD reset");
+     auto1080.Set(false,false);
+     auto1080=new BenchPlan(gpu1080,source1080,1,true,lab1080,false);
+     Check(!auto1080.State.Enabled&&!auto1080.Matches(native)&&!auto1080.Finish(low1080,0),"native FHD manual mode persists");
+    }
+    // Real v1 shape, without either Native1080 field. A read must not rewrite this file.
+    var oldCard=GPU(rx7,fhd);
+    var oldPlan=new BenchPlan(oldCard,source1080,2,false,lab1080,false);
+    string v1State="{\"Version\":1,\"Enabled\":true,\"Level\":5,\"Good\":0,\"Cooldown\":0,\"Stamp\":\"v1\",\"Last\":{\"Level\":5,\"Windows\":12,\"Seconds\":60,\"Frames\":3600,\"Format\":true,\"Recent\":[60]}}";
+    File.WriteAllText(oldPlan.FileName,v1State);
+    oldPlan=new BenchPlan(oldCard,source1080,2,false,lab1080,false);
+    Check(oldPlan.State.Enabled&&!oldPlan.State.Native1080&&oldPlan.State.Level==5&&oldPlan.State.Stamp=="v1"&&oldPlan.State.Last!=null&&!oldPlan.State.Last.Native1080&&oldPlan.Target(source1080).Upscale=="FSR 2"&&File.ReadAllText(oldPlan.FileName)==v1State,"native FHD v1 stays on quality");
+    Check(oldPlan.Finish(Scenario(oldPlan,source1080,300).Sample,0)&&!oldPlan.State.Native1080&&oldPlan.State.Good==1,"native FHD v1 first good");
+    oldPlan=new BenchPlan(oldCard,source1080,2,false,lab1080,false);
+    Check(oldPlan.Finish(Scenario(oldPlan,source1080,300).Sample,0)&&oldPlan.State.Native1080&&oldPlan.State.Decision=="up","native FHD v1 second good after restart");
+    File.WriteAllText(oldPlan.FileName,"{\"Version\":1,\"Enabled\":false,\"Level\":6,\"Good\":0,\"Cooldown\":2}");
+    oldPlan=new BenchPlan(oldCard,source1080,2,true,lab1080,false);
+    Check(!oldPlan.State.Enabled&&oldPlan.State.Level==6&&!oldPlan.State.Native1080&&oldPlan.State.Cooldown==2,"native FHD v1 manual performance unchanged");
+    foreach(var excluded1080 in new[]{GPU(rx7,"1920|1080|58"),GPU(rx7,"1600|900|60"),GPU(rx7,"2560|1080|60"),GPU(rx7,fhd,22527),
+      GPU("NVIDIA GeForce RTX 4080|10de|15359|2704",fhd),GPU("AMD Radeon RX 6900 XT|1002|16384|73bf",fhd),GPU("Intel Arc A770|8086|16384|56a0",fhd)}){
+     var lower1080=new BenchPlan(excluded1080,source1080,3,true,lab1080,false);
+     Check(lower1080.Top==5&&!lower1080.State.Native1080&&lower1080.Target(source1080).Upscale!="Nativo","native FHD ineligible "+excluded1080.Name);
+    }
+    var edge1080=GPU("NVIDIA GeForce RTX 4080|10de|15360|2704","1920|1080|59",22528);
+    Check(new BenchPlan(edge1080,source1080,3,true,lab1080,false).State.Native1080,"native FHD minimum thresholds");
+    var uhd1080=new BenchPlan(oldCard,source1080,3,true,lab1080,true);
+    Check(uhd1080.Top==0&&!uhd1080.State.Native1080&&uhd1080.Target(source1080).TemporaryUhd&&uhd1080.Target(source1080).Height==2160,"native FHD temporary UHD takes priority");
+    var qhd1080=new BenchPlan(GPU(rx7,"2560|1440|60"),source1080,3,true,lab1080,false);
+    Check(qhd1080.Top==3&&qhd1080.Target(source1080).Height==1440&&!qhd1080.State.Native1080,"native FHD QHD unchanged");
+    foreach(var higher1080 in new[]{uhd1080,qhd1080}){
+     for(int step1080=0;step1080<3;step1080++){
+      Check(higher1080.Finish(Scenario(higher1080,source1080,266).Sample,0)&&!higher1080.State.Native1080,"native FHD higher ladder unchanged");
+      if(higher1080.State.Level==5)break;
+     }
+     Check(higher1080.State.Level==5&&higher1080.Target(source1080).Upscale=="FSR 2","native FHD higher ladder keeps quality step");
+    }
+   }
    Console.WriteLine("OK "+n+" checks");return 0;
   }catch(Exception e){Console.Error.WriteLine(e);return 1;}
  }
