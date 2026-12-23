@@ -295,7 +295,7 @@
        <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
        <TextBlock x:Name="GraphicsTitle" Style="{StaticResource h}" Text="Grafica" HorizontalAlignment="Left"/>
        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-       <Button x:Name="Career4K" Content="4K  ·  Carriera" Padding="7,4" FontSize="12" FontWeight="SemiBold" Margin="0,0,5,0" ToolTip="FSR 2 Qualità, FIFO a 60 FPS e nitidezza a zero. Il gioco regola il ritmo dei replay e della panchina."/>
+       <Button x:Name="Career4K" Content="4K  ·  Carriera  ▾" Padding="7,4" FontSize="12" FontWeight="SemiBold" Margin="0,0,5,0" ToolTip="Scegli Qualità o la prova al 60%. Entrambe mantengono FSR 2 in 4K e la cadenza originale delle scene."/>
        <Button x:Name="Ice4K" Content="4K  ·  60 FPS FIFO" Padding="9,4" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,6,0" ToolTip="FSR 2 Qualità, FIFO a 60 FPS e schermo intero. Con almeno 15 GB di VRAM applica RCAS al 15%. Se necessario, propone il desktop 4K temporaneo."/>
        <Button x:Name="Replay4K" Content="4K  ·  Replay" Padding="9,4" FontSize="12" FontWeight="SemiBold" Margin="0,0,6,0" ToolTip="FSR 2 Bilanciata, RCAS al 15% e FIFO. Punta a 60 FPS anche nei replay. Cambia il ritmo anche in panchina e nei menu."/>
        <Button Style="{StaticResource nav}" FontSize="12" HorizontalAlignment="Right" x:Name="Restore" Content="Ripristina" ToolTip="Ripristina profilo" Padding="6,4" VerticalAlignment="Top"/>

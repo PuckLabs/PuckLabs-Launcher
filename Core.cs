@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.1.4.0")]
-[assembly: AssemblyFileVersion("1.1.4.0")]
+[assembly: AssemblyVersion("1.1.5.0")]
+[assembly: AssemblyFileVersion("1.1.5.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.1.4")]
+[assembly: AssemblyInformationalVersion("1.1.5")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -144,14 +144,19 @@ public class Setup {
  }
  // Career and replay use different presentation paths. Never inherit
  // a forced rate or custom scale when switching out of Replay.
- public static Setup CareerProfile(Card card,string game,bool auto){
+ public const int CareerLightScale=60;
+ public static Setup CareerProfile(Card card,string game,bool auto,bool lighter=false){
   var next=IceProfile(card,game,auto,false);
   next.Sharp=0;
+  if(lighter){
+   if(!OffersReplay4K(card))throw new InvalidOperationException("Profilo non disponibile.");
+   next.ScalePct=CareerLightScale;
+  }
   next.Check(card);
   return next;
  }
  public bool MatchesCareer(){
-  return CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==0&&ScalePct==0&&Sharp==0&&!UnlockScenes&&!DeferLateFlip&&PrebuildSeconds==60;
+  return CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==0&&(ScalePct==0||ScalePct==CareerLightScale)&&Sharp==0&&!UnlockScenes&&!DeferLateFlip&&PrebuildSeconds==60;
  }
  public bool CanShowUhd60(Card c){
   return c.Known&&c.Hz>=59&&Full&&Height==2160&&((c.W>=3840&&c.H>=2160)||TemporaryUhd);
@@ -404,12 +409,19 @@ public static class Core {
   try{return new DirectoryInfo(dir).EnumerateFiles("*.log").Where(x=>!x.Name.EndsWith("-err.log",StringComparison.OrdinalIgnoreCase)&&x.Length>0&&(x.Attributes&FileAttributes.ReparsePoint)==0).OrderByDescending(x=>x.LastWriteTimeUtc).Take(20).ToArray();}
   catch(IOException){return new FileInfo[0];}catch(UnauthorizedAccessException){return new FileInfo[0];}
  }
+ public static bool? SceneWaits(string path){
+  try{
+   if(String.IsNullOrEmpty(path)||!File.Exists(path)||new FileInfo(path).Length>12*1024*1024)return null;
+   bool partial;
+   return ParseLog(path,out partial).SceneReview;
+  }catch(IOException){return null;}catch(UnauthorizedAccessException){return null;}
+ }
  public static SessionInfo ParseLog(string path,out bool large) {
   var info=new SessionInfo();
   using(var s=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var sr=new StreamReader(s)){
    large=s.Length>12*1024*1024;
    if(large){
-    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher profile=")||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
+    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher profile=")||line.StartsWith("Launcher career_scale=")||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
     info.Truncated=true;info.FrameSize="";info.WindowSize="";info.SourceSize="";info.Route="";sr.DiscardBufferedData();s.Seek(-12*1024*1024,SeekOrigin.End);sr.ReadLine();
    }
    string row;while((row=sr.ReadLine())!=null)info.Line(row);
@@ -621,6 +633,7 @@ public static class Core {
      if(p.TemporaryUhd){state("Apertura del desktop 4K temporaneo…");desktop=DesktopMode.Begin(c);}
      var shown=p.TemporaryUhd?Card.Detect():c;l.Record("Launcher desktop="+shown.W+"x"+shown.H+" hz="+shown.Hz);
      l.Record(SessionInfo.ProfileLine(p));
+    if(p.MatchesCareer())l.Record("Launcher career_scale="+(p.ScalePct==Setup.CareerLightScale?"60":"quality"));
      pr.Start();pr.BeginOutputReadLine();pr.BeginErrorReadLine();
     }finally{if(hold)mutex.ReleaseMutex();}
    }

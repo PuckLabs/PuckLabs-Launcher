@@ -721,6 +721,8 @@ class TestBench{
     }
    }
    CareerTests.Run(Check);
+   SessionLogTests.Run(Check);
+   SceneTests.Run(Check,storage);
    Console.WriteLine("OK "+n+" checks");return 0;
   }catch(Exception e){Console.Error.WriteLine(e);return 1;}
  }

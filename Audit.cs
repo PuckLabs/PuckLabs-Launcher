@@ -8,6 +8,21 @@ class Audit {
  static int Main(string[] args){
   try{
    Console.OutputEncoding=new UTF8Encoding(false);
+   if(args.Length==2&&args[0]=="scenes"){
+    bool partial;
+    var info=Core.ParseLog(Path.GetFullPath(args[1]),out partial);
+    Console.WriteLine("Analisi del registro esistente. Nessun avvio del gioco.");
+    Console.WriteLine(info.SessionSummary);
+    Console.WriteLine("Finestre 4K in azione {0}/{1} | Minimo scene 5 s {2} | Sotto 30 FPS {3}/{4}",
+      info.UHDWindows,info.Turns,info.SceneMinWindows>0?info.SceneMinFps.ToString("0.00"):"n.d.",info.SceneBelow30,info.SceneMinWindows);
+    Console.WriteLine("Cambi > 50 ms {0} | > 100 ms {1} | Picco interno {2}",info.ChangeOver50,info.ChangeOver100,info.ChangeOver50>0?info.ChangePeak.ToString("0.0")+" ms":"n.d.");
+    if(info.CutSummary!="")Console.WriteLine(info.CutSummary);
+    Console.WriteLine("Passaggi con attese prolungate verso 30 FPS {0} | Soglia per la prova 4K {1}",info.ToScene.WaitBursts,info.RepeatedSceneWaits?"raggiunta":"non raggiunta");
+    if(partial||info.HasFault||info.ExitCode!="0x00000000"||info.Turns==0){
+     Console.WriteLine("Registro parziale, interrotto o senza azione.");return 2;
+    }
+    return 0;
+   }
    if(args.Length==2&&args[0]=="preflight"){
     var check=Preflight.Run(Path.GetFullPath(args[1]));
     Console.WriteLine(check.Summary);
@@ -52,7 +67,7 @@ class Audit {
     string result=Recovery.Build(Path.GetFullPath(args[1]),args.Length==4?Path.GetFullPath(args[3]):null,Path.GetFullPath(args[2]),Console.WriteLine);
     Console.WriteLine(result);return 0;
    }
-   Console.WriteLine("PuckLabs Audit "+ReleaseFeed.Current+"\n  preflight <gioco>\n  cas22 <gioco> [seconda-copia]\n  pkg-check <file.pkg> [gioco]\n  pkg-install <file.pkg> <cartella> [gioco]\n  scan <gioco>\n  recover <gioco> <nuova-cartella> [seconda-copia]");return args.Length==0?0:1;
+   Console.WriteLine("PuckLabs Audit "+ReleaseFeed.Current+"\n  scenes <registro.log>\n  preflight <gioco>\n  cas22 <gioco> [seconda-copia]\n  pkg-check <file.pkg> [gioco]\n  pkg-install <file.pkg> <cartella> [gioco]\n  scan <gioco>\n  recover <gioco> <nuova-cartella> [seconda-copia]");return args.Length==0?0:1;
   }catch(Exception e){Console.Error.WriteLine(e.Message);return 1;}
  }
 }

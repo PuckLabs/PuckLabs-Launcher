@@ -13,6 +13,7 @@ public sealed class BenchResult {
  public int Windows,Warm,Skipped,Slow,Soft,Paired,Uneven,WithLongFrame,Over50,Frames,Level;
  public double Seconds,Worst,Peak;
  public bool Format,Failed,Native1080,TrimUhd;
+ public bool? SceneWaits;
  public double[] Recent=new double[0];
  public double Fps {get{return Seconds>0?Frames/Seconds:0;}}
  public bool Enough {get{return Windows>=12&&Seconds>=60&&Format&&!Failed;}}
@@ -114,7 +115,7 @@ public sealed class BenchRun {
 }
 public sealed class BenchState {
  public int Version=1,Level,Good,Cooldown;
- public bool Enabled=true,Native1080,TrimUhd;
+ public bool Enabled=true,Native1080,TrimUhd,TrimForCuts;
  public string Stamp="",Decision="";
  public BenchResult Last;
 }
@@ -162,6 +163,7 @@ public sealed class BenchPlan {
      if(d.Level<Top||d.Level>=3&&d.Level<5&&!Qhd())d.Level=Top;
      d.Native1080=d.Native1080&&CanNative&&d.Level==5;
      d.TrimUhd=d.TrimUhd&&d.Level==0&&Top==0&&Card.Radeon;
+     d.TrimForCuts=d.TrimForCuts&&d.TrimUhd;
      State=d;
     }
    }
@@ -207,13 +209,17 @@ public sealed class BenchPlan {
   }finally{if(File.Exists(temp))File.Delete(temp);}
  }
  public void Set(bool enabled,bool reset){
-  var copy=reset?new BenchState{Level=Top,Native1080=CanNative}:new BenchState{Level=State.Level,Native1080=State.Native1080,TrimUhd=State.TrimUhd,Good=State.Good,Cooldown=State.Cooldown,Last=State.Last,Stamp=State.Stamp,Decision=State.Decision};
+  var copy=reset?new BenchState{Level=Top,Native1080=CanNative}:new BenchState{Level=State.Level,Native1080=State.Native1080,TrimUhd=State.TrimUhd,TrimForCuts=State.TrimForCuts,Good=State.Good,Cooldown=State.Cooldown,Last=State.Last,Stamp=State.Stamp,Decision=State.Decision};
   copy.Enabled=enabled;Commit(copy);
  }
  public bool Finish(BenchResult r,int code){
   if(!State.Enabled||code!=0||r==null||!r.Enough||r.Level!=State.Level||r.Native1080!=State.Native1080||r.TrimUhd!=State.TrimUhd)return false;
   var d=new BenchState{Level=State.Level,Native1080=State.Native1080,TrimUhd=State.TrimUhd,Last=r.Copy(),Stamp=DateTime.Now.ToString("dd/MM  HH:mm"),
    Cooldown=Math.Max(0,State.Cooldown-1),Good=0};
+  // A short hitch at a cut is not gameplay time. Keep it out of the
+  // ice average. Repeated long waits can try ONE 4K step, never a
+  // downgrade to Balanced or 1440p on the basis of cuts alone.
+  bool reviewed=r.SceneWaits.HasValue&&Card.Radeon&&d.Level==0&&r.Seconds>=90&&r.Paired*5>=r.Windows*4;
   if(r.Low){
    // Try 64% before Balanced for small recurring dips. Keep old saved
    // level IDs intact and never infer pressure from menu/replay rates.
@@ -223,12 +229,19 @@ public sealed class BenchPlan {
    else{d.TrimUhd=false;d.Level=Lower(d.Level);}
    if(r.Fps<48&&d.Level==1)d.Level=2;
    d.Cooldown=3;d.Decision=d.Level!=State.Level||d.Native1080!=State.Native1080||d.TrimUhd!=State.TrimUhd?"down":"floor";
+  }else if(reviewed&&r.SceneWaits==true){
+   d.TrimUhd=d.TrimForCuts=true;
+   d.Decision=State.TrimUhd?"hold-cuts":"cuts";
+   if(!State.TrimUhd)d.Cooldown=3;
+  }else if(State.TrimForCuts&&!reviewed){
+   d.TrimForCuts=true;d.Decision="no-cuts";
   }else{
+   d.TrimForCuts=State.TrimForCuts;
    bool upgradeNative=CanNative&&State.Level==5&&!State.Native1080;
    if(r.Strong&&State.Cooldown==0&&(State.Level>Top||upgradeNative||d.TrimUhd))d.Good=State.Good+1;
    if(d.Good>=2){
     if(upgradeNative)d.Native1080=true;else if(d.TrimUhd)d.TrimUhd=false;else d.Level=Higher(d.Level);
-    d.Good=0;d.Decision="up";
+    d.TrimForCuts=false;d.Good=0;d.Decision="up";
    }else d.Decision=r.Fps<59.3?"wait":"keep";
   }
   Commit(d);return true;

@@ -968,3 +968,18 @@ Controlla il risultato con Continue. Il pulsante prepara il profilo Carriera sen
 Prova 4K Carriera	Try 4K Career	4K Karriere testen
 Sì avvia con Replay. No prepara 4K Carriera senza avviare o salvare le impostazioni. Annulla torna al launcher.	Yes starts with Replay. No selects 4K Career without starting or saving your settings. Cancel returns to the launcher.	Ja startet mit Wiederholungen. Nein wählt 4K Karriere, ohne das Spiel zu starten oder die Einstellungen zu speichern. Abbrechen führt zurück zum Launcher.
 Per fare una copia prima di giocare, scegli Annulla e poi «Crea copia dei salvataggi».	To back up your saves first, select Cancel and then “Back up saves”.	Zum Sichern der Spielstände wähle Abbrechen und dann „Spielstände sichern“.
+4K · Carriera ▾	4K · Career ▾	4K · Karriere ▾
+Scegli Qualità o la prova al 60%. Entrambe mantengono FSR 2 in 4K e la cadenza originale delle scene.	Choose Quality or try 60% scale. Both use 4K FSR 2 and preserve the original scene frame rates.	Wähle Qualität oder teste 60 % Skalierung. Beide nutzen FSR 2 in 4K und die ursprünglichen Bildraten.
+Qualità · 2560 × 1440	Quality · 2560 × 1440	Qualität · 2560 × 1440
+Carico ridotto · 2304 × 1296 · Prova	Lower GPU load · 2304 × 1296 · Trial	Weniger GPU-Last · 2304 × 1296 · Test
+Carico ridotto in 4K	Lower GPU load in 4K	Weniger GPU-Last in 4K
+FSR 2 al 60%. Il motore elabora il 19% di pixel in meno rispetto a Qualità. Confronta gli scatti in Diagnosi. Per tornare indietro scegli Carriera → Qualità.	FSR 2 at 60% scale requests 19% fewer pixels than Quality. Compare stutters in Diagnostics. To switch back, choose Career → Quality.	FSR 2 mit 60 % Skalierung berechnet 19 % weniger Pixel als Qualität. Vergleiche die Ruckler unter Diagnose. Zurück über Karriere → Qualität.
+Scatti ripetuti nel passaggio a 30 FPS	Repeated stutters when switching to 30 FPS	Wiederholte Ruckler beim Wechsel auf 30 FPS
+Prova 2304 × 1296 interni con FSR 2 in 4K. Il pulsante prepara le impostazioni. Passa su Cambi > 50 ms per i dettagli.	Try 2304 × 1296 with FSR 2 in 4K. The button prepares the settings. Hover over Cuts > 50 ms for details.	Teste 2304 × 1296 mit FSR 2 in 4K. Die Schaltfläche übernimmt die Werte. Details unter Wechsel > 50 ms.
+Prova al 60%	Try 60% scale	60 % testen
+Scatti ripetuti nel passaggio a 30 FPS. Provo il 64% in 4K al prossimo avvio.	Repeated stutters when switching to 30 FPS. Next launch will try 64% scale in 4K.	Wiederholte Ruckler beim Wechsel auf 30 FPS. Beim nächsten Start teste ich 64 % Skalierung in 4K.
+Restano scatti nel passaggio a 30 FPS. Mantengo il 64% in 4K.	Stutters remain when switching to 30 FPS. Keeping 64% scale in 4K.	Beim Wechsel auf 30 FPS treten noch Ruckler auf. Die Skalierung bleibt bei 64 % in 4K.
+Misuro almeno 60 s sul ghiaccio dopo il riscaldamento. In 4K su Radeon controllo a parte gli scatti nel passaggio a 30 FPS.	After warm-up, I measure at least 60 seconds on the ice. In 4K on Radeon, I also check for stutters when switching to 30 FPS.	Nach dem Aufwärmen messe ich mindestens 60 Sekunden auf dem Eis. In 4K auf Radeon prüfe ich zusätzlich Ruckler beim Wechsel auf 30 FPS.
+Scala richiesta	Requested scale	Angeforderte Skalierung
+Sostituire le modifiche non salvate con il profilo Carriera?	Replace unsaved changes with the Career preset?	Ungespeicherte Änderungen durch das Karriereprofil ersetzen?
+Pochi cambi di scena misurati. Resto al 64% in attesa di un confronto.	Too few timed scene changes. Keeping 64% until another comparison is available.	Zu wenige gemessene Szenenwechsel. Bis zum nächsten Vergleich bleibt die Skalierung bei 64 %.

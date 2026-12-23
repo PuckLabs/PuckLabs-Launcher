@@ -183,9 +183,14 @@ partial class Launcher {
   selected=replay?-1:3;changed=true;chosenLog="";Draw();
   if(replay&&p.CanShowUhd60(c))Hint(5);
  }
- void Career4K(){
+ void PickCareer(){
   if(busy||!Setup.OffersReplay4K(c))return;
-  p=Setup.CareerProfile(c,p.Game,p.Auto);
+  Pop(B("Career4K"),new[]{"Qualità   ·   2560 × 1440","Carico ridotto   ·   2304 × 1296   ·   Prova"},
+     i=>Career4K(i==1),p.MatchesCareer()?(p.ScalePct==Setup.CareerLightScale?1:0):-1);
+ }
+ void Career4K(bool lighter=false){
+  if(busy||!Setup.OffersReplay4K(c))return;
+  p=Setup.CareerProfile(c,p.Game,p.Auto,lighter);
   selected=-1;changed=true;chosenLog="";Draw();
  }
  void DrawIce(){
@@ -210,6 +215,9 @@ partial class Launcher {
   if(which==6&&c.Radeon){Tip("AMD Fluid Motion Frames","AFMF "+AfState()+". Per NHL scegli schermo intero e VSync disattivato. In Adrenalin controlla il profilo di kyty_emulator.exe. Lo stato globale non garantisce frame generati in partita.","Apri Adrenalin");return;}
   if(which==6&&c.RTX){Tip("DLSS Frame Generation","Richiede DLSS e una RTX 40 o 50. Per 3× e 4× serve la serie 50. Richiede la pianificazione GPU con accelerazione hardware (HAGS). Il driver decide quali modalità sono utilizzabili.");return;}
   if((which==0||which==5)&&p.MatchesCareer()&&p.CanShowUhd60(c)){
+   if(p.ScalePct==Setup.CareerLightScale){
+    Tip("Carico ridotto in 4K","FSR 2 al 60%. Il motore elabora il 19% di pixel in meno rispetto a Qualità. Confronta gli scatti in Diagnosi. Per tornare indietro scegli Carriera → Qualità.","Vedi sessioni");return;
+   }
    Tip("Be a Pro in 4K","FSR 2 Qualità, FIFO a 60 FPS e nitidezza a zero. Il gioco regola il ritmo dei replay e della panchina.","Vedi sessioni");return;
   }
   if(which==5&&p.UnlockScenes){Tip("Replay e panchina","Prova fino a 60 FPS anche nei replay, in panchina e nei menu. In Be a Pro il gioco si è chiuso dopo «Finish Game». Prima di provare, crea una copia dei salvataggi in Sessioni.","Vedi sessioni");return;}
@@ -500,7 +508,13 @@ partial class Launcher {
      Tell(issue+"   ·   Controlla Diagnosi",true);return;
     }
     if(direct){Post(()=>w.Close());return;}
-    w.WindowState=WindowState.Normal;BenchDone(run,code);Draw();if(run!=null)Go(7);
+    w.WindowState=WindowState.Normal;
+    bool? sceneWaits=null;
+    if(run!=null&&run.Sample.Enough&&card.Radeon&&cfg.Height==2160&&cfg.Upscale=="FSR 2"&&plan.State.Level==0){
+     // Read the closed file off the UI thread, never while rendering.
+     sceneWaits=await Task.Run(()=>Core.SceneWaits(outcome.FileName));
+    }
+    BenchDone(run,code,sceneWaits);Draw();if(run!=null)Go(7);
     Tell(run==null?"Sessione terminata":run.Sample.Enough?"Benchmark completato   ·   "+run.Sample.Fps.ToString("0.00")+" FPS interni":"Benchmark incompleto   ·   Profilo invariato");
    }
   }catch(Exception ex){if(running)w.WindowState=WindowState.Normal;Error(ex);}
@@ -542,7 +556,7 @@ partial class Launcher {
   foreach(var z in new[]{1,2,3,5,6,7}){int i=z;On("Opt"+i,()=>Pick(i));B("Opt"+i).MouseEnter+=(o,e)=>Hint(i);}
   BindLanguage();BindDrop();BindPackage();BindHealth();BindBench();BindCustom();Get<Slider>("Sharp").ValueChanged+=(o,e)=>Adjust(1,e.NewValue);
   Get<Slider>("Sharp").MouseEnter+=(o,e)=>Hint(4);
-  On("Career4K",Career4K);On("Ice4K",()=>Ice4K());On("Replay4K",()=>Ice4K(false,true));On("Restore",()=>Load());On("Save",()=>Store());
+  On("Career4K",PickCareer);On("Ice4K",()=>Ice4K());On("Replay4K",()=>Ice4K(false,true));On("Restore",()=>Load());On("Save",()=>Store());
   On("Profile",()=>Pop(B("Profile"),new[]{ProfileLabel(1),ProfileLabel(2),ProfileLabel(3)},i=>Select(i+1),profile-1));
   On("HelpButton",()=>{var name=helpAction;if(name=="Usa 4K temporaneo"){p.TemporaryUhd=true;p.Full=true;p.Exact=false;Alter();Hint(7);}else if(name=="Apri Adrenalin")OpenAMD();else Go(name=="Vedi sessioni"?3:1);});
   On("Check",()=>Prepare(false));On("Play",()=>Prepare(true));On("Detect",()=>Detect());On("AMD",()=>OpenAMD());
@@ -562,7 +576,15 @@ partial class Launcher {
   On("GraphMode",()=>Pop(B("GraphMode"),new[]{"Azione · circa 5 s per barra","Tutto · circa 1 s per barra"},i=>{
    allSamples=i==1;if(chartInfo!=null)Plot(chartInfo);
   },allSamples?1:0));
-  On("DiagSelect",()=>ChooseLog());On("DiagRefresh",()=>ReadLog());On("DiagLink",()=>{if(busy)return;int pageTarget=diagDestination;if(offerCareer)Career4K();Go(pageTarget);});
+  On("DiagSelect",()=>ChooseLog());On("DiagRefresh",()=>ReadLog());On("DiagLink",()=>{
+   if(busy)return;
+   int pageTarget=diagDestination;
+   if(offerLight||offerCareer){
+    if(changed&&!Confirm("Sostituire le modifiche non salvate con il profilo Carriera?"))return;
+    Career4K(offerLight);
+   }
+   Go(pageTarget);
+  });
   On("DiagSafe",()=>{
    if(busy||!c.Known)return;
    if(changed&&!Confirm("Sostituire le modifiche non salvate con il profilo di prova a 1080p?"))return;
@@ -621,9 +643,23 @@ partial class Launcher {
         if(title.DesiredSize.Width<=0||buttons.DesiredSize.Width<=0||title.DesiredSize.Width+buttons.DesiredSize.Width+inset+8>width)
          throw new Exception("UHD buttons overlap "+code+" "+title.DesiredSize.Width+" / "+buttons.DesiredSize.Width+" / "+width);
         if(!p.MatchesCareer()||p.MatchesIce(false)||p.MatchesIce(true)||AutoNow||B("Career4K").Visibility!=Visibility.Visible)throw new Exception("UHD Career "+code);
+        Career4K(true);
+        if(!p.MatchesCareer()||p.InternalW!=2304||p.InternalH!=1296||!T("Val3").Text.Contains("60")||AutoNow||!T("Route").Text.Contains("2304"))throw new Exception("UHD Career light "+code);
         Ice4K();
         if(!B("CLate").IsEnabled)throw new Exception("Standard late flip selection "+code);
         if(!p.MatchesIce(false))throw new Exception("UHD standard profile "+code);
+        var sample=new SessionInfo();
+        sample.Line("Launcher profile=Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0");
+        sample.Line("NHL27PRESENT window=3840x2160 source=3840x2160 image=3840x2160+0+0 mode=keep-aspect-fills");
+        sample.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1 at 2 s (flips at rate 1)");
+        for(int k=1;k<=19;k++)sample.Line("NHL27WHYSUM t="+(k*5)+" win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+        for(int k=1;k<=3;k++)sample.Line("NHL27HITCHWHY t="+(k*3+100)+" dt=185ms rate=1 chg=210 q_wait=49");
+        sample.Line("Launcher exit=0x00000000");
+        ShowDiagnosis(sample,"QA");
+        if(!offerLight||!diagnosis.Contains("185 ms")||diagDestination!=0)throw new Exception("Scene advice "+code);
+        sample.Line("Launcher career_scale=60");
+        ShowDiagnosis(sample,"QA");
+        if(offerLight)throw new Exception("Repeated scene advice "+code);
        }
        var chart=new SessionInfo();
        chart.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");
@@ -645,7 +681,7 @@ partial class Launcher {
        ShowDiagnosis(chart,"QA");
        if(T("DTitle").ToolTip==null||diagDestination!=0||!T("DHeadline").Text.Contains("Finish Game")||!diagnosis.Contains("Finish Game True"))throw new Exception("Finish fault "+code);
        ShowDiagnosis(null,"QA");
-       if(diagDestination!=3||offerCareer||T("DTitle").ToolTip!=null)throw new Exception("Stale destination "+code);
+       if(diagDestination!=3||offerCareer||offerLight||T("DTitle").ToolTip!=null)throw new Exception("Stale destination "+code);
        if(T("DSceneMin").Text!=""||T("DChange").Text!="")throw new Exception("Stale scene values "+code);
       }
       for(int i=0;i<tabs.Length;i++){Go(i);w.Measure(new Size(1050,754));w.Arrange(new Rect(0,0,1050,754));w.UpdateLayout();}

@@ -61,12 +61,15 @@ partial class Launcher {
  }
  string Explain(BenchState state){
   switch(state.Decision){
+   case "no-cuts":return "Pochi cambi di scena misurati. Resto al 64% in attesa di un confronto.";
+   case "cuts":return "Scatti ripetuti nel passaggio a 30 FPS. Provo il 64% in 4K al prossimo avvio.";
+   case "hold-cuts":return "Restano scatti nel passaggio a 30 FPS. Mantengo il 64% in 4K.";
    case "down":return "Cali ripetuti. Ho ridotto il carico per il prossimo avvio. Il nuovo profilo verrà misurato in partita.";
    case "up":return "Due sessioni stabili. Al prossimo avvio provo un livello di qualità superiore.";
    case "floor":return "Il profilo minimo fatica a raggiungere 60 FPS. Controlla la scheda Diagnosi e chiudi le altre applicazioni pesanti.";
    case "wait":return "Cali sporadici. Mantengo il profilo per un’altra misurazione.";
    case "keep":return state.Good==1?"Primo test stabile. Con altri 90 secondi stabili nella prossima partita potrò aumentare la qualità.":"Mantengo il profilo. Gli scatti isolati non fanno scendere la qualità.";
-   default:return "Gioca normalmente. Dopo circa 15 s di riscaldamento misuro almeno 60 s sul ghiaccio. Escludo i menu e i replay riconosciuti. Regolo la qualità al prossimo avvio.";
+   default:return "Misuro almeno 60 s sul ghiaccio dopo il riscaldamento. In 4K su Radeon controllo a parte gli scatti nel passaggio a 30 FPS.";
   }
  }
  void RefreshBench(){
@@ -105,10 +108,10 @@ partial class Launcher {
    Canvas.SetLeft(rect,2+dx*j);Canvas.SetBottom(rect,0);graph.Children.Add(rect);
   }
  }
- void BenchDone(BenchRun run,int code){
+ void BenchDone(BenchRun run,int code,bool? sceneWaits=null){
   if(run==null)return;
   testing=false;
-  var r=run.Sample;measured=r;
+  var r=run.Sample;r.SceneWaits=sceneWaits;measured=r;
   if(code!=0||r.Failed){notice="Sessione interrotta o dati non affidabili. Il profilo resta invariato.";return;}
   if(!r.Enough){
    notice=!r.Format?"Nessun tratto di gioco nel formato richiesto. Verifica risoluzione e schermo in Diagnosi.":"Campione troppo breve. Alla prossima partita misuro di nuovo, senza modificare il profilo.";return;

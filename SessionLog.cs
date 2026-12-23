@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Text.RegularExpressions;
 
 namespace Rink {
  public sealed class SessionOutcome {
@@ -34,10 +33,24 @@ namespace Rink {
       catch(ObjectDisposedException){result.LogIncomplete=true;}
     }
     if(observe!=null)observe(line);
-    if(tick&&fps!=null){
-     var m=Regex.Match(line,@"fps=([0-9.]+)");
-     if(m.Success&&m.Groups[1].Value!=last){last=m.Groups[1].Value;fps(last);}
+    if(tick&&fps!=null)PublishFps(line);
+   }
+  }
+  // Match the first fps=([0-9.]+) exactly as before. Most ticks repeat
+  // the previous value, so only allocate a string when the display changes.
+  void PublishFps(string line){
+   int pos=0;
+   while((pos=line.IndexOf("fps=",pos,StringComparison.Ordinal))>=0){
+    int start=pos+4;
+    pos=start;
+    while(pos<line.Length&&((line[pos]>='0'&&line[pos]<='9')||line[pos]=='.'))pos++;
+    int length=pos-start;
+    if(length==0)continue;
+    if(last.Length!=length||String.CompareOrdinal(line,start,last,0,length)!=0){
+     last=line.Substring(start,length);
+     fps(last);
     }
+    return;
    }
   }
   public void Dispose(){

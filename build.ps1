@@ -2,7 +2,7 @@
 param([string] $AdlxRoot, [switch] $Test, [switch] $Package)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$version='1.1.4'
+$version='1.1.5'
 $edition=if($AdlxRoot){'local'}else{'win-x64'}
 $out=Join-Path $PSScriptRoot "artifacts\$edition"
 $obj=Join-Path $out 'obj'
@@ -29,7 +29,7 @@ try{
  if($Test){
   $info=(Get-Item -LiteralPath $exe).VersionInfo
   if($info.ProductVersion -cne $version){throw "Package version $version does not match executable $($info.ProductVersion)"}
-  & $compiler @flags /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/r:$exe" "/out:$out\PuckLabs.Tests.exe" Tests.cs CareerTests.cs InstallBundle.cs
+  & $compiler @flags /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/r:$exe" "/out:$out\PuckLabs.Tests.exe" Tests.cs CareerTests.cs SessionLogTests.cs SceneTests.cs InstallBundle.cs
   if($LASTEXITCODE -ne 0){throw 'Test build failed'}
   Push-Location -LiteralPath $obj
   try {

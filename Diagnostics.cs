@@ -43,7 +43,7 @@ partial class Launcher {
  }
  string diagnosis="";
  int diagDestination=3;
- bool offerCareer;
+ bool offerCareer,offerLight;
  static string Ms(double n){return n.ToString("0.#")+" ms";}
  static string GiB(double mb){return (mb/1024).ToString("0.0")+" GB";}
  static string HitchRow(int fps,SessionInfo.HitchCounts count){
@@ -77,11 +77,12 @@ partial class Launcher {
   string lowest=a.SceneMinWindows>0?"Min. scene 5 s   "+a.SceneMinFps.ToString("0.0")+" FPS":"";
   string changes=a.ChangeOver50>0?"Cambi > 50 ms   "+a.ChangeOver50:"";
   string timing="> 100 ms   "+a.ChangeOver100+"   ·   Picco   "+Ms(a.ChangePeak);
+  if(a.CutSummary!="")timing+="\n"+a.CutSummary;
   if(a.ChangeHitches.Any)timing+="\n"+WaitRow(a.ChangeHitches)+"\nOgni voce conta le attese oltre 25 ms. Lo stesso scatto può comparire in più voci.";
   const string shortHelp="Campioni interni di circa 1 s dopo la prima fase di gioco, inclusi cambi, menu e replay. Il minimo su un secondo mobile sullo schermo può essere più basso.";
   string shortMin=a.ShortSamples>0?"Min. 1 s   "+a.ShortMin.ToString("0.#")+" FPS":"";
   string shortLine=shortMin+"   @ "+a.ShortMinTime.ToString("0")+" s   ·   < 30 FPS   "+a.ShortBelow30+" / "+a.ShortSamples;
-  string minDetail=lowest==""?"":lowest+"   /   "+a.SceneMinWindows+" campioni\n"+minHelp;
+  string minDetail=lowest==""?"":lowest+"   /   "+a.SceneMinWindows+" campioni   ·   < 30 FPS   "+a.SceneBelow30+"\n"+minHelp;
   T("DSceneMin").Text=shortMin!=""?shortMin:lowest;
   T("DSceneMin").ToolTip=shortMin!=""?shortLine+"\n"+shortHelp+(minDetail==""?"":"\n\n"+minDetail):minDetail==""?null:minDetail;
   T("DSceneMin").Foreground=ColorOf((a.ShortBelow30>0||a.ChangeOver100>0||a.SceneMinWindows>0&&a.SceneMinFps<30)?"#FFB568":"#67F2D2");
@@ -114,7 +115,7 @@ partial class Launcher {
   if(a.TransitionPairs>0)T("DAggregate").ToolTip="Cambi di frequenza    ·    "+a.TransitionOver50+" > 50 ms    ·    "+Ms(a.TransitionPeak)+" max";
   else T("DAggregate").ToolTip=null;
   string heading="Come leggere questi dati",note="La media usa i tratti a ritmo di gioco dopo l’avvio. Esclude i cambi di frequenza. Gli FPS visualizzati dal PC e quelli ricevuti da Moonlight si misurano separatamente.";
-  diagDestination=3;offerCareer=false;
+  diagDestination=3;offerCareer=offerLight=false;
   if(!usable){heading=label;note="Scegli una sessione o avvia NHL. I dati compaiono quando il motore registra i primi campioni.";}
   else if(a.HasFault){
    heading=a.Issue!=""?a.Issue:"Uscita con codice "+a.ExitCode;
@@ -150,15 +151,20 @@ partial class Launcher {
    heading="Attività delle pipeline durante una pausa";
    note="Conserva la cache e ripeti la stessa partita a parità di impostazioni. Confronta gli intervalli oltre 50 ms durante il gioco.";
   }
-  if(a.Shown!=null&&a.Issue==""&&a.ExitCode=="0x00000000"&&!a.AccessViolation){
+  if(diagDestination!=4&&a.Shown!=null&&a.Issue==""&&a.ExitCode=="0x00000000"&&!a.AccessViolation){
    var pm=a.Shown;
    heading="PresentMon    ·    "+pm.fps.ToString("0.00")+" FPS visualizzati sul PC    ·    "+pm.action_s.ToString("0.0")+" s di azione";
    note="Oltre 50 ms    "+pm.over50+"    ·    P99    "+Ms(pm.p99_ms)+"    ·    Picco    "+Ms(pm.max_ms)+"    ·    Fotogrammi scartati    "+pm.dropped+"\nMisura locale più lunga associata al registro. Le statistiche del client si leggono in Moonlight.";
    diagDestination=3;
   }
+  if(diagDestination!=4&&a.Shown==null&&a.OfferLight(p,c)){
+   offerLight=true;diagDestination=0;
+   heading="Scatti ripetuti nel passaggio a 30 FPS";
+   note="Prova 2304 × 1296 interni con FSR 2 in 4K. Il pulsante prepara le impostazioni. Passa su Cambi > 50 ms per i dettagli.";
+  }
   T("DHeadline").ToolTip=a.TimingSource==""?null:a.TimingSource;
   T("DHeadline").Text=heading;T("DAdvice").Text=note;
-  B("DiagLink").Content=offerCareer?"Prova 4K Carriera":diagDestination==0?"Apri grafica":diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
+  B("DiagLink").Content=offerLight?"Prova al 60%":offerCareer?"Prova 4K Carriera":diagDestination==0?"Apri grafica":diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
   T("DRate").ToolTip="Media interna dopo il primo menu. Esclude avvio, menu e transizioni. Gli FPS ricevuti sul client vanno misurati in Moonlight.";
   T("DLate").ToolTip="Tempi a ritmo di gioco. Le finestre di circa 5 s sono abbinate entro 1 s. Il conteggio può essere parziale.";
   T("DRam").ToolTip="Il budget video è la memoria disponibile per NHL e varia con il carico degli altri programmi.";

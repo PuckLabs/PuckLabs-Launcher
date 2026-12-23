@@ -90,6 +90,7 @@ public class SessionInfo {
   string mode=Mode=="Fifo"||Mode=="FifoRelaxed"||Mode=="FifoLatestReady"||Mode=="Mailbox"||Mode=="Immediate"?Mode:"—";
   return "Profilo all’avvio   "+(ProfileUsed??"n.d.")+
    "\r\nDesktop all’avvio   "+SizeLabel(Desktop)+" @ "+DesktopHz+" Hz   Sorgente "+SizeLabel(SourceSize)+"   Immagine "+SizeLabel(FrameSize)+"   Finestra "+SizeLabel(WindowSize)+"   "+mode+
+   (CareerScale==null?"":"\r\nBe a Pro   ·   Scala richiesta   "+CareerScale)+
    (CareerNote==""?"":"\r\nBe a Pro   "+CareerNote)+
    (SceneSummary==""?"":"\r\n"+SceneSummary)+
    (Filters==""?"":"\r\n"+Filters)+
@@ -121,7 +122,45 @@ public class SessionInfo {
  public double TransitionPeak;
  // Requested rate 1 includes menus, the bench and replays, even when
  // presentation is unlocked. Do not label every such window as bench time.
- public int SceneMinWindows,ChangeOver50,ChangeOver100;
+ public int SceneMinWindows,SceneBelow30,ChangeOver50,ChangeOver100;
+ public sealed class CutStats {
+  public int Over50,Over100,WaitBursts;
+  public double Peak,PeakTime,PeakAge;
+  double lastBurst=-10;
+  internal void Add(double end,double ms,double age,double pipe,double read,double queue){
+   Over50++;
+   if(ms>Peak){Peak=ms;PeakTime=end;PeakAge=age;}
+   if(ms<=100)return;
+   Over100++;
+   // Group by the estimated change time. Several slow frames may belong
+   // to the same transition. Ignore compile stalls and repeated reports.
+   double start=end-age/1000;
+   if(start-lastBurst>=1&&pipe<=25&&(read>25||queue>25)){
+    lastBurst=start;WaitBursts++;
+   }
+  }
+  public string Summary(string direction){
+   return direction+"   > 50 ms   "+Over50+"   ·   > 100 ms   "+Over100+
+    (Over50==0?"":"   ·   "+Peak.ToString("0.#")+" ms @ "+PeakTime.ToString("0.00")+" s   (+"+PeakAge.ToString("0")+" ms)");
+  }
+ }
+ public readonly CutStats ToScene=new CutStats(),ToIce=new CutStats();
+ public string CutSummary {get{return ChangeOver50==0?"":ToScene.Summary("→ 30 FPS")+"\r\n"+ToIce.Summary(ProfileUsed!=null&&ProfileUsed.Contains(" 60 FPS ")?"→ 60 FPS":"→ rate 0");}}
+ public bool? SceneReview {get{
+  if(Truncated||HasFault||ExitCode!="0x00000000"||ScenesUnlocked||Reduced||Resizes!=0||Deficits!=0||
+     ProfileUsed!="Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0"||
+     UHDWindows!=Turns||UHDWindows<18||UHDSeconds<90)return null;
+  if(ToScene.WaitBursts>=3)return true;
+  // A run without enough timed changes cannot demonstrate recovery.
+  if(TransitionPairs<3)return null;
+  return false;
+ }}
+ public bool RepeatedSceneWaits {get{return SceneReview==true;}}
+ public bool OfferLight(Setup current,Card card){
+  return RepeatedSceneWaits&&Setup.OffersReplay4K(card)&&current.Height==2160&&current.Upscale=="FSR 2"&&
+   current.Ratio>Setup.CareerLightScale/100.0&&CareerScale!="60%"&&(Applied<0||Applied>0.9001);
+ }
+ public string CareerScale {get;private set;}
  public int ShortSamples,ShortBelow30;
  public double ShortMin,ShortMinTime;
  double lastShort=-1;
@@ -169,6 +208,7 @@ public class SessionInfo {
    menuBeforePlay=true;
    if(firstPlayEnd<0||end-ms/1000.0<firstPlayEnd-0.011)return;
    double fps=count*1000.0/ms;
+   if(fps<30)SceneBelow30++;
    if(SceneMinWindows++==0||fps<SceneMinFps)SceneMinFps=fps;
   }
  }
@@ -207,6 +247,7 @@ public class SessionInfo {
     lastChangeHitch=end;ChangeOver50++;
     if(dt>100)ChangeOver100++;
     ChangePeak=Math.Max(ChangePeak,dt);
+    (rate=="1"?ToScene:ToIce).Add(end,dt,age,pipe,read,queue);
     CountWaits(ChangeHitches,pipe,read,queue);
    }
   }
@@ -273,6 +314,8 @@ public class SessionInfo {
   ReadFault(line,this);
   if(line=="Launcher career=changed"||line=="Launcher career=unchanged"||line=="Launcher career=unknown")
    CareerStatus=line.Substring("Launcher career=".Length);
+  if(line=="Launcher career_scale=60")CareerScale="60%";
+  if(line=="Launcher career_scale=quality")CareerScale="66.7%";
   if(ProfileUsed==null&&ProfileRx.IsMatch(line))ProfileUsed=line.Substring("Launcher profile=".Length);
   if(line.IndexOf("000000000020d044",StringComparison.OrdinalIgnoreCase)>=0)seenLoadingSize=true;
   Match m;
@@ -286,7 +329,7 @@ public class SessionInfo {
   else if((m=RCASRx.Match(line)).Success)RCAS=Number(m.Groups[1]);
   else if(line.StartsWith("NHL27FSR version=1 status=fallback"))RCAS=-1;
   else if(line.StartsWith("NHL27FLIPRATE:")&&line.Contains("rate=0 -> 1")){
-   seenMenu=true;ScenesUnlocked=line.Contains("(flips at rate 0)");
+   seenMenu=true;ScenesUnlocked|=line.Contains("(flips at rate 0)");
    if(line=="NHL27FLIPRATE: handle=1 rate=0 -> 1"||line.StartsWith("NHL27FLIPRATE: handle=1 rate=0 -> 1 ",StringComparison.Ordinal))menuBeforePlay=true;
   }
   else if((m=Rate.Match(line)).Success){
