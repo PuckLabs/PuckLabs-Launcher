@@ -2,7 +2,7 @@
 param([string] $AdlxRoot, [switch] $Test, [switch] $Package)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$version='1.0.0-rc.4'
+$version='1.0.0-rc.5'
 $edition=if($AdlxRoot){'local'}else{'win-x64'}
 $out=Join-Path $PSScriptRoot "artifacts\$edition"
 $obj=Join-Path $out 'obj'
@@ -19,7 +19,7 @@ $ui=@('/r:System.Web.Extensions.dll','/r:System.IO.Compression.dll','/r:System.I
 $assets=@('archive-sizes.tsv','official.json','duy.json','hashes.tsv','duy.tsv','ranges.txt','cas-map.tsv','cas-extra.tsv','textures.tsv','ebx.tsv','crowd.tsv','mesh.tsv','images.tsv','Main.xaml','cas22.tsv','extra-crowd.tsv','languages.tsv')
 $resources=@("/resource:$out\hw.sha,hw.sha")
 foreach ($file in $assets){$resources+="/resource:$file,$file"}
-$source=@('Core.cs','Arena35.cs','GameFolder.cs','Preflight.cs','SessionLog.cs','DesktopMode.cs','Telemetry.cs','Archives.cs','Main.cs','Diagnostics.cs','Custom.cs','Benchmark.cs','BenchPanel.cs','Health.cs','Recovery.cs','TextureRecovery.cs','EbxRecovery.cs','CrowdRecovery.cs','MeshRecovery.cs','ImageRecovery.cs','Playable.cs','PkgImport.cs','PkgTool.cs','PkgPanel.cs','Cas22Repair.cs','ExtraCrowd.cs','UiLanguage.cs')
+$source=@('Core.cs','Arena35.cs','GameFolder.cs','Preflight.cs','SessionLog.cs','DesktopMode.cs','Telemetry.cs','Archives.cs','Main.cs','Diagnostics.cs','Custom.cs','Benchmark.cs','BenchPanel.cs','Health.cs','Recovery.cs','TextureRecovery.cs','EbxRecovery.cs','CrowdRecovery.cs','MeshRecovery.cs','ImageRecovery.cs','Playable.cs','PkgImport.cs','PkgTool.cs','PkgPanel.cs','Cas22Repair.cs','ExtraCrowd.cs','UiLanguage.cs','ReleaseFeed.cs','UpdatePackage.cs','InstallBundle.cs','Updater.cs','UpdateUI.cs')
 Push-Location -LiteralPath $PSScriptRoot
 try{
  & $compiler @flags @ui @resources /target:winexe "/out:$exe" @source
@@ -27,7 +27,7 @@ try{
  & $compiler @flags "/r:$exe" "/out:$out\PuckLabs.Audit.exe" Audit.cs
  if($LASTEXITCODE -ne 0){throw 'CLI build failed'}
  if($Test){
-  & $compiler @flags "/r:$exe" "/out:$out\PuckLabs.Tests.exe" Tests.cs
+  & $compiler @flags /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/r:$exe" "/out:$out\PuckLabs.Tests.exe" Tests.cs InstallBundle.cs
   if($LASTEXITCODE -ne 0){throw 'Test build failed'}
   Push-Location -LiteralPath $obj
   try {

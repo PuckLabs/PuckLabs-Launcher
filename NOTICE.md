@@ -1,6 +1,12 @@
 # Note tecniche e dipendenze
 
-PuckLabs è un launcher indipendente. La numerazione 1.0.0-rc.4 riguarda esclusivamente il launcher. Il controllo della copia locale riconosce l’identificativo `PPSA34063` con versione `01.003.001`. Altre versioni richiedono indici e verifiche dedicati.
+PuckLabs è un launcher indipendente. La numerazione 1.0.0-rc.5 riguarda esclusivamente il launcher. Il controllo della copia locale riconosce l’identificativo `PPSA34063` con versione `01.003.001`. Altre versioni richiedono indici e verifiche dedicati.
+
+## Pubblicare un aggiornamento
+
+Un commit da solo non attiva gli aggiornamenti. Compila con `.\build.ps1 -Test -Package`, crea una release nel repository PuckLabs/PuckLabs-Launcher con tag `vX.Y.Z` o `vX.Y.Z-rc.N`, allega lo ZIP `PuckLabs-X.Y.Z-win-x64.zip` o `PuckLabs-X.Y.Z-rc.N-win-x64.zip` e il corrispondente file `.sha256`. Per le RC seleziona *Pre-release*. Una versione stabile riceve solo versioni stabili. Una RC può passare alla versione stabile. Le bozze sono escluse.
+
+Il controllo legge le ultime 30 release pubbliche via HTTPS senza credenziali e comunica la versione corrente nello User-Agent. Non invia percorsi, profili hardware o salvataggi. Confronta dimensione e digest SHA-256 forniti dall’API GitHub con lo ZIP, poi controlla l’elenco dei sei file, le impronte interne e la versione del launcher. Il file `.sha256` è fornito per il controllo manuale. Queste verifiche dipendono dalla sicurezza del repository e di GitHub. Non equivalgono a una firma indipendente dell’autore.
 
 ## Componenti esterni
 

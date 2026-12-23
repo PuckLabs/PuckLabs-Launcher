@@ -1,4 +1,4 @@
-PuckLabs / NHL 27 · 1.0.0-rc.4	PuckLabs / NHL 27 · 1.0.0-rc.4	PuckLabs / NHL 27 · 1.0.0-rc.4
+PuckLabs / NHL 27 · 1.0.0-rc.5	PuckLabs / NHL 27 · 1.0.0-rc.5	PuckLabs / NHL 27 · 1.0.0-rc.5
 Puck	Puck	Puck
 Labs	Labs	Labs
 Grafica	Graphics	Grafik
@@ -15,7 +15,7 @@ Lingua / Language / Sprache	Language / Sprache / Lingua	Sprache / Lingua / Langu
 Profilo 1 ▾	Profile 1 ▾	Profil 1 ▾
 Scegli uno dei tre profili memorizzati su questo PC	Choose one of the three profiles saved on this PC.	Wähle eines der drei auf diesem PC gespeicherten Profile aus.
 Salva	Save	Speichern
-PUCKLABS / INTEGRITÀ · 1.0 RC 3	PUCKLABS / INTEGRITY · 1.0 RC 3	PUCKLABS / PRÜFUNG · 1.0 RC 3
+PUCKLABS / INTEGRITÀ	PUCKLABS / INTEGRITY	PUCKLABS / PRÜFUNG
 Archivi di gioco	Game archives	Spielarchive
 Importa PKG	Import PKG	PKG importieren
 Copia esito	Copy results	Ergebnis kopieren
@@ -102,6 +102,22 @@ Consiglio	Tip	Tipp
 Controlla il sistema	Check system	System prüfen
 CONFIGURAZIONE	SETUP	EINRICHTUNG
 Il tuo PC	Your PC	Dein PC
+Controlla aggiornamenti	Check for updates	Nach Updates suchen
+Cerca su GitHub e installa la nuova versione, se disponibile. PuckLabs si riavvierà.	Check GitHub and install a new version if available. PuckLabs will restart.	Auf GitHub nach Updates suchen und eine verfügbare neue Version installieren. PuckLabs startet dann neu.
+Aggiorna automaticamente all’avvio	Update automatically at startup	Beim Start automatisch aktualisieren
+All’avvio PuckLabs scarica e installa gli aggiornamenti del launcher da GitHub e si riavvia.	At startup, PuckLabs downloads and installs launcher updates from GitHub and restarts.	Beim Start lädt PuckLabs verfügbare Launcher-Updates von GitHub herunter, installiert sie und startet neu.
+Aggiornamenti automatici attivi.	Automatic updates are on.	Automatische Updates sind aktiviert.
+Aggiornamenti automatici disattivati.	Automatic updates are off.	Automatische Updates sind deaktiviert.
+Impossibile salvare la preferenza di aggiornamento.	Could not save your update preference.	Die Update-Einstellung konnte nicht gespeichert werden.
+PuckLabs aggiornato.	PuckLabs updated successfully.	PuckLabs wurde aktualisiert.
+Aggiornamento non riuscito. Riprova da Sistema.	Update failed. Try again from System.	Update fehlgeschlagen. Versuche es unter „System“ erneut.
+Salva il profilo prima di aggiornare PuckLabs.	Save your profile before updating PuckLabs.	Speichere dein Profil, bevor du PuckLabs aktualisierst.
+Chiudi il gioco prima di aggiornare PuckLabs.	Close the game before updating PuckLabs.	Schließe das Spiel, bevor du PuckLabs aktualisierst.
+Ricerca di aggiornamenti su GitHub…	Checking GitHub for updates…	Auf GitHub wird nach Updates gesucht…
+PuckLabs è già aggiornato.	PuckLabs is up to date.	PuckLabs ist auf dem neuesten Stand.
+Download e verifica. PuckLabs si riavvierà automaticamente.	Downloading and verifying the update. PuckLabs will restart automatically.	Update wird heruntergeladen und geprüft. PuckLabs startet automatisch neu.
+Aggiornamento non avviato. Riprova da Sistema.	The update could not start. Try again from System.	Das Update konnte nicht gestartet werden. Versuche es unter „System“ erneut.
+Controllo non riuscito. Riprova più tardi.	Could not check for updates. Try again later.	Updates konnten nicht geprüft werden. Versuche es später erneut.
 Rileva di nuovo	Detect again	Neu erkennen
 Hardware	Hardware	Hardware
 Driver ufficiali	Official drivers	Offizielle Treiber

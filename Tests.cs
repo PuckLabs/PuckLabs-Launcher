@@ -37,6 +37,39 @@ class TestBench{
  static Card GPU(string gpu,string size="3840|2160|120",int ram=32508){
   return Card.Parse("SYS|i9|"+ram+"|"+size+"|1\nGPU|"+gpu);
  }
+ static void InstallTests(string root){
+  string target=Path.Combine(root,"installed");
+  string current=ReleaseFeed.Current;
+  Action<string,string> bundle=(folder,label)=>{
+   Directory.CreateDirectory(folder);
+   string[] files={"PuckLabs.exe","Hardware.exe","PuckLabs.Audit.exe","README.md","NOTICE.md"};
+   foreach(string item in files){
+    string file=Path.Combine(folder,item);
+    if(item=="PuckLabs.exe")File.Copy(typeof(ReleaseFeed).Assembly.Location,file);
+    else File.WriteAllText(file,label+" "+item);
+   }
+   File.WriteAllLines(Path.Combine(folder,"SHA256SUMS.txt"),
+    files.Select(item=>Core.Hash(Path.Combine(folder,item))+"  "+item),System.Text.Encoding.ASCII);
+  };
+  bundle(target,"old");
+  string keep=Path.Combine(target,"PuckLabs.local.ini"),notice=Path.Combine(target,"NOTICE.md");
+  File.WriteAllText(keep,"untouched");
+  foreach(bool locked in new[]{true,false}){
+   string work=Path.Combine(target,".pucklabs-"+Guid.NewGuid().ToString("N"));
+   string incoming=Path.Combine(work,"new");
+   bundle(incoming,"new");
+   bool failed=false;
+   using(var handle=locked?File.Open(Path.Combine(target,"PuckLabs.exe"),FileMode.Open,FileAccess.Read,FileShare.Read):null){
+    try{InstallBundle.Apply(target,incoming,current,current);}
+    catch(IOException){failed=true;}
+   }
+   Check(failed==locked,"replacement result");
+   UpdatePackage.Verify(target,current);
+   Check(File.ReadAllText(notice)==(locked?"old":"new")+" NOTICE.md","bundle rollback or commit");
+   Check(File.Exists(Path.Combine(work,"old","NOTICE.md"))==locked,"backup retained only after failure");
+   Check(File.ReadAllText(keep)=="untouched","unrelated configuration preserved");
+  }
+ }
  public static int Main(string[] args){
   try{
    string storage=Path.Combine(Environment.CurrentDirectory,"bench-"+Guid.NewGuid().ToString("N"));
@@ -335,6 +368,80 @@ class TestBench{
       if(higher1080.State.Level==5)break;
      }
      Check(higher1080.State.Level==5&&higher1080.Target(source1080).Upscale=="FSR 2","native FHD higher ladder keeps quality step");
+    }
+   }
+   {
+    // Synthetic public GitHub responses. Neither selection nor rejection uses the network.
+    const string releaseBase="https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/";
+    string feedHash=new string('a',64);
+    Func<string,string> feedRow=releaseVersion=>{
+     string archiveName="PuckLabs-"+releaseVersion+"-win-x64.zip";
+     return "{\"id\":4294967300,\"tag_name\":\"v"+releaseVersion+"\",\"draft\":false,\"prerelease\":"+
+      (releaseVersion.Contains("-rc.")?"true":"false")+",\"assets\":[{\"name\":\""+archiveName+".sha256\"},"+
+      "{\"id\":4294967301,\"name\":\""+archiveName+"\",\"state\":\"uploaded\",\"size\":336305,"+
+      "\"digest\":\"sha256:"+feedHash.ToUpperInvariant()+"\",\"browser_download_url\":\""+releaseBase+
+      "v"+releaseVersion+"/"+archiveName+"\"}]}";
+    };
+    string rc10=feedRow("1.0.0-rc.10"),rc9=feedRow("1.0.0-rc.9"),stable=feedRow("1.0.0");
+    string draft=feedRow("9.0.0").Replace("\"draft\":false","\"draft\":true");
+    string publicFeed="["+draft+","+rc10+","+feedRow("2.0.0-beta.1")+","+rc9+"]";
+    var offer=ReleaseFeed.Select(publicFeed,"1.0.0-rc.8");
+    Check(offer!=null&&offer.Version=="1.0.0-rc.10"&&offer.Hash==feedHash&&offer.Size==336305&&
+     offer.Url==releaseBase+"v1.0.0-rc.10/PuckLabs-1.0.0-rc.10-win-x64.zip","public GitHub IDs and exact asset");
+    Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.9").Version=="1.0.0-rc.10","RC 10 follows RC 9");
+    Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.10")==null,"same or older RC ignored");
+    Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
+    string mixedFeed="["+feedRow("2.0.0-rc.1")+","+feedRow("1.1.0")+","+stable+"]";
+    Check(ReleaseFeed.Select(mixedFeed,"1.0.0").Version=="1.1.0","stable channel skips future RC");
+    Check(ReleaseFeed.Select(mixedFeed,"1.1.0")==null,"stable channel ignores RC-only update");
+    Check(ReleaseFeed.Select(mixedFeed,"1.0.0-rc.9").Version=="2.0.0-rc.1","RC channel follows highest eligible version");
+    Check(ReleaseFeed.Select("["+draft+","+feedRow("1.0.0-rc.011")+","+feedRow("4.0.0-beta.2")+"]","1.0.0-rc.9")==null,"skip drafts and invalid tags");
+    foreach(string malformed in new[]{
+     rc10.Replace("https://","http://"),rc10.Replace("github.com/","github.com.invalid/"),
+     rc10.Replace("/PuckLabs/","/AnotherOwner/"),rc10.Replace("/PuckLabs-Launcher/","/Other/"),
+     rc10.Replace("/download/v1.0.0-rc.10/","/download/v1.0.0-rc.9/"),
+     rc10.Replace("win-x64.zip\"}","win-x64.zip?other=1\"}"),
+     rc10.Replace("sha256:","sha1:"),rc10.Replace(feedHash.ToUpperInvariant(),"FFFF"),
+     rc10.Replace("-win-x64.zip","-win-arm64.zip"),rc10.Replace("uploaded","starter"),
+     rc10.Replace("336305","1"),rc10.Replace("336305","999999999"),
+     rc10.Replace("\"prerelease\":true","\"prerelease\":false"),rc10+","+rc10}){
+     bool refused=false;
+     try{ReleaseFeed.Select("["+rc9+","+malformed+"]","1.0.0-rc.8");}
+     catch(InvalidDataException){refused=true;}
+     Check(refused,"reject invalid release metadata without falling back to an older RC");
+    }
+
+    // Six inert entries per archive to exercise validation beyond the entry count.
+    string updateHome=Path.Combine(storage,"updates");
+    Directory.CreateDirectory(updateHome);
+    InstallTests(updateHome);
+    string marker=Path.Combine(updateHome,"outside.md");
+    File.WriteAllText(marker,"keep");
+    string[] packageNames={"PuckLabs.exe","Hardware.exe","PuckLabs.Audit.exe","README.md","NOTICE.md"};
+    string badManifest=String.Join("\n",packageNames.Select(entryName=>new string('0',64)+"  "+entryName));
+    foreach(string kind in new[]{"traversal","duplicate","broken","outer-hash","inner-hash","existing"}){
+     string fixtureZip=Path.Combine(updateHome,kind+".zip"),targetDir=Path.Combine(updateHome,kind);
+     if(kind=="broken")File.WriteAllText(fixtureZip,"invalid ZIP");
+     else using(var fixtureArchive=System.IO.Compression.ZipFile.Open(fixtureZip,System.IO.Compression.ZipArchiveMode.Create)){
+      foreach(string entryName in packageNames.Concat(new[]{"SHA256SUMS.txt"})){
+       string actual=entryName;
+       if(entryName=="README.md"&&kind=="traversal")actual="../outside.md";
+       if(entryName=="README.md"&&kind=="duplicate")actual="Hardware.exe";
+       using(var writer=new StreamWriter(fixtureArchive.CreateEntry(actual).Open(),System.Text.Encoding.ASCII))
+        writer.Write(entryName=="SHA256SUMS.txt"?badManifest:"fixture");
+      }
+     }
+     string existing=Path.Combine(targetDir,"PuckLabs.exe");
+     if(kind=="existing"){Directory.CreateDirectory(targetDir);File.WriteAllText(existing,"previous");}
+     string actualHash=Core.Hash(fixtureZip);
+     string failure="";
+     try{UpdatePackage.Extract(fixtureZip,targetDir,"1.0.0-rc.10",kind=="outer-hash"?new string('0',64):actualHash);}
+     catch(InvalidDataException err){failure=err.Message;}
+     Check(failure!=""&&(!kind.EndsWith("-hash")||failure.Contains("SHA-256")),"reject update ZIP "+kind);
+     Check(kind=="existing"?File.ReadAllText(existing)=="previous"&&Directory.GetFileSystemEntries(targetDir).Length==1:
+      !Directory.Exists(targetDir)&&!File.Exists(targetDir),"no update overwrite or publication "+kind);
+     Check(Core.Hash(fixtureZip)==actualHash&&File.ReadAllText(marker)=="keep"&&
+      Directory.GetFileSystemEntries(updateHome,".pl-*").Length==0,"update remains contained and removes staging "+kind);
     }
    }
    Console.WriteLine("OK "+n+" checks");return 0;

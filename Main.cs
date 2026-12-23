@@ -22,7 +22,7 @@ partial class Launcher {
  int profile=1,selected=0,page=0;
  bool rendering=false,busy=false,running=false,changed=false;
  int generation=0;
- bool streamPreset,directRequested;
+ bool streamPreset,directRequested,checkOnLaunch;
  string chosenLog="";
  int logVersion;
  const string Latest="Ultima sessione";
@@ -348,6 +348,7 @@ partial class Launcher {
     else {Prepare(true,true);return;}
    }
    if(c.Radeon)CheckAmd(c);
+   if(checkOnLaunch){checkOnLaunch=false;StartupUpdate();}
   }catch(Exception e){Lock(false);Error(e);B("Play").IsEnabled=false;Go(1);}
  }
  void Load(){chosenLog="";p=Core.Read(c,profile);selected=File.Exists(Core.Profile(c,profile))?-1:profile==1?0:profile;changed=false;BeginPlan(!streamPreset);Draw();}
@@ -469,6 +470,7 @@ partial class Launcher {
  void ShowFolder(string path){if(Directory.Exists(path))Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}
  void OpenUrl(string url){Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}
  void Bind(){
+  BindUpdate();
   for(int z=0;z<tabs.Length;z++){int i=z;On(tabs[i],()=>Go(i));}
   for(int z=0;z<5;z++){int i=z;On("P"+i,()=>Preset(i));}
   foreach(var z in new[]{1,2,3,5,6,7}){int i=z;On("Opt"+i,()=>Pick(i));B("Opt"+i).MouseEnter+=(o,e)=>Hint(i);}
@@ -509,6 +511,7 @@ partial class Launcher {
  }
  public void Run(bool self,bool stream,bool direct){
   streamPreset=stream||direct;directRequested=direct;
+  checkOnLaunch=!self&&!streamPreset;
   var app=new Application();
   w=(Window)XamlReader.Parse(Core.Resource("Main.xaml"));
   w.Width=Math.Min(w.Width,SystemParameters.WorkArea.Width-10);
@@ -522,6 +525,7 @@ partial class Launcher {
      Preset(z);p.Check(c);
      foreach(var code in new[]{"IT","EN","DE"}){
       ChangeLanguage(code,false);
+      if(B("UpdateCheck").Content.ToString()!=UiLanguage.Tr("Controlla aggiornamenti")||Get<CheckBox>("AutoUpdate").Content.ToString()!=UiLanguage.Tr("Aggiorna automaticamente all’avvio"))throw new Exception("Update UI "+code);
       if(B("Graph").Content.ToString()!=UiLanguage.Tr("Grafica")||!B("Language").Content.ToString().StartsWith(code))throw new Exception("UI "+code);
       for(int i=0;i<tabs.Length;i++){Go(i);w.Measure(new Size(1050,754));w.Arrange(new Rect(0,0,1050,754));w.UpdateLayout();}
      }
@@ -533,6 +537,8 @@ partial class Launcher {
   w.Loaded+=(o,e)=>Detect();app.Run(w);
  }
  [STAThread] public static int Main(string[] args){
+  if(args.Length>0&&args[0]=="--apply-release")return Updater.Install(args);
+  if(args.Length==1&&(args[0]=="--updated"||args[0]=="--update-failed"))Updater.Finish();
   bool self=args.Length==1&&args[0]=="--controllo-ui";
   try{new Launcher().Run(self,args.Length==1&&args[0]=="--apollo-4k",args.Length==1&&args[0]=="--apollo-4k-play");return 0;}catch(Exception ex){
    if(self)File.WriteAllText(Path.Combine(Environment.CurrentDirectory,"ui-error.txt"),ex.ToString());

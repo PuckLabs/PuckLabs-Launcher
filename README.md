@@ -2,13 +2,21 @@
 
 Launcher indipendente per Windows x64 dedicato a «Gioco di hockey conosciuto 2027». Profili grafici automatici, benchmark sul ghiaccio, controllo dei file e diagnostica per lo streaming.
 
-**1.0.0-rc.4** · Versione di prova per Windows · Italiano · English · Deutsch
+**1.0.0-rc.5** · Versione di prova per Windows · Italiano · English · Deutsch
 
 PuckLabs rileva l’hardware e propone un profilo per puntare a 60 FPS. Dopo una partita usa le misure raccolte sul ghiaccio per regolare la qualità al successivo avvio. Il risultato dipende dal PC, dai driver, dai file disponibili e dall’arena scelta.
 
+## Aggiornamenti automatici
+
+Scarica lo [ZIP Windows x64 della RC5](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.0.0-rc.5/PuckLabs-1.0.0-rc.5-win-x64.zip) ed estrai tutti e sei i file in una cartella locale scrivibile. Chi usa la RC4 o una versione precedente deve fare questo passaggio una volta. Conserva nella stessa cartella anche `SHA256SUMS.txt`, `README.md` e `NOTICE.md`.
+
+Da RC5, all’avvio normale PuckLabs controlla le [release pubblicate su GitHub](https://github.com/PuckLabs/PuckLabs-Launcher/releases), scarica il pacchetto compatibile più recente e si riavvia da solo. In **Sistema** puoi disattivare **Aggiorna automaticamente all’avvio** o usare **Controlla aggiornamenti** per cercare e installare subito una nuova versione. Il controllo automatico salta l’avvio da Apollo. Se il gioco è aperto o il profilo ha modifiche in sospeso, chiudi il gioco, salva il profilo e riprova da Sistema.
+
+L’aggiornamento riguarda i sei file del launcher. Gioco, salvataggi, profili, motori e configurazioni locali restano separati. PuckLabs controlla lo ZIP e il suo contenuto, prova ad aprire l’interfaccia fuori schermo e conserva i file precedenti durante la sostituzione. Se la verifica finale riesce rimuove le copie precedenti. In caso di errore tenta il ripristino. Se il launcher non riparte, conserva la sottocartella `old` in `.pucklabs-…` e scarica di nuovo lo ZIP completo in una cartella vuota.
+
 ## Se hai già una cartella di gioco
 
-Estrai la versione nuova in una cartella a parte. Avvia `PuckLabs.exe`, apri **Integrità** e controlla la cartella selezionata. Con **Salva** il launcher ricorda la copia locale anche passando da un monitor a un display Apollo o a una nuova cartella del launcher. Un profilo già configurato mantiene la propria cartella valida. Con i vecchi profili, il recupero automatico del percorso richiede una scelta univoca. Le opzioni grafiche restano separate per profilo e display. La scelta della cartella resta sul PC, in `%LOCALAPPDATA%\PuckLabs\ultimo-gioco.txt`.
+Avvia `PuckLabs.exe`, apri **Integrità** e controlla la cartella selezionata. Con **Salva** il launcher ricorda la copia locale anche passando da un monitor a un display Apollo o a una nuova cartella del launcher. Un profilo già configurato mantiene la propria cartella valida. Con i vecchi profili, il recupero automatico del percorso richiede una scelta univoca. Le opzioni grafiche restano separate per profilo e display. La scelta della cartella resta sul PC, in `%LOCALAPPDATA%\PuckLabs\ultimo-gioco.txt`.
 
 Premendo **Gioca**, il launcher verifica le intestazioni di quattro moduli e le dimensioni minime dei 252 CAS comuni. Se mancano file o un archivio è troppo corto, indica il primo problema e ferma l’avvio prima di preparare il motore. I pacchetti linguistici e il contenuto interno degli archivi richiedono verifiche separate.
 
@@ -96,7 +104,7 @@ Installa Visual Studio Build Tools con gli strumenti desktop C++ x64 e Windows S
 .\build.ps1 -Test -Package
 ```
 
-La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.0.0-rc.4-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
+La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.0.0-rc.5-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
 
 ### Controllo da terminale
 
