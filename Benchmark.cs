@@ -10,7 +10,7 @@ using System.Security.Cryptography;
 
 namespace Rink {
 public sealed class BenchResult {
- public int Windows,Warm,Skipped,Slow,Soft,Paired,Uneven,Over50,Frames,Level;
+ public int Windows,Warm,Skipped,Slow,Soft,Paired,Uneven,WithLongFrame,Over50,Frames,Level;
  public double Seconds,Worst,Peak;
  public bool Format,Failed,Native1080;
  public double[] Recent=new double[0];
@@ -23,7 +23,10 @@ public sealed class BenchResult {
  }}
  public bool Low {get{return Enough&&(Sustained||(Fps<59.3&&(Slow*4>=Windows||Soft*3>=Windows))||
     (Paired*5>=Windows*4&&((Uneven*3>=Paired&&Fps<59.6)||(Uneven*2>=Paired&&Over50*2>=Paired))));}}
- public bool Strong {get{return Enough&&!Low&&Seconds>=90&&Paired*5>=Windows*4&&Fps>=59.65&&Soft*10<=Windows&&Uneven*10<=Paired&&Over50*5<=Paired;}}
+ // A mean of 60 can hide recurring two-frame gaps. Hold the current
+ // quality when more than one in four timed intervals has such a gap.
+ // A single burst does not justify reducing resolution.
+ public bool Strong {get{return WithLongFrame*4<=Paired&&Enough&&!Low&&Seconds>=90&&Paired*5>=Windows*4&&Fps>=59.65&&Soft*10<=Windows&&Uneven*10<=Paired&&Over50*5<=Paired;}}
  public BenchResult Copy(){return (BenchResult)MemberwiseClone();}
 }
 public sealed class BenchRun {
@@ -46,7 +49,7 @@ public sealed class BenchRun {
   if(stamp<0||frame<0||Math.Abs(stamp-frame)>1)return;
   if(pairedPlay){
    data.Paired++;data.Peak=Math.Max(data.Peak,peak);
-   data.Over50+=slow50;if(slow34>=4)data.Uneven++;
+   data.Over50+=slow50;if(slow34>0)data.WithLongFrame++;if(slow34>=4)data.Uneven++;
   }
   stamp=frame=-100;
  }
@@ -67,6 +70,7 @@ public sealed class BenchRun {
   }else if((m=Surface.Match(line)).Success){
    string dims=m.Groups[1].Value+"x"+m.Groups[2].Value;
    bool ok=N(m,3)==cfg.Width&&N(m,4)==cfg.Height&&N(m,1)>=cfg.Width&&N(m,2)>=cfg.Height&&N(m,5)>=cfg.Width&&N(m,6)>=cfg.Height;
+   if(cfg.Height==2160&&dims=="7680x2160")ok=ok&&SessionInfo.IsCenteredUhd(line);
    if(seen!=""&&(seen!=dims||ok!=format))change=true;
    seen=dims;format=ok;
   }else if((m=Times.Match(line)).Success){
@@ -141,6 +145,11 @@ public sealed class BenchPlan {
     var d=new JavaScriptSerializer().Deserialize<BenchState>(File.ReadAllText(FileName));
     if(d!=null&&d.Version==1&&d.Level>=0&&d.Level<=6&&d.Good>=0&&d.Good<=2&&d.Cooldown>=0&&d.Cooldown<=3&&
        (d.Last==null||(d.Last.Level>=0&&d.Last.Level<=6&&d.Last.Recent!=null&&d.Last.Recent.Length<=36&&d.Last.Enough))){
+     // A previous build may have cached QHD before recognising the
+     // ultrawide UHD mode. Only reconsider an unmeasured, automatic default.
+     if(Top<=1&&d.Level==3&&d.Enabled&&d.Last==null&&d.Cooldown==0&&d.Good==0&&
+        String.IsNullOrEmpty(d.Decision)&&String.IsNullOrEmpty(d.Stamp)&&
+        c.W>=3840&&c.H==1440&&c.Hz>=59)d.Level=Top;
      if(d.Level<Top||d.Level>=3&&d.Level<5&&!Qhd())d.Level=Top;
      d.Native1080=d.Native1080&&CanNative&&d.Level==5;
      State=d;

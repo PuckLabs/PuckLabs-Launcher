@@ -14,6 +14,12 @@ public class SessionInfo {
  public Timing Shown;
  public string TimingSource="";
  public int Samples,Turns,Over50,Paired,ActionOver50,MemSamples,Deficits,Resizes,Startup,Mixed,Other;
+ public sealed class ActionSample {
+  public double End,Duration,Fps,Peak;
+  public int Over50=-1;
+ }
+ public readonly Queue<ActionSample> RecentAction=new Queue<ActionSample>();
+ ActionSample pending;
  public readonly Queue<double> Recent=new Queue<double>();
  public bool Truncated,Reduced,BrokenResource,AccessViolation;
  public bool DeviceLost {get;private set;}
@@ -41,6 +47,7 @@ public class SessionInfo {
   string mode=Mode=="Fifo"||Mode=="FifoRelaxed"||Mode=="FifoLatestReady"||Mode=="Mailbox"||Mode=="Immediate"?Mode:"—";
   return "Profilo all’avvio   "+(ProfileUsed??"n.d.")+
    "\r\nDesktop all’avvio   "+SizeLabel(Desktop)+" @ "+DesktopHz+" Hz   Sorgente "+SizeLabel(SourceSize)+"   Immagine "+SizeLabel(FrameSize)+"   Finestra "+SizeLabel(WindowSize)+"   "+mode+
+   (XessPresented&&XessFormat!=null?"\r\n"+XessFormat:"")+
    "\r\nScala motore "+(Applied>0?Applied.ToString("0.####"):"—")+"   FPS interni "+(Seconds>0?(Frames/Seconds).ToString("0.00"):"—")+"   Azione "+Seconds.ToString("0.0")+" s";
  }}
  static readonly Regex DisplayRx=new Regex(@"^Launcher desktop=(\d{3,5}x\d{3,5}) hz=(\d{1,4})$");
@@ -48,6 +55,8 @@ public class SessionInfo {
  public int UHDWindows,SmallWindows,UnknownWindows;
  public double UHDFrames,UHDSeconds;
  bool changeInWindow;
+ public bool CenteredUhd {get; private set;}
+ internal static bool IsCenteredUhd(string line){return WideUhd.IsMatch(line);}
  static readonly Regex Swap=new Regex(@"^NHL27VIDEO: swapchain present mode (\w+) .*? (\d+x\d+)$");
  public double LastFps,Seconds,Frames,Total,Peak,ActionPeak,Compile,MaxVram,Used,Budget,Deficit,PipeMs,HitchMs,HitchTime;
  public int Stored=-1,Already,Built,Failed;
@@ -55,7 +64,13 @@ public class SessionInfo {
  bool seenMenu;
  double windowTime=-100,frameTime=-100,frameMax;
  int late;
- bool action;
+ bool action,transition;
+ public int TransitionPairs,TransitionOver50;
+ public double TransitionPeak;
+ public string XessFormat {get; private set;}
+ public bool XessPresented {get; private set;}
+ static readonly Regex XessCreated=new Regex(@"^NHL27XESS status=created provider=[0-9.]{1,16} render=(\d{3,5}x\d{3,5}) display=(\d{3,5}x\d{3,5}) quality=(UltraQualityPlus|UltraQuality|Quality|Balanced|Performance|UltraPerformance|AA)(?:\s|$)");
+ static readonly Regex WideUhd=new Regex(@"^NHL27PRESENT window=7680x2160 source=3840x2160 image=3840x2160\+1920\+0 mode=keep-aspect-bars(?:\s|$)");
  static readonly Regex Present=new Regex(@"^NHL27PRESENT window=(\d+x\d+) source=(\d+x\d+) image=(\d+x\d+)");
  static readonly Regex Upscaling=new Regex(@"^NHL27(FSR4|XESS|DLSS) status=(failed|presented|created|dispatched|unsupported|rejected)");
  static readonly Regex Source=new Regex(@" provider=(.{1,120}?) render=\d+x\d+ display=");
@@ -72,6 +87,8 @@ public class SessionInfo {
   // WHYSUM and FRAMETIME describe the same five seconds but may arrive in either order.
   if(windowTime<0||frameTime<0||Math.Abs(windowTime-frameTime)>1)return;
   if(action){Paired++;ActionPeak=Math.Max(ActionPeak,frameMax);ActionOver50+=late;}
+  if(pending!=null){pending.Peak=frameMax;pending.Over50=late;pending=null;}
+  if(transition){TransitionPairs++;TransitionPeak=Math.Max(TransitionPeak,frameMax);TransitionOver50+=late;}
   windowTime=frameTime=-100;
  }
  static readonly Regex ExitRx=new Regex(@"^Launcher exit=0[xX]([0-9A-Fa-f]{8})\s*$");
@@ -128,11 +145,18 @@ public class SessionInfo {
   else if((m=Rate.Match(line)).Success){
    windowTime=Number(m.Groups[1]);bool play=m.Groups[4].Value=="0",mixed=m.Groups[5].Value!="0";
    if(!play)seenMenu=true;
+   transition=seenMenu&&mixed&&Number(m.Groups[2])>0;
    action=seenMenu&&play&&!mixed&&Number(m.Groups[2])>0;
+   pending=null;
    if(action){
-    Seconds+=Number(m.Groups[2]);Frames+=Number(m.Groups[3]);Turns++;
+    double span=Number(m.Groups[2]);double count=Number(m.Groups[3]);
+    Seconds+=span;Frames+=count;Turns++;
+    // Use full action intervals, including stalls. Keep the time of each
+    // interval so bench time is not presented as continuous play.
+    pending=new ActionSample{End=windowTime,Duration=span,Fps=count/span};
+    RecentAction.Enqueue(pending);if(RecentAction.Count>60)RecentAction.Dequeue();
     if(changeInWindow||FrameSize=="")UnknownWindows++;
-    else if(FrameSize=="3840x2160"&&SourceSize=="3840x2160"&&WindowSize=="3840x2160"){UHDWindows++;UHDSeconds+=Number(m.Groups[2]);UHDFrames+=Number(m.Groups[3]);}
+    else if(FrameSize=="3840x2160"&&SourceSize=="3840x2160"&&(WindowSize=="3840x2160"||CenteredUhd)){UHDWindows++;UHDSeconds+=Number(m.Groups[2]);UHDFrames+=Number(m.Groups[3]);}
     else SmallWindows++;
    }
    else if(mixed)Mixed++;else if(!seenMenu)Startup++;else Other++;
@@ -151,16 +175,26 @@ public class SessionInfo {
   }else if((m=Pipeline.Match(line)).Success)Compile=Math.Max(Compile,Number(m.Groups[1]));
   else if((m=Swap.Match(line)).Success){
    Mode=m.Groups[1].Value;
-   if(WindowSize!=""&&WindowSize!=m.Groups[2].Value){changeInWindow=true;FrameSize="";SourceSize="";}
+   if(WindowSize!=""&&WindowSize!=m.Groups[2].Value){changeInWindow=true;CenteredUhd=false;FrameSize="";SourceSize="";}
    WindowSize=m.Groups[2].Value;
   }
   else if((m=Present.Match(line)).Success){
    string next="Sorgente "+m.Groups[2].Value+"  →  immagine "+m.Groups[3].Value+" nella finestra "+m.Groups[1].Value;
-   if(InitialRoute=="")InitialRoute=next;else if(Route!=next){Resizes++;changeInWindow=true;}
+   bool wide=IsCenteredUhd(line);
+   if(InitialRoute=="")InitialRoute=next;else if(Route!=next||CenteredUhd!=wide){Resizes++;changeInWindow=true;}
+   CenteredUhd=wide;
    WindowSize=m.Groups[1].Value;SourceSize=m.Groups[2].Value;FrameSize=m.Groups[3].Value;
    Route=next;Reduced=m.Groups[2].Value!=m.Groups[3].Value;
   }else if((m=Upscaling.Match(line)).Success){
    string name=m.Groups[1].Value.Replace("XESS","XeSS").Replace("FSR4","FSR"),status=m.Groups[2].Value;
+   if(name=="XeSS"){
+    if(status=="created"){
+     XessPresented=false;
+     var info=XessCreated.Match(line);
+     XessFormat=info.Success?"XeSS "+info.Groups[3].Value+"   "+info.Groups[1].Value+" → "+info.Groups[2].Value:null;
+    }else if(status=="presented")XessPresented=true;
+    else if(status!="dispatched")XessPresented=false;
+   }
    if(name=="FSR"&&status=="created"){var src=Source.Match(line);Provider=src.Success?src.Groups[1].Value:"";}
    if(status=="presented")Status=name+" ha presentato fotogrammi."+(name=="FSR"&&Provider!=""?" Provider "+Provider+".":"");
    else if(status=="failed"||status=="rejected"||status=="unsupported")Status=name+" non riuscito. Controlla il registro.";
@@ -173,7 +207,7 @@ public class SessionInfo {
  public string Surface {get{
   if(Turns==0)return HasFault?"Uscita prima di rilevare azione":"In attesa di azione";
   if(UHDWindows==0)return UnknownWindows==Turns?"Formato non rilevato":"Nessun tratto 4K confermato";
-  return (UHDWindows==Turns?"":"Parziale    ·    ")+UHDSeconds.ToString("0.#")+" s su superficie 4K    ·    "+(UHDFrames/UHDSeconds).ToString("0.00")+" FPS interni";
+  return (UHDWindows==Turns?"":"Parziale    ·    ")+UHDSeconds.ToString("0.#")+" s con immagine 4K    ·    "+(UHDFrames/UHDSeconds).ToString("0.00")+" FPS interni";
  }}
  public string Report {get{return Seconds>0?(Frames/Seconds).ToString("0.0")+" FPS interni   ·   "+Seconds.ToString("0")+" s a ritmo di gioco":Samples>0?(Total/Samples).ToString("0.0")+" FPS interni   ·   "+Samples+" campioni, inclusi i menu":"Dati FPS non disponibili";}}
  public string Detail { get {

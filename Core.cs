@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.1.0")]
+[assembly: AssemblyInformationalVersion("1.1.1")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -132,10 +132,11 @@ public class Setup {
   if(value==2160&&Upscale=="Nativo"){SetUpscale(card.RTX?"DLSS":"FSR 2");Quality=0;}
   if(ScalePct>MaxPct)ScalePct=MaxPct;
  }
+ public bool SupportsFifo(){return Upscale=="FSR 2"||Upscale=="XeSS";}
  public void SetUpscale(string value){
   Upscale=value;
   if(value!="DLSS")Gen=0;
-  if(value!="FSR 2")Fifo=false;
+  if(!SupportsFifo())Fifo=false;
   if(value=="Nativo"||Duy)ScalePct=0;
   if(Duy){DeferLateFlip=false;PrebuildSeconds=60;}
  }
@@ -172,7 +173,7 @@ public class Setup {
   if(!new[]{"Nativo","FSR 2","FSR 4","XeSS","DLSS"}.Contains(Upscale))throw new Exception("Tecnologia non disponibile.");
   if(ScalePct!=0&&(ScalePct<50||ScalePct>MaxPct||Upscale=="Nativo"||Duy))throw new Exception("Scala personalizzata fuori intervallo.");
   if(!new[]{15,30,60}.Contains(PrebuildSeconds)||Duy&&(PrebuildSeconds!=60||DeferLateFlip))throw new Exception("Opzioni di presentazione non valide per questa build.");
-  if(Fifo&&(Fps!=60||Upscale!="FSR 2"||Gen>0))throw new Exception("La sincronizzazione FIFO è disponibile con FSR 2 e 60 FPS.");
+  if(Fifo&&(Fps!=60||!SupportsFifo()||Gen>0))throw new Exception("La sincronizzazione FIFO è disponibile a 60 FPS con FSR 2 o XeSS.");
   if(TemporaryUhd&&(!Full||Height!=2160||Exact))throw new Exception("Il desktop 4K temporaneo richiede il profilo 4K a schermo intero.");
   if(Upscale=="Nativo"&&Height==2160)throw new Exception("Per il 4K scegli un upscaler. Il rendering interno arriva a 1440p.");
   if(Duy&&!c.Fsr4)throw new Exception("FSR 4 richiede una Radeon supportata e driver compatibili.");
@@ -476,7 +477,7 @@ public static class Core {
   progress("Scarico "+p.Engine+" per "+p.Upscale+" da GitHub…");
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.1.0";req.Timeout=60000;req.ReadWriteTimeout=60000;
+   var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/1.1.1";req.Timeout=60000;req.ReadWriteTimeout=60000;
    using(var resp=(HttpWebResponse)req.GetResponse()){
     string host=resp.ResponseUri.Host.ToLowerInvariant();
     if(resp.ResponseUri.Scheme!="https"||(host!="github.com"&&!host.EndsWith(".githubusercontent.com")))throw new IOException("Origine del pacchetto non valida.");

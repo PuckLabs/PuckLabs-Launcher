@@ -37,6 +37,87 @@ class TestBench{
  static Card GPU(string gpu,string size="3840|2160|120",int ram=32508){
   return Card.Parse("SYS|i9|"+ram+"|"+size+"|1\nGPU|"+gpu);
  }
+ static void WideTests(){
+  int wide=DesktopMode.PreferWidth(0,7680,2160,240,32,240);
+  Check(wide==7680,"32:9 desktop at unchanged refresh");
+  Check(DesktopMode.PreferWidth(wide,3840,2160,240,32,240)==3840&&DesktopMode.PreferWidth(3840,7680,2160,240,32,240)==3840,"prefer standard UHD in either order");
+  Check(DesktopMode.PreferWidth(0,7680,2160,120,32,240)==0&&DesktopMode.PreferWidth(0,7680,2160,240,16,240)==0,"keep Hz and color depth");
+  Check(DesktopMode.PreferWidth(0,5120,1440,240,32,240)==0&&DesktopMode.PreferWidth(0,7680,2160,30,32,30)==0,"exclude 1440p and 30 Hz");
+  const string image="NHL27PRESENT window=7680x2160 source=3840x2160 image=3840x2160+1920+0 mode=keep-aspect-bars";
+  const string tick="NHL27WHYSUM t=10.00 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000";
+  var s=new SessionInfo();
+  s.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");s.Line(image);s.Line(tick);
+  Check(s.UHDWindows==1&&s.UHDFrames==300&&s.UHDSeconds==5,"centered 4K on 32:9");
+  s.Line(image.Replace("+1920+","+1800+"));s.Line(tick);s.Line(tick);
+  Check(s.UnknownWindows==1&&s.SmallWindows==1&&s.UHDWindows==1,"wrong offset and boundary are not confirmed");
+  s.Line(image);s.Line(tick);s.Line(tick);
+  Check(s.UHDWindows==2&&s.UnknownWindows==2&&s.Resizes==2,"recovered centered picture");
+  s.Line("NHL27VIDEO: swapchain present mode Fifo extra 5120x1440");s.Line(tick);s.Line(tick);
+  Check(s.UHDWindows==2&&s.UnknownWindows==4,"forget stale image after swapchain change");
+  var xe=new SessionInfo();
+  const string created="NHL27XESS status=created provider=2.0.2 render=2560x1440 display=3840x2160 quality=UltraQuality";
+  xe.Line(created);xe.Line("NHL27XESS status=dispatched count=1");
+  Check(!xe.XessPresented&&!xe.SessionSummary.Contains("UltraQuality"),"no inferred XeSS from startup");
+  xe.Line("NHL27XESS status=presented count=1");
+  Check(xe.XessPresented&&xe.SessionSummary.Contains("XeSS UltraQuality   2560x1440 → 3840x2160"),"actual XeSS SDK preset");
+  xe.Line("NHL27XESS status=failed");
+  Check(!xe.XessPresented&&!xe.SessionSummary.Contains("UltraQuality"),"XeSS failure clears active state");
+  xe.Line(created.Replace("UltraQuality","private"));xe.Line("NHL27XESS status=presented count=1");
+  Check(xe.XessFormat==null&&!xe.SessionSummary.Contains("private"),"do not export arbitrary provider text");
+  xe.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");
+  xe.Line("NHL27FRAMETIME t=10 frames=300 avg_fps=59.9 max=101.2ms over20=9 over34=3 over50=2");
+  xe.Line(tick.Replace("mixed=0","mixed=1"));
+  Check(xe.TransitionPairs==1&&xe.TransitionOver50==2&&xe.TransitionPeak==101.2&&xe.Paired==0&&xe.ActionOver50==0,"separate transition spikes");
+  Check(xe.RecentAction.Count==0,"transitions do not appear in action plot");
+  for(int j=1;j<=62;j++){
+   xe.Line(tick.Replace("10.00",(j*5+10)+".00").Replace("300",j==62?"222":"300"));
+   xe.Line("NHL27FRAMETIME t="+(j*5+10)+" frames=300 avg_fps=59.9 max=65.5ms over20=9 over34=3 over50=1");
+  }
+  xe.Line(tick.Replace("rate=0","rate=1").Replace("10.00","325.00"));
+  Check(xe.RecentAction.Count==60&&xe.RecentAction.Peek().End==25&&xe.RecentAction.Last().Fps==44.4,"bounded action chart preserves dips and excludes bench");
+  Check(xe.RecentAction.Last().Over50==1&&xe.RecentAction.Last().Peak==65.5,"pair timings for action bars");
+  var run=new BenchRun(new Setup{Height=2160},0);
+  run.Line(image);Send(run,1,150,1);
+  for(int i=2;i<=5;i++)Send(run,i,300);
+  Check(s.CenteredUhd==false&&run.Sample.Windows==1&&run.Sample.Paired==1,"benchmark accepts centered 32:9");
+  run.Line(image.Replace("+1920+","+0+"));Send(run,6,300);
+  Check(run.Sample.Failed&&run.Sample.Windows==1,"reject changed alignment during benchmark");
+  foreach(string invalid in new[]{image.Replace("keep-aspect-bars","stretch"),image.Replace("image=3840x2160","image=2560x1440"),image.Replace("source=3840x2160","source=2560x1440"),image.Replace("1920+0","1920+1")}){
+   var other=new SessionInfo();other.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");other.Line(invalid);other.Line(tick);
+   Check(other.UHDWindows==0&&other.SmallWindows==1,"exclude altered widescreen format "+invalid);
+  }
+ }
+ static void XessFifoTests(Card card,Setup source,BenchPlan plan){
+  var x=source.Copy();x.Game=Path.Combine(Environment.CurrentDirectory,"local game");x.SetUpscale("XeSS");
+  Check(x.Fifo&&x.SupportsFifo()&&!plan.Matches(x),"manual XeSS retains FIFO, separate from automatic FSR 2");
+  var js=new System.Web.Script.Serialization.JavaScriptSerializer();
+  var saved=js.Deserialize<Setup>(js.Serialize(x));
+  saved.Check(card);
+  Check(saved.Fifo&&saved.Fps==60&&saved.Upscale=="XeSS"&&saved.Height==2160,"XeSS FIFO profile round trip");
+  var env=saved.Env(card);
+  Check(saved.Args().EndsWith(" --present-mode Fifo")&&env["KYTY_XESS"]=="1"&&env["KYTY_DLSS"]=="0"&&
+        env["KYTY_DLSSG"]=="0"&&env["KYTY_FSR4"]=="0"&&Core.Pack(saved)=="rc15-xess"&&Core.Files(saved).ContainsKey("libxess.dll"),"Faceoff XeSS FIFO launch");
+  var report=new SessionInfo();
+  report.Line(SessionInfo.ProfileLine(saved));
+  Check(report.SessionSummary.Contains("Faceoff 2160p XeSS 60 FPS FIFO=True"),"XeSS FIFO diagnostics");
+  x.Fifo=false;x.SetUpscale("FSR 2");x.SetUpscale("XeSS");x.Check(card);
+  Check(!x.Fifo&&!x.Args().Contains("--present-mode"),"old XeSS profile stays unsynchronized");
+  x.Fifo=true;x.SetUpscale("FSR 2");x.Check(card);
+  Check(x.Fifo&&x.Env(card)["KYTY_XESS"]=="0","FIFO survives return to FSR 2");
+  foreach(string mode in new[]{"Nativo","FSR 4","DLSS"}){
+   x=saved.Copy();x.SetUpscale(mode);
+   Check(!x.Fifo&&!x.SupportsFifo(),"FIFO cleared for "+mode);
+  }
+  foreach(int fps in new[]{120,144}){
+   x=saved.Copy();x.Fps=fps;
+   bool rejected=false;
+   try{x.Check(card);}catch(Exception e){
+    rejected=e.Message.Contains("XeSS")&&UiLanguage.Translate(e.Message,"EN").StartsWith("FIFO sync")&&UiLanguage.Translate(e.Message,"DE").StartsWith("FIFO-Synchronisierung");
+   }
+   Check(rejected,"translated rejection of XeSS FIFO at "+fps);
+   x.Fifo=false;x.Check(card);
+  }
+ }
  static void InstallTests(string root){
   string target=Path.Combine(root,"installed");
   string current=ReleaseFeed.Current;
@@ -83,6 +164,17 @@ class TestBench{
    }
    var plan=new BenchPlan(c,p,3,true,storage);p=plan.Target(p);
    Check(plan.Matches(p)&&p.Fifo&&p.Upscale=="FSR 2"&&plan.State.Level==0&&!p.Auto&&p.Gen==0&&p.Fps==60&&p.Height==2160,"AMD start");
+   WideTests();
+   var ultra=GPU("AMD Radeon RX 7900 XT|1002|20420|744c","5120|1440|240");
+   Func<bool,BenchPlan> warmStart=offered=>new BenchPlan(ultra,p,2,true,storage,offered);
+   var prev=warmStart(false);prev.Set(true,true);
+   var ready=warmStart(true);
+   Check(prev.State.Level==3&&ready.State.Level==0&&ready.Target(p).TemporaryUhd&&ready.Target(p).Fifo,"re-evaluate unmeasured ultrawide auto preset");
+   prev.Set(false,false);Check(!warmStart(true).State.Enabled&&warmStart(true).State.Level==3,"manual ultrawide retained");
+   prev.Set(true,true);
+   Check(prev.Finish(Scenario(prev,p,300).Sample,0)&&warmStart(true).State.Level==3,"respect measured ultrawide quality");
+   Check(warmStart(false).State.Level==3,"no virtual UHD if unsupported");
+   XessFifoTests(c,p,plan);
    var sample=args.Length>=2?Replay(args[0],p):Scenario(plan,p,300,170).Sample;
    Check(sample.Enough&&sample.Windows>=165&&sample.Paired>=160&&sample.Fps>59.6&&!sample.Low,"replay");
    Check(plan.Finish(sample,0)&&plan.State.Level==0,"keep");
@@ -116,6 +208,15 @@ class TestBench{
    var occasional=Scenario(plan,p,300,18).Sample;
    occasional.Uneven=1;occasional.Over50=1;
    Check(!occasional.Low&&occasional.Strong,"isolated spike at target");
+   var repeated=Scenario(plan,p,300,0);
+   for(int i=20;i<38;i++){
+    repeated.Line("NHL27WHYSUM t="+(i*5)+".00 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+    repeated.Line("NHL27FRAMETIME t="+(i*5)+" frames=300 avg_fps=60.0 max=37.5ms over20=2 over34=1 over50=0");
+   }
+   Check(repeated.Sample.Fps==60&&repeated.Sample.WithLongFrame==18&&!repeated.Sample.Low&&!repeated.Sample.Strong,"do not upgrade through repeated two-frame gaps");
+   var rare=repeated.Sample;rare.WithLongFrame=4;
+   Check(rare.Strong,"occasional two-frame gaps do not block upgrade");
+   rare.WithLongFrame=5;Check(!rare.Strong&&!rare.Low,"hold steady above 25 percent");
    uneven.Paired=12;uneven.Uneven=12;
    Check(!uneven.Low,"reject poor pacing coverage");
    var invalidRun=Scenario(plan,p,300);invalidRun.Invalidate();
@@ -399,6 +500,7 @@ class TestBench{
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+"]","1.0.0-rc.5").Version=="1.1.0","first stable upgrade from RC5");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+","+feedRow("1.2.0-rc.1")+"]","1.1.0")==null,"stay stable after upgrade");
+    Check(ReleaseFeed.Select("["+feedRow("1.1.1")+"]","1.1.0").Version=="1.1.1","1.1 to maintenance update");
     string mixedFeed="["+feedRow("2.0.0-rc.1")+","+feedRow("1.1.0")+","+stable+"]";
     Check(ReleaseFeed.Select(mixedFeed,"1.0.0").Version=="1.1.0","stable channel skips future RC");
     Check(ReleaseFeed.Select(mixedFeed,"1.1.0")==null,"stable channel ignores RC-only update");

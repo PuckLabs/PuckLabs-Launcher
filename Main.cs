@@ -82,21 +82,35 @@ partial class Launcher {
   foreach(var entry in rows)labels.Add((trials.Contains(entry)?"USB":"Profilo")+"    ·    "+entry.LastWriteTime.ToString("dd/MM  HH:mm:ss")+"    ·    "+entry.Name);
   Pop(B(page==5?"DiagSelect":"PickLog"),labels.ToArray(),i=>{chosenLog=i==0?"":rows[i-1].FullName;ReadLog();},Array.FindIndex(rows,f=>f.FullName==chosenLog)+1);
  }
+ SessionInfo chartInfo;
+ bool allSamples;
  void Plot(SessionInfo info) {
+  chartInfo=info;
   var grid=Get<UniformGrid>("SampleChart");grid.Children.Clear();
-  double max=info.Recent.Count==0?60:info.Recent.Max();
+  bool play=!allSamples&&info.RecentAction.Count>0;
+  var action=info.RecentAction.ToArray();
+  var values=play?action.Select(x=>x.Fps).ToArray():info.Recent.ToArray();
+  B("GraphMode").IsEnabled=action.Length>0&&info.Recent.Count>0;
+  B("GraphMode").Content=play?"Azione   ▾":"Tutto   ▾";
+  B("GraphMode").ToolTip=play?"Azione · circa 5 s per barra":action.Length>0?"Tutto · circa 1 s per barra":"In attesa di tratti di gioco completi.";
+  double max=values.Length==0?60:values.Max();
   double scale=max<=63?60:max<=123?120:Math.Max(144,Math.Ceiling(max/30)*30);
   T("ChartMax").Text=scale.ToString("0");T("ChartMid").Text=(scale/2).ToString("0");
-  T("NoChart").Visibility=info.Recent.Count==0?Visibility.Visible:Visibility.Collapsed;
-  T("RecentTitle").Text=info.Recent.Count==0?"":"ULTIMI "+info.Recent.Count+" CAMPIONI   ·   FPS INTERNI";
-  T("LastSample").Text=info.Recent.Count==0?"":"Ultimo campione    "+info.LastFps.ToString("0.0")+" FPS";
-  for(int j=info.Recent.Count;j<60;j++)grid.Children.Add(new Border());
-  int index=info.Recent.Count;
-  foreach(double sample in info.Recent){
-   string color=sample>=55?"#67E5CB":sample>=28?"#779FCA":"#FFB568";
+  T("NoChart").Visibility=values.Length==0?Visibility.Visible:Visibility.Collapsed;
+  T("RecentTitle").Text=values.Length==0?"":play?"AZIONE   ·   FPS INTERNI":"ULTIMI "+values.Length+" CAMPIONI   ·   FPS INTERNI";
+  T("LastSample").Text=values.Length==0?"":play?"Minimo nel grafico    "+values.Min().ToString("0.0")+" FPS":"Ultimo campione    "+info.LastFps.ToString("0.0")+" FPS";
+  for(int j=values.Length;j<60;j++)grid.Children.Add(new Border());
+  for(int i=0;i<values.Length;i++){
+   double sample=values[i];
+   string color=play?(sample<58||action[i].Over50>0?"#FFB568":sample<59?"#779FCA":"#67E5CB"):(sample>=55?"#67E5CB":sample>=28?"#779FCA":"#FFB568");
    var bar=new Border{Background=ColorOf(color),Height=Math.Max(2,Math.Min(55,55*sample/scale)),CornerRadius=new CornerRadius(2),VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(1.3,0,1.3,0)};
-   bar.ToolTip=sample.ToString("0.0")+" FPS   ·   "+(index==1?"ultimo campione":(index-1)+" campioni prima della fine");
-   grid.Children.Add(bar);index--;
+   string note=sample.ToString("0.00")+" FPS";
+   if(play){
+    var x=action[i];
+    note+="    ·    "+Math.Max(0,x.End-x.Duration).ToString("0.0")+" – "+x.End.ToString("0.0")+" s";
+    if(x.Over50>=0)note+="\nMax   "+x.Peak.ToString("0.0")+" ms    ·    > 50 ms    "+x.Over50;
+   }else note+="   ·   "+(i+1==values.Length?"ultimo campione":(values.Length-i-1)+" campioni prima della fine");
+   bar.ToolTip=UiLanguage.Tr(note);grid.Children.Add(bar);
   }
  }
  void ReadLog(){
@@ -139,9 +153,14 @@ partial class Launcher {
   for(int i=0;i<labels.Length;i++){int j=i;var item=new MenuItem{Header=UiLanguage.Tr(labels[i]),IsCheckable=true,IsChecked=i==current,Padding=new Thickness(8,6,9,6)};item.Click+=(s,e)=>{try{set(j);}catch(Exception ex){Error(ex);}};m.Items.Add(item);}
   m.IsOpen=true;
  }
- void Preset(int i) {
+ void Preset(int i,bool stream=false) {
   string folder=p.Game;bool auto=p.Auto;
-  p=Setup.Preset(c,i);p.Game=folder;p.Auto=auto;selected=i;changed=true;Draw();
+  p=Setup.Preset(c,i);p.Game=folder;p.Auto=auto;
+  if(i==3&&!stream){
+   p.TemporaryUhd=DesktopMode.Suitable(c)&&DesktopMode.OffersUhd(c);
+   p.Fifo=c.Radeon;
+  }
+  selected=i;changed=true;Draw();
  }
  bool CanArena(){
   return !busy&&c.Radeon&&c.Fast&&c.VRAM>=15360&&DesktopMode.OffersUhd(c)&&Core.ValidGame(Core.Trial)&&Core.ValidGame(Core.Standard);
@@ -163,7 +182,7 @@ partial class Launcher {
   var next=Setup.Preset(c,3);
   next.Game=trial?Core.Trial:p.Game;next.Auto=p.Auto;next.Fifo=true;next.TemporaryUhd=DesktopMode.Suitable(c)&&DesktopMode.OffersUhd(c);
   next.Check(c);p=next;selected=3;changed=true;chosenLog="";Draw();
-  Hint(5);
+  Hint(0);
  }
  void Alter(){if(rendering)return;changed=true;selected=-1;Draw();}
  string AfState(){return c.AF==2?"attivo a livello globale":c.AF==1?"spento a livello globale":c.AF==0?"non supportato":c.AF==-2?"rilevamento…":"stato non disponibile";}
@@ -176,11 +195,12 @@ partial class Launcher {
   if(which==6&&c.Radeon){Tip("AMD Fluid Motion Frames","AFMF "+AfState()+". Per NHL scegli schermo intero e VSync disattivato. In Adrenalin controlla il profilo di kyty_emulator.exe. Lo stato globale non garantisce frame generati in partita.","Apri Adrenalin");return;}
   if(which==6&&c.RTX){Tip("DLSS Frame Generation","Richiede DLSS e una RTX 40 o 50. Per 3× e 4× serve la serie 50. Richiede la pianificazione GPU con accelerazione hardware (HAGS). Il driver decide quali modalità sono utilizzabili.");return;}
   if(which==4){Tip("Nitidezza RCAS","Il filtro agisce sull’immagine finale, quando il percorso di presentazione lo supporta. Parti da 10–20%. Un valore alto può creare aloni sulle linee della pista.");return;}
-  if((which==5||which==0&&!p.TemporaryUhd)&&p.Fifo){Tip("Sincronizzazione FIFO","I fotogrammi attendono il ciclo del display. La latenza dei comandi può cambiare. Per disattivare FIFO scegli 60 FPS in Obiettivo in partita.","Vedi sessioni");return;}
+  if((which==5||which==0&&!p.TemporaryUhd&&!(p.Height==2160&&DesktopMode.Suitable(c)))&&p.Fifo){Tip("Sincronizzazione FIFO","I fotogrammi attendono il ciclo del display. La latenza dei comandi può cambiare. Per disattivare FIFO scegli 60 FPS in Obiettivo in partita.","Vedi sessioni");return;}
   if(which==5){Tip("Ritmo dei fotogrammi","Inizia con 60 FPS. Le opzioni 120 e 144 chiedono una frequenza più alta all’emulatore e possono rendere il ritmo meno uniforme. Il menu può restare a 30 FPS.");return;}
-  if(p.TemporaryUhd&&(which==7||which==0)){Tip("Desktop 4K temporaneo","Durante la partita Windows passa a 3840 × 2160 conservando gli Hz attuali. Alla chiusura il launcher ripristina lo schermo. Il client Moonlight mantiene la sua risoluzione.");return;}
+  if(p.TemporaryUhd&&(which==7||which==0)){Tip("Desktop 4K temporaneo",DesktopMode.DesktopWidth(c)==7680?"Il gioco occupa 3840 × 2160 al centro del desktop 7680 × 2160. Windows ripristina il formato iniziale dopo la partita. La risoluzione di Moonlight resta separata.":"Durante la partita Windows passa a 3840 × 2160 conservando gli Hz attuali. Alla chiusura il launcher ripristina lo schermo. Il client Moonlight mantiene la sua risoluzione.");return;}
   if(which==7||(!p.Full&&p.Exact)){Tip("Dimensioni della finestra","Intero segue il display. Finestra si adatta al desktop. Finestra 1:1 mantiene la dimensione richiesta e può uscire dai bordi dello schermo. Premi F11 per tornare a schermo intero.");return;}
   if(p.Duy){Tip("FSR 4   ·   Sperimentale","Usa il motore duy64 e le sue librerie AMD. Il driver sceglie la versione disponibile. Verifica l’attivazione nel log. Con questa build cambia anche la cartella dei salvataggi.","Vedi sessioni");return;}
+  if(which==2&&p.Upscale=="XeSS"){Tip("Intel XeSS","In Obiettivo in partita puoi provare 60 FPS con o senza FIFO. Confronta la fluidità e la risposta dei comandi nella stessa arena.","Vedi sessioni");return;}
   if(which==2){Tip("Scelta dell’upscaler",c.Radeon?"FSR 2 è integrato in NHL. XeSS usa il componente Intel. FSR 4 richiede la build AMD separata. Il rendering nativo evita di ingrandire un’immagine più piccola.":"Usa un solo upscaler alla volta. Se il risultato è sfocato prova Qualità o Nativo, se la risoluzione lo consente.");return;}
   if(p.Height==2160&&!p.TemporaryUhd&&DesktopMode.Suitable(c)){
    if(!DesktopMode.OffersUhd(c)){Tip("4K non disponibile a "+c.Hz+" Hz","L’uscita visibile è limitata a "+Fit()+". Per lo streaming avvia Moonlight in 4K a 60 FPS con il display virtuale di Apollo, poi ripeti il rilevamento.");return;}
@@ -200,7 +220,7 @@ partial class Launcher {
    T("Headline").MaxWidth=695;T("Headline").TextTrimming=TextTrimming.CharacterEllipsis;T("Headline").HorizontalAlignment=HorizontalAlignment.Left;
    T("Screen").Text=c.W+" × "+c.H+"    /    "+c.Hz+" Hz";
    B("Ice4K").Visibility=c.Radeon&&c.Fast&&c.VRAM>=15360?Visibility.Visible:Visibility.Collapsed;
-   Paint(B("Ice4K"),p.Fifo&&p.Height==2160&&p.Quality==0&&p.ScalePct==0&&p.Sharp==0&&p.Full&&!p.DeferLateFlip&&p.PrebuildSeconds==60);
+   Paint(B("Ice4K"),(!DesktopMode.Suitable(c)||p.TemporaryUhd)&&p.Upscale=="FSR 2"&&p.Fifo&&p.Height==2160&&p.Quality==0&&p.ScalePct==0&&p.Sharp==0&&p.Full&&!p.DeferLateFlip&&p.PrebuildSeconds==60);
    T("Val1").Text=p.Size+(p.Height==2160?"   ·   4K":p.Height==1440?"   ·   QHD":"   ·   Full HD");
    T("Val2").Text=p.Upscale;
    T("Val3").Text=p.Upscale=="Nativo"?"100%   ·   Nativo":new[]{"Qualità   ·   67%","Bilanciata   ·   59%","Prestazioni   ·   50%"}[p.Quality];
@@ -250,7 +270,7 @@ partial class Launcher {
   if(n==3)Pop(b,new[]{"Qualità   ·   67%","Bilanciata   ·   59%","Prestazioni   ·   50%"},i=>{p.Quality=i;p.ScalePct=0;Alter();},p.ScalePct>0?-1:p.Quality);
   if(n==5){
    var targets=new List<string>{"60 FPS","120 FPS   ·   Sperimentale","144 FPS   ·   Sperimentale"};
-   if(p.Upscale=="FSR 2")targets.Insert(1,"60 FPS   ·   FIFO sincronizzato");
+   if(p.SupportsFifo())targets.Insert(1,"60 FPS   ·   FIFO sincronizzato");
    Pop(b,targets.ToArray(),i=>{var item=targets[i];p.Fifo=item.Contains("FIFO");p.Fps=item.StartsWith("120")?120:item.StartsWith("144")?144:60;Alter();Hint(5);},p.Fifo?1:targets.FindIndex(x=>x.StartsWith(p.Fps+" ")));
   }
   if(n==6){
@@ -259,7 +279,7 @@ partial class Launcher {
   }
   if(n==7){
    var options=new List<string>{"Intero senza bordi","Finestra adattata","Finestra 1:1   ·   "+p.Size};
-   if(p.Height==2160&&((DesktopMode.Suitable(c)&&DesktopMode.OffersUhd(c))||p.TemporaryUhd))options.Add("4K temporaneo   ·   "+c.Hz+" Hz");
+   if(p.Height==2160&&((DesktopMode.Suitable(c)&&DesktopMode.OffersUhd(c))||p.TemporaryUhd))options.Add("4K temporaneo   ·   "+(DesktopMode.DesktopWidth(c)==7680?"32:9   ·   ":"")+c.Hz+" Hz");
    Pop(b,options.ToArray(),i=>{p.TemporaryUhd=i==3;p.Full=i==0||i==3;p.Exact=i==2;Alter();Hint(7);},p.TemporaryUhd?3:p.Full?0:p.Exact?2:1);
   }
  }
@@ -383,7 +403,7 @@ partial class Launcher {
    }
    p.TemporaryUhd=false;changed=true;Draw();
   }
-  if(play&&!direct&&p.TemporaryUhd&&!Confirm("Passare a 3840 × 2160 a "+c.Hz+" Hz mentre giochi? Lo schermo potrebbe oscurarsi per qualche secondo. Al termine il launcher ripristina il formato iniziale."))return;
+  if(play&&!direct&&p.TemporaryUhd&&!Confirm((DesktopMode.DesktopWidth(c)==7680?"Usare il desktop 7680 × 2160 con il gioco centrato a 3840 × 2160 a ":"Passare a 3840 × 2160 a ")+c.Hz+" Hz mentre giochi? Lo schermo potrebbe oscurarsi per qualche secondo. Al termine il launcher ripristina il formato iniziale."))return;
   if(play&&!direct&&p.Exact&&!p.Full&&(p.Width>c.W||p.Height>c.H)&&!Confirm("La finestra supera il desktop e una parte sarà fuori schermo. Premi F11 per adattarla. Proseguire in modalità 1:1?"))return;
   if(play&&!direct&&p.Gen>0&&!c.Hags&&!Confirm("HAGS non risulta esplicitamente attivo. La generazione DLSS potrebbe non funzionare. Provare comunque?"))return;
   if(play&&!direct&&p.Duy&&!Confirm("FSR 4 usa duy64 290, una build sperimentale con salvataggi separati da Faceoff. Continuare con questa build?"))return;
@@ -482,7 +502,7 @@ partial class Launcher {
   On("Check",()=>Prepare(false));On("Play",()=>Prepare(true));On("Detect",()=>Detect());On("AMD",()=>OpenAMD());
   On("Drivers",()=>OpenUrl(c.Driver));On("VCRedist",()=>OpenUrl("https://learn.microsoft.com/it-it/cpp/windows/latest-supported-vc-redist"));
   On("FitStream",()=>FitDisplay());On("CheckStream",()=>ShowStream());On("StreamLog",()=>Go(3));
-  On("LoadStream",()=>{Preset(3);Go(0);Tell("Profilo 4K a 60 FPS applicato al gioco. Salva per mantenerlo.");});
+  On("LoadStream",()=>{Preset(3,true);Go(0);Tell("Profilo 4K a 60 FPS applicato al gioco. Salva per mantenerlo.");});
   On("CopyStream",()=>{Clipboard.SetText("\""+Path.Combine(Core.Here,"PuckLabs.exe")+"\" --apollo-4k");Tell("Comando copiato. In Apollo abilita il display virtuale.");});
   On("SwitchCas",()=>{
    var choices=new List<string>{"Principale   ·   Carriera abituale","Prova CAS 06 + 35   ·   Salvataggi separati"};
@@ -493,6 +513,9 @@ partial class Launcher {
   On("CopyCas",()=>{if(lastArchive!=null&&lastFolder==p.Game){Clipboard.SetText(compared!=""?compared:lastArchive.Detail);Tell("Esito copiato con elenco degli intervalli verificati.");}});
   On("DirectStream",()=>{Clipboard.SetText("\""+Path.Combine(Core.Here,"PuckLabs.exe")+"\" --apollo-4k-play");Tell("Comando copiato. Avvio diretto solo con desktop e flusso 4K a 60 FPS.");});
   On("PickLog",()=>ChooseLog());
+  On("GraphMode",()=>Pop(B("GraphMode"),new[]{"Azione · circa 5 s per barra","Tutto · circa 1 s per barra"},i=>{
+   allSamples=i==1;if(chartInfo!=null)Plot(chartInfo);
+  },allSamples?1:0));
   On("DiagSelect",()=>ChooseLog());On("DiagRefresh",()=>ReadLog());On("DiagLink",()=>Go(diagDestination));
   On("DiagSafe",()=>{
    if(busy||!c.Known)return;
@@ -527,7 +550,23 @@ partial class Launcher {
       ChangeLanguage(code,false);
       if(B("UpdateCheck").Content.ToString()!=UiLanguage.Tr("Controlla aggiornamenti")||Get<CheckBox>("AutoUpdate").Content.ToString()!=UiLanguage.Tr("Aggiorna automaticamente all’avvio"))throw new Exception("Update UI "+code);
       if(B("Graph").Content.ToString()!=UiLanguage.Tr("Grafica")||!B("Language").Content.ToString().StartsWith(code))throw new Exception("UI "+code);
+      if(z==3&&p.Fifo!=c.Radeon)throw new Exception("Local 4K sync");
+      if(z==3){
+       var chart=new SessionInfo();
+       chart.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");
+       chart.Line("NHL27WHYSUM t=15.00 win=5.00 frames=282 slow=0 rate=0 mixed=0 dt=5000");
+       chart.Line("NHL27FPS t=30 frame=900 fps=30.0");
+       allSamples=false;Plot(chart);
+       if(!B("GraphMode").IsEnabled||!T("LastSample").Text.Contains("56")||Get<UniformGrid>("SampleChart").Children.Count!=60)throw new Exception("Action plot "+code);
+       allSamples=true;Plot(chart);
+       if(!T("LastSample").Text.Contains("30"))throw new Exception("Full plot "+code);
+       allSamples=false;
+      }
       for(int i=0;i<tabs.Length;i++){Go(i);w.Measure(new Size(1050,754));w.Arrange(new Rect(0,0,1050,754));w.UpdateLayout();}
+     }
+     if(z==3){
+      Preset(3,true);if(p.TemporaryUhd||p.Fifo)throw new Exception("Keep stream preset separate");
+      Preset(3);
      }
      lines.Add(c.Arch+" "+z+" "+p.Detail+" "+p.Upscale+" IT/EN/DE");
     }

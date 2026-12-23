@@ -1,5 +1,5 @@
 ﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="PuckLabs   /   NHL 27   ·   1.1" Background="#0C1017" Foreground="#F3F6FB" Width="1050" Height="754" MinWidth="790" MinHeight="565"
+ Title="PuckLabs   /   NHL 27   ·   1.1.1" Background="#0C1017" Foreground="#F3F6FB" Width="1050" Height="754" MinWidth="790" MinHeight="565"
  FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
   <SolidColorBrush x:Key="dim" Color="#A1B0C6"/>
@@ -484,8 +484,8 @@
      <Button Content="Aggiorna" x:Name="Refresh" Margin="10,0,0,0"/>
     </StackPanel>
     <Border Style="{StaticResource panel}" Grid.Row="1"><StackPanel>
-     <DockPanel><TextBlock x:Name="RecentTitle" DockPanel.Dock="Right" Foreground="{StaticResource dim}" VerticalAlignment="Center" FontSize="13"/><TextBlock x:Name="LogName" Style="{StaticResource h}" TextTrimming="CharacterEllipsis"/></DockPanel>
-     <DockPanel Margin="0,6,0,7"><TextBlock DockPanel.Dock="Right" x:Name="LastSample" Foreground="{StaticResource dim}" VerticalAlignment="Center" FontSize="14"/><TextBlock x:Name="LogStats" FontWeight="Bold" FontSize="21" Foreground="{StaticResource mint}"/></DockPanel>
+     <DockPanel><Button x:Name="GraphMode" Content="Azione   ▾" DockPanel.Dock="Right" FontSize="13" Padding="10,3" Margin="12,0,0,0" MinWidth="103" Foreground="{StaticResource mint}"/><TextBlock x:Name="RecentTitle" DockPanel.Dock="Right" Foreground="{StaticResource dim}" VerticalAlignment="Center" FontSize="13"/><TextBlock x:Name="LogName" Style="{StaticResource h}" TextTrimming="CharacterEllipsis"/></DockPanel>
+     <DockPanel Margin="0,6,0,7"><TextBlock DockPanel.Dock="Right" x:Name="LastSample" Foreground="{StaticResource dim}" VerticalAlignment="Center" FontSize="14"/><TextBlock x:Name="LogStats" TextTrimming="CharacterEllipsis" FontWeight="Bold" FontSize="21" Foreground="{StaticResource mint}"/></DockPanel>
      <Border Background="#101823" CornerRadius="7" Height="69" Padding="11,7,11,6">
       <Grid>
        <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -501,7 +501,7 @@
     <Border Grid.Row="3" Style="{StaticResource panel}"><StackPanel>
      <TextBlock Text="Salvataggi del profilo" Style="{StaticResource h}"/>
      <TextBlock x:Name="InfoFolder" Style="{StaticResource sub}" Margin="0,7,0,5" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-     <TextBlock Style="{StaticResource sub}" Text="Faceoff e duy64 hanno salvataggi separati. Leggere un registro di collaudo non cambia la cartella della carriera. I grafici mostrano i campioni dell’emulatore, compresi menu e replay a 30 FPS."/>
+     <TextBlock Style="{StaticResource sub}" Text="Faceoff e duy64 hanno salvataggi separati. Il grafico Azione mostra i tratti di gioco. Scegli Tutto per includere menu e replay a 30 FPS."/>
      <StackPanel Orientation="Horizontal" Margin="0,13,0,0">
       <Button x:Name="Folder" Content="Apri cartella sessioni"/><Button x:Name="Saves" Content="Apri salvataggi" Margin="10,0,0,0"/>
       <Button x:Name="Backup" Content="Crea copia dei salvataggi" Margin="10,0,0,0" Style="{StaticResource accent}"/>

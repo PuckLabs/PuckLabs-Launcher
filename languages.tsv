@@ -1,4 +1,4 @@
-PuckLabs / NHL 27 · 1.1	PuckLabs / NHL 27 · 1.1	PuckLabs / NHL 27 · 1.1
+PuckLabs / NHL 27 · 1.1.1	PuckLabs / NHL 27 · 1.1.1	PuckLabs / NHL 27 · 1.1.1
 Puck	Puck	Puck
 Labs	Labs	Labs
 Grafica	Graphics	Grafik
@@ -184,7 +184,7 @@ Ultima sessione ▾	Last session ▾	Letzte Sitzung ▾
 0	0	0
 Nessun campione disponibile	No samples available	Keine Messwerte verfügbar
 Salvataggi del profilo	Profile saves	Spielstände im Profil
-Faceoff e duy64 hanno salvataggi separati. Leggere un registro di collaudo non cambia la cartella della carriera. I grafici mostrano i campioni dell’emulatore, compresi menu e replay a 30 FPS.	Faceoff and duy64 use separate saves. Opening a test log leaves your career folder unchanged. Charts show emulator samples, including menus and replays at 30 FPS.	Faceoff und duy64 speichern getrennt. Das Öffnen eines Testprotokolls ändert den Karriereordner nicht. Die Diagramme zeigen Messwerte des Emulators, auch aus Menüs und Wiederholungen mit 30 FPS.
+Faceoff e duy64 hanno salvataggi separati. Il grafico Azione mostra i tratti di gioco. Scegli Tutto per includere menu e replay a 30 FPS.	Faceoff and duy64 use separate saves. Gameplay shows active play. Choose All to include menus and replays at 30 FPS.	Faceoff und duy64 speichern getrennt. Spiel zeigt nur aktive Spielphasen. Mit Alle siehst du auch Menüs und Wiederholungen mit 30 FPS.
 Apri cartella sessioni	Open sessions folder	Sitzungsordner öffnen
 Apri salvataggi	Open saves	Spielstände öffnen
 Crea copia dei salvataggi	Back up saves	Spielstände sichern
@@ -614,7 +614,7 @@ Budget video superato in	VRAM budget exceeded in	VRAM-Budget überschritten bei
 campioni su	samples out of	Messwerten von
 . Eccesso massimo di	. Maximum overrun	. Größte Überschreitung
 . Ultimo dato nella norma.	. Latest reading within budget.	. Letzter Messwert im Budget.
-Solo finestre stabili con sorgente, immagine e superficie 3840 × 2160. La finestra può superare il desktop.	Only stable intervals with source, image and surface at 3840 × 2160. The window can be larger than the desktop.	Nur stabile Intervalle mit Quelle, Bild und Ausgabefläche in 3840 × 2160. Das Fenster kann größer als der Desktop sein.
+Conta le fasi stabili con sorgente e immagine 3840 × 2160, anche al centro di un desktop 7680 × 2160. La risoluzione fisica del pannello può essere diversa.	Counts stable intervals with a 3840 × 2160 source and image, including a centered image on a 7680 × 2160 desktop. The physical display resolution may differ.	Zählt stabile Abschnitte mit Quelle und Bild in 3840 × 2160, auch zentriert auf einem Desktop mit 7680 × 2160. Die Auflösung des Monitors kann abweichen.
 Formato non disponibile	Format unavailable	Format nicht verfügbar
 Ultima immagine	Last image	Letztes Bild
 cambi	changes	Änderungen
@@ -649,7 +649,7 @@ L’ultima immagine è stata ridimensionata	The last image was resized	Die Grö�
 Verifica lo schermo usato in partita	Check the display used in game	Prüfe den Bildschirm im Spiel
 Desktop all’avvio di	Desktop at startup was	Desktop beim Start mit
 pixel. L’immagine del gioco è 3840 × 2160. Il formato del desktop può cambiare durante la partita. Per lo streaming controlla sia la risoluzione di Apollo sia le statistiche di Moonlight.	pixels. The game image is 3840 × 2160. The desktop resolution may change during play. For streaming, check both Apollo's resolution and Moonlight's stats.	Pixeln. Das Spielbild hat 3840 × 2160 Pixel. Die Desktopauflösung kann sich im Spiel ändern. Prüfe beim Streaming die Auflösung in Apollo und die Statistik in Moonlight.
-Una parte della pausa dipende dalle pipeline	Pipelines account for part of the pause	Pipelines verursachen einen Teil der Pause
+Attività delle pipeline durante una pausa	Pipeline activity during a stall	Pipeline-Aktivität während eines Rucklers
 Conserva la cache e ripeti la stessa partita a parità di impostazioni. Confronta gli intervalli oltre 50 ms durante il gioco.	Keep the cache and replay the same match with the same settings. Compare intervals over 50 ms during play.	Behalte den Cache und wiederhole die Partie mit denselben Einstellungen. Vergleiche die Intervalle über 50 ms im Spiel.
 FPS visualizzati sul PC ·	FPS displayed on PC ·	FPS auf dem PC ·
 s di azione	s of gameplay	s Spielzeit
@@ -697,7 +697,7 @@ In attesa di azione	Waiting for gameplay	Warte auf Spielbeginn
 Formato non rilevato	Format not detected	Format nicht erkannt
 Nessun tratto 4K confermato	No confirmed 4K interval	Kein bestätigtes 4K-Intervall
 Parziale ·	Partial ·	Teilweise ·
-s su superficie 4K ·	s on a 4K surface ·	s mit 4K-Ausgabefläche ·
+s con immagine 4K ·	s with a 4K image ·	s mit 4K-Bild ·
 FPS interni ·	internal FPS ·	interne FPS ·
 s a ritmo di gioco	s of gameplay	s Spielzeit
 campioni, inclusi i menu	samples including menus	Messwerte inklusive Menüs
@@ -726,7 +726,8 @@ Profilo non valido. Scegli Consigliato.	Invalid profile. Select Recommended.	Ung
 Tecnologia non disponibile.	Technology unavailable.	Technologie nicht verfügbar.
 Scala personalizzata fuori intervallo.	Custom scale out of range.	Eigene Skalierung außerhalb des zulässigen Bereichs.
 Opzioni di presentazione non valide per questa build.	Invalid presentation options for this build.	Ungültige Ausgabeoptionen für diese Version.
-La sincronizzazione FIFO è disponibile con FSR 2 e 60 FPS.	FIFO sync is available with FSR 2 at 60 FPS.	FIFO-Synchronisierung ist mit FSR 2 bei 60 FPS verfügbar.
+La sincronizzazione FIFO è disponibile a 60 FPS con FSR 2 o XeSS.	FIFO sync is available at 60 FPS with FSR 2 or XeSS.	FIFO-Synchronisierung ist bei 60 FPS mit FSR 2 oder XeSS verfügbar.
+In Obiettivo in partita puoi provare 60 FPS con o senza FIFO. Confronta la fluidità e la risposta dei comandi nella stessa arena.	Under In-game FPS target, try 60 FPS with and without FIFO. Compare smoothness and control response in the same arena.	Unter „FPS-Ziel im Spiel“ kannst du 60 FPS mit und ohne FIFO testen. Vergleiche Bildfluss und Reaktionszeit der Steuerung in derselben Arena.
 Il desktop 4K temporaneo richiede il profilo 4K a schermo intero.	Temporary 4K desktop requires the full-screen 4K profile.	Der temporäre 4K-Desktop benötigt das 4K-Vollbildprofil.
 Per il 4K scegli un upscaler. Il rendering interno arriva a 1440p.	Choose an upscaler for 4K. Internal rendering is limited to 1440p.	Wähle für 4K einen Upscaler. Die interne Auflösung ist auf 1440p begrenzt.
 FSR 4 richiede una Radeon supportata e driver compatibili.	FSR 4 requires a supported Radeon and compatible drivers.	FSR 4 benötigt eine unterstützte Radeon und kompatible Treiber.
@@ -913,3 +914,15 @@ Errore fatale del motore.	Fatal engine error.	Schwerwiegender Engine-Fehler.
 Verifica gli archivi in Integrità e riprova la stessa arena.	Check the archives under Integrity and try the same arena again.	Prüfe die Archive unter Integrität und versuche es erneut in derselben Arena.
 Profilo all’avvio	Profile at launch	Profil beim Start
 Spazio insufficiente per la copia di prova.	Not enough space for the test copy.	Nicht genug Speicherplatz für die Testkopie.
+Il gioco occupa 3840 × 2160 al centro del desktop 7680 × 2160. Windows ripristina il formato iniziale dopo la partita. La risoluzione di Moonlight resta separata.	The 3840 × 2160 game image is centered on a 7680 × 2160 desktop. Windows restores the original mode when you exit. Moonlight keeps its own resolution.	Das Spiel wird mit 3840 × 2160 mittig auf dem Desktop mit 7680 × 2160 angezeigt. Nach dem Spiel wird das ursprüngliche Format wiederhergestellt. Moonlight behält seine eigene Auflösung.
+Usare il desktop 7680 × 2160 con il gioco centrato a 3840 × 2160 a	Use a 7680 × 2160 desktop with the game centered at 3840 × 2160 at	Für ein zentriertes Spielbild mit 3840 × 2160 auf einen Desktop mit 7680 × 2160 bei
+Cambi di frequenza	Frame rate transitions	Bildratenwechsel
+Azione ▾	Gameplay ▾	Spiel ▾
+Tutto ▾	All ▾	Alle ▾
+Azione · circa 5 s per barra	Gameplay · about 5 s per bar	Spiel · ca. 5 s pro Balken
+Tutto · circa 1 s per barra	All · about 1 s per bar	Alle · ca. 1 s pro Balken
+Minimo nel grafico	Chart minimum	Minimum im Diagramm
+AZIONE · FPS INTERNI	GAMEPLAY · INTERNAL FPS	SPIEL · INTERNE FPS
+In attesa di tratti di gioco completi.	Waiting for complete gameplay intervals.	Warte auf vollständige Spielabschnitte.
+Campioni con intervalli oltre 34 ms	Samples with intervals over 34 ms	Messwerte mit Intervallen über 34 ms
+Pausa a	Stall at	Pause bei

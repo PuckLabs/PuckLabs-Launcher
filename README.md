@@ -1,41 +1,47 @@
 # PuckLabs 🏒
 
-Amo l’hockey e gioco su PC. Secondo me in EA ci odiano un po’ 😂
+Amo l’hockey e la modalità che mi mancava di più su PC era **Be a Pro**. Volevo creare il mio giocatore, partire dai Mondiali junior e vedere chi mi avrebbe scelto al draft. È da qui che ho iniziato a sviluppare PuckLabs per l’edizione 2027.
 
-Io volevo solo farmi il mio giocatore in **Be a Pro**, partire dai Mondiali junior e vedere chi mi prendeva al draft. Alla fine mi sono messo a fare un launcher per quel famoso gioco di hockey del 2027.
+PuckLabs è un launcher per Windows che riconosce la scheda video, propone un profilo grafico e prepara i componenti per avviare il gioco. A fine partita puoi rivedere i dati della sessione e confrontare le prestazioni dei diversi profili.
 
-Sul mio PC sono entrato sul ghiaccio. A un amico si chiudeva tutto mentre caricava l’arena. Ecco perché ho messo PuckLabs qui. Se a voi succede la stessa cosa, ditemi con che squadre giocate e dove si blocca. Così provo a rifare la stessa partita.
+**[Scarica PuckLabs 1.1.1 per Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.1.1/PuckLabs-1.1.1-win-x64.zip)** · [Note della versione](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.1.1)
 
-**[Scarica PuckLabs 1.1 per Windows](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.1.0/PuckLabs-1.1.0-win-x64.zip)**
+Lo ZIP contiene solo il launcher. Ti serve una copia compatibile del gioco. Al momento PuckLabs riconosce la versione `01.003.001` di `PPSA34063`.
 
-Nello ZIP c’è il launcher. Il gioco dovete averlo voi.
+## Prima partita
 
-## Come faccio a giocare?
+1. Estrai lo ZIP in una cartella e apri **PuckLabs.exe**.
+2. In **Integrità → Scegli cartella**, seleziona la cartella del gioco e premi **Salva**. Puoi anche trascinarla sulla finestra. Se parti da un pacchetto compatibile in chiaro, scegli **Importa PKG**.
+3. In **Sistema** premi **Verifica e prepara**. Al primo avvio il launcher scarica e verifica i componenti del profilo scelto.
+4. Premi **Gioca**. Per la prima partita ti consiglio di lasciare la grafica in automatico. Se vuoi regolare i singoli parametri, apri **Custom**.
 
-1. Estraete tutto lo ZIP in una cartella e aprite **PuckLabs.exe**.
-2. In **Integrità** premete **Scegli cartella**, selezionate la cartella del gioco e fate **Salva**. Potete anche trascinarla sulla finestra. Se avete un PKG compatibile in chiaro, scegliete **Importa PKG**.
-3. Andate in **Sistema** e premete **Verifica e prepara**. La prima volta ci mette un po’ perché scarica quello che serve per il vostro PC.
-4. Premete **Gioca**. Per la prima partita io lascerei la grafica in automatico. Se volete smanettare c’è **Custom**.
+Per iniziare una carriera, scegli **Be a Pro Career → New**. Con **Continue** riprendi quella già salvata. Il nome **PuckLabs** in alto a destra identifica il profilo locale. Il tuo giocatore mantiene il nome che hai scelto.
 
-Per creare il vostro giocatore andate su **Be a Pro Career → New**. Con **Continue** riprendete la carriera che avete già iniziato. In alto a destra vedrete **PuckLabs**. È il nome del profilo locale, il nome del vostro giocatore resta quello scelto da voi. Potete scegliere italiano, inglese o tedesco per PuckLabs. Il gioco rimane nella sua lingua.
+Il launcher è disponibile in italiano, inglese e tedesco. La lingua del gioco rimane invariata.
 
-## Come gira?
+## Cosa ho cambiato nella 1.1.1
 
-Sulla mia RX 7900 XT ho visto i 60 FPS a 1080p anche in Be a Pro, con gli USA contro la Cechia. Ho giocato un cambio e simulato il resto. In panchina e nei filmati potete vedere 30 FPS. Per il 4K a 60 voglio ancora fare qualche partita intera prima di dirvi come va.
+Sul mio monitor ultrawide selezionavo 4K e il gioco finiva per mostrare un’immagine più piccola. Ho corretto il profilo **4K UHD** in Grafica. Se Windows offre un formato compatibile alla stessa frequenza, puoi usarlo per la partita e tornare al desktop di prima quando esci.
 
-Se vi scatta, provate **Diagnosi → Test 1080p** e rifate la stessa partita. Il test lascia intatto il profilo salvato. Se volete darmi una mano, [aprite una segnalazione](https://github.com/PuckLabs/PuckLabs-Launcher/issues) con scheda video, modalità, squadre e arena. Mi interessa anche sapere se siete riusciti a finire la partita.
+Ho aggiunto la sincronizzazione a 60 FPS anche per **XeSS**. Nella scheda **Sessioni** puoi passare da **Azione** a **Tutto** per distinguere i cali durante il gioco dai 30 FPS della panchina e dei replay. Passa il mouse sulle barre per vedere i tempi.
 
-## Devo riscaricarlo ogni volta?
+## Prove sul ghiaccio
 
-No. Quando pubblico un aggiornamento qui su GitHub, PuckLabs lo installa alla prima apertura e si riavvia da solo. Si aggiornano solo i file del launcher. I salvataggi restano dove sono.
+Ho provato **Be a Pro** con la mia Radeon RX 7900 XT, direttamente sul PC. Il profilo 4K con FSR 2 Qualità parte da 2560 × 1440 e ricostruisce un’immagine di 3840 × 2160. Il mio monitor è un 5120 × 1440. Per la prova ho usato il desktop temporaneo a 7680 × 2160 con il gioco centrato e le bande ai lati.
 
-Se preferite scegliere voi quando aggiornare, in **Sistema** togliete la spunta a **Aggiorna automaticamente all’avvio**. Quando vi va, premete **Controlla aggiornamenti**. Se avviate da Apollo, il controllo automatico viene saltato.
+Se hai scatti o il gioco si chiude, prova **Diagnosi → Test 1080p** e ripeti la partita con le stesse squadre nella stessa arena. Il profilo salvato resta invariato. Se il problema si ripete, [apri una segnalazione](https://github.com/PuckLabs/PuckLabs-Launcher/issues) indicando scheda video, modalità, squadre, arena e momento in cui si verifica. Mi aiuta a riprodurlo sul mio PC.
 
-## Cosa serve
+## Aggiornamenti
 
-Windows a 64 bit, .NET Framework 4.8, una CPU con AVX2, una scheda video con driver Vulkan, il runtime Visual C++ x64 e una vostra copia compatibile del gioco.
+Quando pubblico una nuova versione stabile su GitHub, PuckLabs la cerca all’avvio, la installa e si riapre. Il gioco, le impostazioni e i salvataggi rimangono al loro posto. Con l’avvio diretto da Apollo il controllo automatico viene saltato.
 
-PuckLabs è un progetto indipendente. Grazie a chi lavora a [Kyty](https://github.com/KytyPS5/KytyPS5) e [Faceoff](https://github.com/MatusRiedl/nhl27-pc-faceoff). Senza il loro lavoro sarei ancora qui ad aspettare la versione PC.
+Se preferisci scegliere quando aggiornare, disattiva **Sistema → Aggiorna automaticamente all’avvio** e usa **Controlla aggiornamenti**. Se usi ancora la RC4 o una versione precedente, scarica l’ultimo ZIP una volta e aprilo in una cartella nuova.
+
+## Requisiti
+
+Windows x64, .NET Framework 4.8, una CPU con AVX2, una scheda video con driver Vulkan e il runtime Visual C++ x64. Le [note tecniche](NOTICE.md) riportano le versioni dei componenti e i limiti delle verifiche.
+
+PuckLabs è un progetto indipendente. Ringrazio gli sviluppatori di [Kyty](https://github.com/KytyPS5/KytyPS5) e [Faceoff](https://github.com/MatusRiedl/nhl27-pc-faceoff) per aver reso possibile il mio lavoro.
 
 ## Per chi vuole approfondire
 
@@ -50,6 +56,22 @@ PuckLabs è un progetto indipendente. Grazie a chi lavora a [Kyty](https://githu
 | Benchmark | Confronta gli FPS medi con il campione peggiore. L’automatico può scegliere il Full HD nativo. Per la ricostruzione usa DLSS sulle RTX riconosciute e FSR 2 sugli altri profili. Puoi tornare alle scelte manuali. |
 | Custom | Regola la resa e prova, se compatibili, XeSS, FSR 4 o la generazione di fotogrammi DLSS. Sono opzioni sperimentali. |
 | Streaming | Confronta la modalità richiesta da Moonlight con quella acquisita da Apollo. Verifica risoluzione e frequenza anche sul client. |
+
+### 4K su PC e su Moonlight
+
+Scegli **Grafica → 4K UHD**. Su Radeon questo profilo usa FSR 2 Qualità con FIFO a 60 FPS. Prima dell’avvio il launcher chiede conferma per cambiare temporaneamente il desktop. Se il driver offre entrambe le modalità alla stessa frequenza, preferisce 3840 × 2160. Il formato 7680 × 2160 serve per gli schermi 32:9 compatibili. Il pannello mantiene la sua risoluzione fisica.
+
+In **Diagnosi** controlla le dimensioni dell’immagine. Il launcher conta anche il 4K centrato su 32:9 e scarta gli intervalli in cui cambia il formato. Per lo streaming controlla a parte il display virtuale di Apollo e le statistiche del client Moonlight. Puoi usare il 4K sul PC anche se il client è configurato a 1080p.
+
+### XeSS e sincronizzazione
+
+Per confrontare XeSS e FSR 2 nella stessa arena, cambia l’upscaler in **Grafica** e imposta **Obiettivo in partita → 60 FPS · FIFO sincronizzato**. In **Custom** trovi lo stesso comando in **Obiettivo e sincronizzazione**. La scelta rimane attiva quando passi da FSR 2 a XeSS o viceversa. Per disattivarla scegli **60 FPS**. Il pulsante rapido **4K · 60 FPS FIFO** riapplica FSR 2 Qualità.
+
+### Come leggere il grafico
+
+**Azione** mostra fino a 60 intervalli di circa cinque secondi ciascuno, anche se il gioco rallenta. Il tempo su ogni barra ti aiuta a ritrovare quel momento nella sessione. L’arancione segnala una media inferiore a 58 FPS o almeno un intervallo oltre 50 ms nei tempi disponibili. Il blu indica una media fra 58 e 59 FPS. **Tutto** include gli ultimi 60 campioni del motore, compresi menu e replay.
+
+Per evitare di alzare la qualità quando la media nasconde scatti frequenti, il benchmark mantiene il profilo corrente se più di un quarto dei campioni abbinati contiene un intervallo oltre 34 ms. I cali prolungati possono ancora farlo scendere di livello. Se il vecchio profilo automatico si era fermato a 1440p su un ultrawide compatibile e non aveva ancora registrato una partita valida, il launcher rivaluta il 4K. Per ripartire da zero dopo aver già giocato, usa **Benchmark → Ricalibra**.
 
 ### Full HD automatico
 
@@ -146,7 +168,7 @@ Installa Visual Studio Build Tools con gli strumenti desktop C++ x64 e Windows S
 .\build.ps1 -Test -Package
 ```
 
-La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.1.0-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
+La build compila il rilevatore nativo, l’interfaccia WPF e lo strumento di verifica. Esegue i test locali su 20 configurazioni WPF in ciascuna delle tre lingue e produce `artifacts\PuckLabs-1.1.1-win-x64.zip` con un file SHA-256 a fianco. I test locali non richiedono il gioco. Per collaudare separatamente il download dei due pacchetti e cinque profili esegui `.\Test-Downloads.ps1`. Questa prova usa la rete e una cartella dedicata sotto `artifacts`. Non avvia il motore.
 
 ### Controllo da terminale
 

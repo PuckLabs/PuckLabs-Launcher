@@ -2,7 +2,7 @@
 param([string] $AdlxRoot, [switch] $Test, [switch] $Package)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$version='1.1.0'
+$version='1.1.1'
 $edition=if($AdlxRoot){'local'}else{'win-x64'}
 $out=Join-Path $PSScriptRoot "artifacts\$edition"
 $obj=Join-Path $out 'obj'
@@ -27,7 +27,7 @@ try{
  & $compiler @flags "/r:$exe" "/out:$out\PuckLabs.Audit.exe" Audit.cs
  if($LASTEXITCODE -ne 0){throw 'CLI build failed'}
  if($Test){
-  & $compiler @flags /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/r:$exe" "/out:$out\PuckLabs.Tests.exe" Tests.cs InstallBundle.cs
+  & $compiler @flags /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/r:$exe" "/out:$out\PuckLabs.Tests.exe" Tests.cs InstallBundle.cs
   if($LASTEXITCODE -ne 0){throw 'Test build failed'}
   Push-Location -LiteralPath $obj
   try {

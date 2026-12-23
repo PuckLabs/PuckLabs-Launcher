@@ -84,6 +84,7 @@ partial class Launcher {
   T("BenchDuration").Text=data?r.Seconds.ToString("0.0")+" s    ·    "+r.Frames.ToString("N0")+" fotogrammi":"Minimo 60 s di azione";
   T("BenchDips").Text=data?r.Slow+" / "+r.Windows:"—";
   T("BenchWorst").Text=data?"Peggior campione    "+r.Worst.ToString("0.0")+" FPS":"Finestre da circa 5 secondi";
+  T("BenchHitch").ToolTip=paired&&r.WithLongFrame>0?"Campioni con intervalli oltre 34 ms    "+r.WithLongFrame+" / "+r.Paired:null;
   T("BenchHitch").Text=paired?r.Over50.ToString():"—";
   T("BenchPeak").Text=paired?"Picco    "+r.Peak.ToString("0.0")+" ms    ·    "+r.Paired+" campioni":"Dati dei tempi in attesa";
   T("BenchScope").Text=data?BenchPlan.Label(r.Level,r.Native1080)+"    /    "+(testing?"Misura in corso":r.Enough?"Ultima misura":"Misura parziale"):"Andamento sul ghiaccio";
