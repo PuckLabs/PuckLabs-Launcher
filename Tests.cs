@@ -408,8 +408,18 @@ class TestBench{
    Check(exit.AccessViolation&&!exit.DeviceLost&&exit.ExitCode=="0xC0000005","exit only");
    const string finishLine="Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027";
    FinishTraceTests(finishLine);
+   foreach(var code in new[]{"0x00000001","0x00000141","0xFFFFFFFF","0xC000013A"}){
+    var interrupted=new SessionInfo();
+    interrupted.Line("Launcher exit="+code);
+    Check(interrupted.HasFault&&!interrupted.HasCrashEvidence&&interrupted.CrashJson()==null,"unverified exit stays out of crash reports "+code);
+    interrupted.Line("Unhandled host exception: type=3");
+    Check(interrupted.CrashJson().Contains("host-exception")&&!interrupted.FinishFault,"explicit host exception retained "+code);
+   }
+   Check(exit.HasCrashEvidence&&exit.CrashJson().Contains("access-violation"),"specific NTSTATUS retained");
    var redacted=new SessionInfo();
    Check(redacted.CrashJson()==null,"no report from an empty session");
+   redacted.Line("NHL27FPS t=28838 frame=926333 fps=30.0");
+   redacted.Line("Launcher career=unknown");
    redacted.Line("Launcher exit=0x00000000");
    Check(redacted.CrashJson()==null,"normal exit is not a crash");
    redacted.Line("Launcher profile=Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0");
@@ -422,12 +432,23 @@ class TestBench{
    var mapReport=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,string>>(jsonText);
    Check(mapReport.Count==10&&mapReport["kind"]=="render-exit-27"&&mapReport["engine"]=="Faceoff 0.70.1"&&mapReport["exit"]=="0x00000141"&&mapReport["job"]=="Job8"&&mapReport["build"]=="1420892","typed crash fields");
    Check(!jsonText.Contains("private-value")&&mapReport["image"]=="unknown"&&mapReport["profile"].Contains("FSR 2"),"no free text in exported data");
+   var timing=new SessionInfo();timing.Line(finishLine);
+   timing.Line("NHL27LATEFLIP: n=1234 private-value");
+   timing.Line("Launcher presentation=private-value");
+   Check(timing.PresentationTiming==null&&!timing.CrashJson().Contains("timing"),"unknown timing remains unspecified");
+   timing.Line("NHL27LATEFLIP: n=12");timing.Line("NHL27LATEFLIP: n=9");
+   Check(timing.LatePresents==21&&timing.CrashJson().Contains("standard"),"old log confirms immediate recoveries");
+   timing=new SessionInfo();timing.Line(finishLine);timing.Line("NHL27ENV KYTY_LATE_FLIP_NOW=0");
+   Check(timing.PresentationTiming=="deferred"&&timing.CrashJson().Contains("deferred"),"deferred presentation recorded");
+   var mode=p.Copy();mode.DeferLateFlip=true;Check(SessionInfo.PresentationLine(mode)=="Launcher presentation=deferred","record deferred option");
+   mode.DeferLateFlip=false;timing=new SessionInfo();timing.Line(SessionInfo.PresentationLine(mode));
+   Check(timing.PresentationTiming=="standard"&&timing.LatePresents==0&&timing.CrashJson()==null,"configured mode does not imply fault or late frame");
    var tampered=new SessionInfo();
    tampered.Line("Launcher engine=Faceoff 0.70.1 private-value");tampered.Line("Launcher profile=private-value");
    tampered.Line("thread: Job2 private-value");tampered.Line("Source build private-value");tampered.Line(finishLine);
    Check(!tampered.CrashJson().Contains("private-value"),"reject untrusted report strings");
    var finishFault=new SessionInfo();finishFault.Line(finishLine);finishFault.Line("Launcher exit=0x00000141");
-   Check(finishFault.HasFault&&finishFault.AccessViolation&&finishFault.FinishFault&&!finishFault.RepeatedLoadingFault&&!finishFault.DeviceLost,"Be a Pro finish signature survives launcher exit");
+   Check(finishFault.HasFault&&finishFault.AccessViolation&&finishFault.FinishFault&&!finishFault.RepeatedLoadingFault&&!finishFault.DeviceLost,"finish signature survives launcher exit without inferring the mode");
    foreach(string near in new[]{finishLine.Replace("type=1","type=2"),finishLine.Replace("3221225477","0xC0000005"),
      finishLine.Replace("300f4484","300f4485"),finishLine.Replace("access=1","access=0"),finishLine.Replace("0027","0028"),
      finishLine+"0","prefix "+finishLine,"Launcher exit=0xC0000005"}){

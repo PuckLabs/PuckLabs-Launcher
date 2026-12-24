@@ -1035,3 +1035,14 @@ Salva JSON	Save JSON	JSON speichern
 Report copiato.	Report copied.	Bericht kopiert.
 Report salvato.	Report saved.	Bericht gespeichert.
 Impossibile salvare o copiare il report.	Could not save or copy the report.	Bericht konnte nicht gespeichert oder kopiert werden.
+Il processo è terminato senza un errore esplicito del motore. Il codice di uscita da solo non indica un crash.	The process ended without an explicit engine error. The exit code alone does not confirm a crash.	Der Prozess endete ohne ausdrückliche Fehlermeldung der Engine. Der Rückgabecode allein bestätigt keinen Absturz.
+Errore di lettura nel motore grafico durante il ritorno al menu. In carriera, verifica il risultato con Continue.	The rendering engine encountered a read error on return to the menu. In career mode, check the result with Continue.	Lesefehler der Grafik-Engine bei der Rückkehr ins Menü. Prüfe im Karrieremodus das Ergebnis mit Continue.
+Contesto facoltativo	Context (optional)	Kontext (optional)
+Partita rapida · Finish Game	Play Now · Finish Game	Schnelles Spiel · Finish Game
+Partita rapida · Quit Game	Play Now · Quit Game	Schnelles Spiel · Quit Game
+Carriera	Career	Karriere
+Altro	Other	Sonstiges
+Apri GitHub Issues	Open GitHub Issues	GitHub Issues öffnen
+La pagina si apre nel browser. Per scrivere una Issue accedi a GitHub e scegli quali dati condividere.	The page opens in your browser. Sign in to GitHub to create an issue and choose what to share.	Die Seite öffnet sich im Browser. Melde dich auf GitHub an, um ein Issue zu erstellen. Du entscheidest, welche Daten du teilst.
+Impossibile aprire il browser.	Could not open the browser.	Der Browser konnte nicht geöffnet werden.
+GitHub Issues	GitHub Issues	GitHub Issues

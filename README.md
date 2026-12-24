@@ -23,7 +23,9 @@ All’avvio PuckLabs cerca le versioni stabili su GitHub, verifica lo ZIP e inst
 
 ## Segnalazione di un problema
 
-Se il gioco si chiude con un errore, apri **Diagnosi → Report crash**. Puoi controllare i dati, copiarli o salvare il file JSON. Il report esclude percorsi, account, salvataggi e registro completo. L’invio è manuale.
+Se il gioco si chiude con un errore, apri **Diagnosi → Report crash**. Puoi indicare il momento in cui è successo, verificare i dati, copiarli o salvare il file JSON. Il report esclude percorsi, account, salvataggi e registro completo. Una chiusura senza errori espliciti del motore non genera un report.
+
+Per segnalare il problema, apri [GitHub Issues](https://github.com/PuckLabs/PuckLabs-Launcher/issues) da **Diagnosi** o dal report. Il launcher apre solo la pagina del progetto. Accedi a GitHub, cerca eventuali segnalazioni simili e scrivi la tua Issue. Scegli tu se includere il report. Nessun dato viene inviato automaticamente.
 
 ## Ringraziamenti
 

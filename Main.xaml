@@ -617,6 +617,7 @@
       </StackPanel>
       <StackPanel Grid.Column="1" VerticalAlignment="Center">
        <Button x:Name="DiagLink" Style="{StaticResource accent}"/>
+       <Button x:Name="DiagIssues" Content="GitHub Issues" ToolTip="https://github.com/PuckLabs/PuckLabs-Launcher/issues" Margin="0,7,0,0"/>
        <Button x:Name="CrashPreview" Content="Report crash" Margin="0,7,0,0" Visibility="Collapsed"/>
       </StackPanel>
      </Grid>

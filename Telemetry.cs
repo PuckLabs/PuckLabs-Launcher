@@ -53,7 +53,10 @@ public class SessionInfo {
  public bool Truncated,Reduced,BrokenResource,AccessViolation;
  public bool DeviceLost {get;private set;}
  public bool FatalError {get;private set;}
- public bool HasFault {get{return DeviceLost||FatalError||BrokenResource||AccessViolation||Issue!=""||(ExitCode!=""&&ExitCode!="0x00000000");}}
+ bool hostException;
+ // A nonzero process exit invalidates a benchmark, but does not prove a crash.
+ public bool HasCrashEvidence {get{return hostException||DeviceLost||FatalError||BrokenResource||AccessViolation;}}
+ public bool HasFault {get{return HasCrashEvidence||Issue!=""||(ExitCode!=""&&ExitCode!="0x00000000");}}
  const string FinishSignature="Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027";
  public static bool IsFinishFault(string line){return line==FinishSignature;}
  bool seenLoadingSite,seenLoadingSize,seenFinishSite;
@@ -65,11 +68,31 @@ public class SessionInfo {
  bool inGuestContext;
  string traceJob,traceBuild,finishSuffix,finishJob,finishBuild;
  string capturedEngine;
+ public string PresentationTiming {get;private set;}
+ public long LatePresents {get;private set;}
+ static readonly Regex LateCountRx=new Regex(@"\ANHL27LATEFLIP: n=([0-9]{1,6})\z");
+ public static string PresentationLine(Setup setup){
+  return "Launcher presentation="+(setup.DeferLateFlip?"deferred":"standard");
+ }
+ void ReadPresentation(string line){
+  if(line=="Launcher presentation=deferred"||line=="NHL27ENV KYTY_LATE_FLIP_NOW=0"){
+   PresentationTiming="deferred";return;
+  }
+  if(line=="Launcher presentation=standard"&&PresentationTiming==null)PresentationTiming="standard";
+  if(line.StartsWith("NHL27LATEFLIP: n=",StringComparison.Ordinal)){
+   var m=LateCountRx.Match(line);
+   if(m.Success){
+    int n=int.Parse(m.Groups[1].Value,CultureInfo.InvariantCulture);
+    LatePresents+=n;
+    if(n>0&&PresentationTiming==null)PresentationTiming="standard";
+   }
+  }
+ }
  // Explicit allowlist. Never serialize SessionInfo, raw log text, paths or machine identifiers.
  public string CrashJson(){
-  if(!HasFault)return null;
+  if(!HasCrashEvidence)return null;
   string kind=FinishFault?"render-exit-27":DeviceLost?"vulkan-device-lost":RepeatedLoadingFault?"arena-load":
-    AccessViolation?"access-violation":BrokenResource?"resource":FatalError?"fatal":"exit";
+    AccessViolation?"access-violation":BrokenResource?"resource":FatalError?"fatal":"host-exception";
   var fields=new Dictionary<string,string>{
    {"schema","1"},{"reporter",ReleaseFeed.Current},{"kind",kind},
    {"exit",Regex.IsMatch(ExitCode??"",@"\A0x[0-9a-fA-F]{8}\z")?"0x"+ExitCode.Substring(2).ToUpperInvariant():"unknown"},
@@ -78,6 +101,7 @@ public class SessionInfo {
    {"partial",Truncated?"yes":"no"},{"job",FinishFault&&finishJob!=null?finishJob:"unknown"},
    {"build",FinishFault&&finishBuild!=null?finishBuild.ToLowerInvariant():"unknown"}
   };
+  if(PresentationTiming!=null)fields.Add("timing",PresentationTiming);
   return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(fields)
     .Replace("{","{\r\n  ").Replace(",",",\r\n  ").Replace(":",": ").Replace("}","\r\n}");
  }
@@ -147,6 +171,7 @@ public class SessionInfo {
   string mode=Mode=="Fifo"||Mode=="FifoRelaxed"||Mode=="FifoLatestReady"||Mode=="Mailbox"||Mode=="Immediate"?Mode:"—";
   return "Profilo all’avvio   "+(ProfileUsed??"n.d.")+
    "\r\nDesktop all’avvio   "+SizeLabel(Desktop)+" @ "+DesktopHz+" Hz   Sorgente "+SizeLabel(SourceSize)+"   Immagine "+SizeLabel(FrameSize)+"   Finestra "+SizeLabel(WindowSize)+"   "+mode+
+   (PresentationTiming==null?"":"\r\nFotogrammi in ritardo   "+(PresentationTiming=="deferred"?"Attendi il ciclo":"Appena pronti")+"   Recuperi immediati registrati   "+LatePresents)+
    (BackupNote==""?"":"\r\n"+BackupNote)+
    (CareerScale==null?"":"\r\nBe a Pro   ·   Scala richiesta   "+CareerScale)+
    (CareerNote==""?"":"\r\nBe a Pro   "+CareerNote)+
@@ -380,6 +405,7 @@ public class SessionInfo {
   bool fatal=line.IndexOf("fatal",ci)>=0&&FatalRx.IsMatch(line);
   if(session!=null){
    if(exit!="")session.ExitCode=exit;
+   session.hostException|=host;
    session.DeviceLost|=lost;
    session.FatalError|=fatal;
    session.BrokenResource|=broken;
@@ -400,6 +426,7 @@ public class SessionInfo {
  public void Line(string line){
   if(String.IsNullOrEmpty(line))return;
   ReadFault(line,this);
+  if(line[0]=='L'||line.StartsWith("NHL27ENV ",StringComparison.Ordinal)||line.StartsWith("NHL27LATEFLIP:",StringComparison.Ordinal))ReadPresentation(line);
   if(line=="Launcher save_backup=created"||line=="Launcher save_backup=current"||line=="Launcher save_backup=empty"||
      line=="Launcher save_backup=skipped"||line=="Launcher save_backup=failed")BackupState=line.Substring("Launcher save_backup=".Length);
   if(line=="Launcher career=created"||line=="Launcher career=changed"||line=="Launcher career=unchanged"||line=="Launcher career=unknown")

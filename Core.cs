@@ -651,6 +651,7 @@ public static class Core {
      var shown=p.TemporaryUhd?Card.Detect():c;l.Record("Launcher desktop="+shown.W+"x"+shown.H+" hz="+shown.Hz);
      l.Record("Launcher engine="+p.Engine);
      l.Record(SessionInfo.ProfileLine(p));
+     if(!p.Duy)l.Record(SessionInfo.PresentationLine(p));
      if(p.MatchesCareer())l.Record("Launcher career_scale="+(p.ScalePct==Setup.CareerLightScale?"60":"quality"));
      pr.Start();pr.BeginOutputReadLine();pr.BeginErrorReadLine();
     }finally{if(hold)mutex.ReleaseMutex();}

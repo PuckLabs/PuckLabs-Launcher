@@ -590,7 +590,7 @@ partial class Launcher {
    }
    Go(pageTarget);
   });
-  On("DiagSafe",Test1080);On("CrashPreview",ShowCrashReport);
+  On("DiagSafe",Test1080);On("CrashPreview",ShowCrashReport);On("DiagIssues",()=>OpenUrl(IssuesPage));
   On("OpenBackups",()=>{
    string path=Path.Combine(Core.User,"Backup");
    if(Directory.Exists(path))ShowFolder(path);
@@ -705,6 +705,18 @@ partial class Launcher {
         var panel=(StackPanel)view.Content;
         if(((TextBox)panel.Children[2]).Text!=crashJson||!((TextBox)panel.Children[2]).IsReadOnly)throw new Exception("Report preview "+code);
         view.Close();
+        if(WithPhase(crashJson,0)!=crashJson||!WithPhase(crashJson,1).Contains("play-now-finish")||
+           !WithPhase(crashJson,2).Contains("play-now-quit")||!WithPhase(crashJson,3).Contains("career")||
+           !WithPhase(crashJson,4).Contains("other"))throw new Exception("Report phase "+code);
+        string link=null;
+        var manual=CreateReportWindow(crashJson,url=>link=url);
+        var preview=(StackPanel)manual.Content;
+        if(link!=null||B("DiagIssues").Visibility!=Visibility.Collapsed)throw new Exception("Unrequested browser "+code);
+        var issues=(Button)preview.Children[preview.Children.Count-1];
+        issues.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(link!="https://github.com/PuckLabs/PuckLabs-Launcher/issues"||issues.Content.ToString()!=UiLanguage.Tr("Apri GitHub Issues"))
+         throw new Exception("Manual issue link "+code);
+        manual.Close();
        }
        if(offerCareer||!T("DAdvice").Text.Contains("Continue"))throw new Exception("Standard replay finish "+code);
        if(T("DTitle").ToolTip==null||diagDestination!=3||!T("DHeadline").Text.Contains("0xC0000005")||!diagnosis.Contains("Finish Game True"))throw new Exception("Finish fault "+code);
@@ -713,7 +725,7 @@ partial class Launcher {
        if(offerCareer||diagDestination!=3||!T("DTitle").ToolTip.ToString().Contains(UiLanguage.Tr(chart.BackupNote)))throw new Exception("Show verified copy "+code);
        ShowDiagnosis(null,"QA");
        if(diagDestination!=3||offerCareer||offerLight||T("DTitle").ToolTip!=null)throw new Exception("Stale destination "+code);
-       if(B("CrashPreview").Visibility!=Visibility.Collapsed||crashJson!=null)throw new Exception("Stale crash preview "+code);
+       if(B("DiagIssues").Visibility!=Visibility.Visible||B("CrashPreview").Visibility!=Visibility.Collapsed||crashJson!=null)throw new Exception("Stale crash preview "+code);
        if(T("DCache").ToolTip!=null||diagnosis.Contains("4447 ms"))throw new Exception("Stale stall "+code);
        if(T("DSceneMin").Text!=""||T("DChange").Text!="")throw new Exception("Stale scene values "+code);
       }

@@ -8,8 +8,17 @@ using Microsoft.Win32;
 
 namespace Rink {
  partial class Launcher {
+  const string IssuesPage="https://github.com/PuckLabs/PuckLabs-Launcher/issues";
   string crashJson;
-  Window ReportWindow(string text){
+  static string WithPhase(string report,int selected){
+   // The engine cannot reliably distinguish Play Now from career mode.
+   string[] codes={"","play-now-finish","play-now-quit","career","other"};
+   if(selected==0)return report;
+   if(selected<0||selected>=codes.Length||!report.StartsWith("{\r\n",StringComparison.Ordinal))throw new ArgumentException();
+   return "{\r\n  \"phase\": \""+codes[selected]+"\","+report.Substring(1);
+  }
+  Window ReportWindow(string text){return CreateReportWindow(text,OpenUrl);}
+  Window CreateReportWindow(string text,Action<string> open){
    var dialog=new Window{Title="PuckLabs  ·  "+UiLanguage.Tr("Report crash"),Icon=w.Icon,
     FontFamily=w.FontFamily,FontSize=14,Background=ColorOf("#091421"),Foreground=ColorOf("#EFF7FF"),
     Width=586,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner,
@@ -19,12 +28,26 @@ namespace Rink {
    body.Children.Add(new TextBlock{Text=UiLanguage.Tr("Report crash"),FontSize=21,FontWeight=FontWeights.Bold});
    body.Children.Add(new TextBlock{Text=UiLanguage.Tr("Solo i dati visibili qui sotto. Nessun invio automatico."),
     Foreground=ColorOf("#B6CDE2"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,6,0,14)});
-   body.Children.Add(new TextBox{Text=text,IsReadOnly=true,FontFamily=new FontFamily("Consolas"),FontSize=13,
+   string original=text;
+   var preview=new TextBox{Text=text,IsReadOnly=true,FontFamily=new FontFamily("Consolas"),FontSize=13,
     Background=ColorOf("#0F2034"),Foreground=ColorOf("#D3E5F8"),BorderBrush=ColorOf("#365879"),
     Padding=new Thickness(12),HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,
-    VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=280});
-   var result=new TextBlock{Foreground=ColorOf("#80DAFF"),Margin=new Thickness(0,8,0,8)};
+    VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=Math.Max(98,Math.Min(245,SystemParameters.WorkArea.Height-390))};
+   body.Children.Add(preview);
+   var phases=new[]{"Contesto facoltativo","Partita rapida · Finish Game","Partita rapida · Quit Game","Carriera","Altro"};
+   var context=new Button{Content=UiLanguage.Tr(phases[0])+"    ▾",Style=(Style)w.FindResource(typeof(Button)),
+    Margin=new Thickness(0,8,0,0),HorizontalAlignment=HorizontalAlignment.Left};
+   body.Children.Add(context);
+   var result=new TextBlock{TextWrapping=TextWrapping.Wrap,Foreground=ColorOf("#80DAFF"),Margin=new Thickness(0,8,0,8)};
    body.Children.Add(result);
+   int selected=0;
+   Action<int> choose=index=>{
+    if(!context.IsEnabled||index==selected)return;
+    text=WithPhase(original,index);preview.Text=text;preview.ScrollToHome();
+    selected=index;context.Content=UiLanguage.Tr(phases[index])+"    ▾";
+    result.Text="";
+   };
+   context.Click+=(o,e)=>Pop(context,phases,choose,selected);
    var row=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
    body.Children.Add(row);
    var copy=new Button{Content=UiLanguage.Tr("Copia report"),Style=(Style)w.FindResource(typeof(Button))};
@@ -46,6 +69,17 @@ namespace Rink {
      result.Text=UiLanguage.Tr("Report salvato.");
     }catch(IOException){failed();}catch(UnauthorizedAccessException){failed();}
    };
+   body.Children.Add(new TextBlock{Text=UiLanguage.Tr("La pagina si apre nel browser. Per scrivere una Issue accedi a GitHub e scegli quali dati condividere."),
+    TextWrapping=TextWrapping.Wrap,Foreground=ColorOf("#B6CDE2"),Margin=new Thickness(0,16,0,9)});
+   var issues=new Button{Content=UiLanguage.Tr("Apri GitHub Issues"),Style=(Style)w.FindResource(typeof(Button)),
+    HorizontalAlignment=HorizontalAlignment.Right,ToolTip=IssuesPage};
+   issues.Click+=(o,e)=>{
+    // Open the project page only. The report never becomes part of a URL or a request.
+    try{open(IssuesPage);}
+    catch(System.ComponentModel.Win32Exception){result.Text=UiLanguage.Tr("Impossibile aprire il browser.")+" "+IssuesPage;}
+    catch(InvalidOperationException){result.Text=UiLanguage.Tr("Impossibile aprire il browser.")+" "+IssuesPage;}
+   };
+   body.Children.Add(issues);
    return dialog;
   }
   void ShowCrashReport(){

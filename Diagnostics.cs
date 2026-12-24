@@ -59,6 +59,7 @@ partial class Launcher {
   B("DiagCopy").IsEnabled=usable;
   crashJson=usable?a.CrashJson():null;
   B("CrashPreview").Visibility=crashJson==null?Visibility.Collapsed:Visibility.Visible;
+  B("DiagIssues").Visibility=crashJson==null?Visibility.Visible:Visibility.Collapsed;
   string career=a.CareerStatus=="created"?"Nuova carriera":a.CareerStatus=="changed"?"Carriera modificata":a.CareerStatus=="unchanged"?"Carriera invariata":a.CareerStatus=="unknown"?"Carriera da verificare":"";
   var notes=String.Join("\n",new[]{a.CareerNote,a.BackupNote}.Where(x=>x!=""));
   T("DTitle").ToolTip=notes==""?null:notes;
@@ -131,6 +132,7 @@ partial class Launcher {
   else if(a.HasFault){
    heading=a.Issue!=""?a.Issue:"Uscita con codice "+a.ExitCode;
    note="Conserva il registro della sessione e confronta l’orario con gli eventi di Windows. Il codice da solo non identifica la causa.";
+   if(!a.HasCrashEvidence)note="Il processo è terminato senza un errore esplicito del motore. Il codice di uscita da solo non indica un crash.";
    if(a.BrokenResource&&!a.AccessViolation&&!a.DeviceLost){
     note="Verifica gli archivi in Integrità e riprova la stessa arena.";diagDestination=8;
    }
@@ -146,7 +148,7 @@ partial class Launcher {
      heading="Uscita dalla partita    ·    0xC0000005";
      offerCareer=Setup.OffersReplay4K(c)&&!p.Duy&&a.ScenesUnlocked;
      note=offerCareer?"Prova i replay standard. In Be a Pro controlla il risultato con Continue.":
-       "Il gioco si è chiuso tornando al menu. In Be a Pro controlla il risultato con Continue.";
+       "Errore di lettura nel motore grafico durante il ritorno al menu. In carriera, verifica il risultato con Continue.";
      if(a.BackupNote!="")note+="\n"+a.BackupNote;
      diagDestination=offerCareer?0:3;
     }
