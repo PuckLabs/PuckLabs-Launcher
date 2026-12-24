@@ -66,7 +66,7 @@ namespace Rink {
    bool ok=issue=="";
    B("PkgImport").IsEnabled=ok;B("PkgDestination").IsEnabled=true;
    T("PkgPhase").Text=ok?"Pronto per l’estrazione":"Controlla la destinazione";
-   string message=ok?"Dopo l’estrazione verifico gli archivi, salvo il percorso e preparo il motore. Il gioco si avvia solo con Gioca.":issue+" Scegli una cartella diversa.";
+   string message=ok?"Dopo l’estrazione verifico gli archivi, salvo il percorso e preparo il motore. Il gioco si avvia solo con Start Play.":issue+" Scegli una cartella diversa.";
    T("PkgMessage").Text=(importing.Recovery22==null?"":importing.Recovery22.Summary+"\n")+message;
    T("PkgMessage").Foreground=ColorOf(ok?"#C9D6E4":"#FFB568");
   }

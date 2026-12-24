@@ -690,8 +690,9 @@
     </StackPanel>
     <Border DockPanel.Dock="Left" Width="1" Height="86" Background="#243A50" Margin="14,0,30,0"/>
     <Grid DockPanel.Dock="Right" Width="186" Height="50" Margin="16,0,0,0">
-     <Button x:Name="Play" Style="{StaticResource accent}" Background="{StaticResource orange}" BorderBrush="{StaticResource orange}" Foreground="#131D2A" Padding="17,0,32,0" FontSize="17" Content="Gioca"/>
-     <Path Stroke="#6F351A" StrokeThickness="2.5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,15,0" IsHitTestVisible="False" Data="M0,1 L6,8 L0,15 M6,1 L12,8 L6,15"/>
+     <Button x:Name="Play" Style="{StaticResource accent}" Background="{StaticResource orange}" BorderBrush="{StaticResource orange}" Foreground="#131D2A" Padding="17,0,32,0" FontSize="17" Content="Start Play"/>
+     <Path x:Name="PlayArrow" Stroke="#6F351A" StrokeThickness="2.5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,15,0" IsHitTestVisible="False" Data="M0,1 L6,8 L0,15 M6,1 L12,8 L6,15"/>
+     <Rectangle x:Name="StopSquare" Visibility="Collapsed" Width="13" Height="13" RadiusX="2" RadiusY="2" Fill="#48210D" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" IsHitTestVisible="False"/>
     </Grid>
     <TextBlock x:Name="FpsLive" DockPanel.Dock="Right" FontSize="17" Foreground="{StaticResource mint}" FontWeight="Bold" VerticalAlignment="Center"/>
     <Ellipse x:Name="Dot" Fill="#80DAFF" Width="9" Height="9" Margin="0,0,13,16"/>

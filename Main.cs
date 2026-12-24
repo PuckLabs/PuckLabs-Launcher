@@ -22,6 +22,8 @@ partial class Launcher {
  int profile=1,selected=0,page=0;
  bool rendering=false,busy=false,running=false,changed=false;
  int generation=0;
+ GameSession activeGame;
+ bool stopping;
  bool streamPreset,directRequested,checkOnLaunch;
  string chosenLog="";
  void Test1080(){
@@ -49,7 +51,34 @@ partial class Launcher {
   busy=b;B("UpdateCheck").IsEnabled=!b&&!checkingUpdate;B("DiagSafe").IsEnabled=!b;Get<Grid>("HealthPage").IsEnabled=!b;B("BenchToggle").IsEnabled=!b;B("BenchReset").IsEnabled=!b;Get<Grid>("CustomPage").IsEnabled=!b;Get<Grid>("GraphicsPage").IsEnabled=!b;Get<Grid>("SystemPage").IsEnabled=!b;
   Get<StackPanel>("Profiles").IsEnabled=!b;B("LoadStream").IsEnabled=!b;B("FitStream").IsEnabled=!b;
   B("Backup").IsEnabled=!b&&B("Saves").IsEnabled&&!Core.Busy();
-  B("Play").IsEnabled=!b;B("Play").Content=b?(running?"In partita":"Attendi…"):Core.ValidGame(p.Game)?"Gioca":"Scegli gioco";
+  RefreshPlay();
+ }
+ void RefreshPlay(){
+  bool canStop=busy&&running&&activeGame!=null;
+  var play=B("Play");
+  play.IsEnabled=!busy||(canStop&&!stopping);
+  play.Content=canStop?(stopping?"Chiusura…":"Stop Play"):busy?"Attendi…":"Start Play";
+  play.ToolTip=canStop?"Chiudi il gioco dopo aver salvato.":busy?null:Core.ValidGame(p.Game)?"Avvia il gioco con il profilo selezionato.":"Scegli gioco";
+  Get<FrameworkElement>("PlayArrow").Visibility=canStop?Visibility.Collapsed:Visibility.Visible;
+  Get<FrameworkElement>("StopSquare").Visibility=canStop?Visibility.Visible:Visibility.Collapsed;
+ }
+ async void PlayClick(){
+  if(!busy){Prepare(true);return;}
+  var game=activeGame;
+  int version=generation;
+  if(!running||game==null||stopping)return;
+  // The process may exit while the confirmation dialog is open.
+  if(!Confirm("Chiudere il gioco? Attendi la fine del salvataggio prima di confermare. I progressi non salvati andranno persi."))return;
+  if(version!=generation||game!=activeGame||stopping)return;
+  if(!game.RequestClose()){
+   Tell("Finestra del gioco non disponibile. Riprova tra poco.",true);
+   return;
+  }
+  stopping=true;RefreshPlay();Tell("Chiusura del gioco in corso…");
+  await Task.Delay(10000);
+  if(version!=generation||game!=activeGame)return;
+  stopping=false;RefreshPlay();
+  Tell("Il gioco è ancora aperto. Controlla la finestra e riprova.",true);
  }
  void Post(Action a){w.Dispatcher.BeginInvoke(a);}
  void Paint(Button b,bool active,bool nav=false){
@@ -284,7 +313,7 @@ partial class Launcher {
    T("SavePath").Text="Sessioni    "+Core.Run(p);T("SavePath").ToolTip=Core.Run(p);
    T("Summary").Text=p.Engine+"   /   "+p.UpscaleLabel()+"   /   Uscita richiesta "+p.Size+"   /   "+p.Fps+" FPS"+(p.UnlockScenes?"   /   FIFO + Replay":p.Fifo?"   /   FIFO":p.Gen>0?"   /   DLSS FG "+(p.Gen+1)+"×":"")+(changed?"   •   Modifiche non salvate":"");
    T("Summary").ToolTip=T("Summary").Text;
-   B("Play").Content=game?"Gioca":"Scegli gioco";
+   RefreshPlay();
    bool casWarning=lastArchive!=null&&lastFolder==p.Game&&lastArchive.Warning;
    bool warn=casWarning||!game||dir==null||!c.AVX||!vk||rt!=""||c.RAM<15360||p.Height>1080&&c.VRAM<9500||lab||p.Duy;
    Tell(!game?"Seleziona la cartella di gioco":!c.AVX?"AVX2 non rilevato":!vk||rt!=""?"Controlla i componenti in Sistema":dir==null?(p.Auto?"Download automatico al primo avvio   ·   "+p.Engine:"Prepara il motore in Sistema"):c.RAM<15360?"Memoria di sistema ridotta":p.Height>1080&&c.VRAM<9500?"Profilo impegnativo per la memoria video":p.Duy?"Profilo sperimentale   ·   Salvataggi separati":lab?"Prova CAS 06 + 35   ·   Salvataggi separati":casWarning?"Archivi da verificare   ·   Vedi Integrità":lastArchive!=null&&lastFolder==p.Game?"Controllo mirato completato":"Pronto per l’avvio   ·   Archivi da verificare",warn);
@@ -483,7 +512,13 @@ partial class Launcher {
    var cfg=p.ForLaunch(fallback);var card=c;
    if(direct)cfg=Setup.StreamProfile(card,cfg,true);
    cfg.Check(card);
-   Action<string> progress=s=>Post(()=>{if(version==generation){Tell(s);if(s.StartsWith("In esecuzione")){running=true;chosenLog="";B("Play").Content="In partita";w.WindowState=WindowState.Minimized;}}});
+   Action<string> progress=s=>Post(()=>{
+    if(version!=generation||stopping)return;
+    Tell(s);
+    if(s.StartsWith("In esecuzione")&&!running){
+     running=true;chosenLog="";RefreshPlay();w.WindowState=WindowState.Minimized;
+    }
+   });
    if(!play){
     string location=await Task.Run(()=>Core.Prepare(cfg,progress));
     Draw();Tell("Verifica SHA-256 completata   ·   "+cfg.Engine);T("Status").ToolTip=location;
@@ -516,7 +551,12 @@ partial class Launcher {
      }
     };
     var outcome=new SessionOutcome();
-    int code=await Task.Run(()=>Core.Start(card,cfg,null,progress,f=>Post(()=>{if(version==generation)T("FpsLive").Text=f+" FPS interni";}),feed,outcome));
+    Action<GameSession> started=game=>Post(()=>{
+     if(version==generation){activeGame=game;RefreshPlay();}
+    });
+    int code=await Task.Run(()=>Core.Start(card,cfg,null,progress,f=>Post(()=>{if(version==generation)T("FpsLive").Text=f+" FPS interni";}),feed,outcome,started));
+    bool stopped=activeGame!=null&&activeGame.StopRequested;
+    activeGame=null;stopping=false;RefreshPlay();
     if(code!=0||outcome.Failed){
      w.WindowState=WindowState.Normal;chosenLog=outcome.FileName;
      if(run!=null){run.Invalidate();BenchDone(run,code);}
@@ -533,10 +573,11 @@ partial class Launcher {
     }
     BenchDone(run,code,sceneWaits);Draw();if(run!=null)Go(7);
     if(outcome.BackupWarning)Tell("Copia automatica non disponibile. Controlla i salvataggi in Sessioni.",true);
+    else if(stopped)Tell("Gioco chiuso da PuckLabs.");
     else Tell(run==null?"Sessione terminata":run.Sample.Enough?"Benchmark completato   ·   "+run.Sample.Fps.ToString("0.00")+" FPS interni":"Benchmark incompleto   ·   Profilo invariato");
    }
   }catch(Exception ex){if(running)w.WindowState=WindowState.Normal;Error(ex);}
-  finally{++generation;running=false;testing=false;Lock(false);RefreshLastGame();if(page==7)RefreshBench();T("FpsLive").Text="";if(page==3||page==5)ReadLog();}
+  finally{++generation;activeGame=null;stopping=false;running=false;testing=false;Lock(false);RefreshLastGame();if(page==7)RefreshBench();T("FpsLive").Text="";if(page==3||page==5)ReadLog();}
  }
  async void CopySaves() {
   if(busy)return;
@@ -570,7 +611,7 @@ partial class Launcher {
   On("Career4K",PickCareer);On("Ice4K",()=>Ice4K());On("Replay4K",()=>Ice4K(false,true));On("Restore",()=>Load());On("Save",()=>Store());
   On("Profile",()=>Pop(B("Profile"),new[]{ProfileLabel(1),ProfileLabel(2),ProfileLabel(3)},i=>Select(i+1),profile-1));
   On("HelpButton",()=>{var name=helpAction;if(name=="Usa 4K temporaneo"){p.TemporaryUhd=true;p.Full=true;p.Exact=false;Alter();Hint(7);}else if(name=="Apri Adrenalin")OpenAMD();else Go(name=="Vedi sessioni"?3:1);});
-  On("Check",()=>Prepare(false));On("Play",()=>Prepare(true));On("Detect",()=>Detect());On("AMD",()=>OpenAMD());
+  On("Check",()=>Prepare(false));On("Play",PlayClick);On("Detect",()=>Detect());On("AMD",()=>OpenAMD());
   On("Drivers",()=>OpenUrl(c.Driver));On("VCRedist",()=>OpenUrl("https://learn.microsoft.com/it-it/cpp/windows/latest-supported-vc-redist"));
   On("FitStream",()=>FitDisplay());On("CheckStream",()=>ShowStream());On("StreamLog",()=>Go(3));
   On("LoadStream",()=>{p=Setup.StreamProfile(c,p,false);selected=p.GameScale?-1:3;changed=true;Draw();Go(0);Tell("Profilo 4K a 60 FPS applicato al gioco. Salva per mantenerlo.");});
@@ -645,6 +686,19 @@ partial class Launcher {
       if(w.Title!="PuckLabs "+ReleaseFeed.Display||T("VersionTag").Text!=w.Title)throw new Exception("Window version "+code);
       if(B("UpdateCheck").Content.ToString()!=UiLanguage.Tr("Controlla aggiornamenti")||Get<CheckBox>("AutoUpdate").Content.ToString()!=UiLanguage.Tr("Aggiorna automaticamente all’avvio"))throw new Exception("Update UI "+code);
       if(((StackPanel)B("UpdateCheck").Parent).Parent!=((Grid)B("Play").Parent).Parent)throw new Exception("Footer and controls "+code);
+      if(z==0){
+       using(var testProcess=Process.GetCurrentProcess()){
+        if(!w.ShowInTaskbar||!B("Play").IsEnabled||B("Play").Content.ToString()!="Start Play")throw new Exception("Start Play "+code);
+        Lock(true);
+        if(B("Play").IsEnabled)throw new Exception("Double launch "+code);
+        activeGame=new GameSession(testProcess);running=true;RefreshPlay();
+        if(!B("Play").IsEnabled||B("Play").Content.ToString()!="Stop Play"||Get<FrameworkElement>("StopSquare").Visibility!=Visibility.Visible||Get<FrameworkElement>("PlayArrow").Visibility!=Visibility.Collapsed||B("Backup").IsEnabled)throw new Exception("Stop Play "+code);
+        stopping=true;RefreshPlay();
+        if(B("Play").IsEnabled||B("Play").Content.ToString()!=UiLanguage.Tr("Chiusura…"))throw new Exception("Pending close "+code);
+        stopping=false;running=false;activeGame=null;Lock(false);
+        if(!B("Play").IsEnabled||B("Play").Content.ToString()!="Start Play"||Get<FrameworkElement>("StopSquare").Visibility!=Visibility.Collapsed)throw new Exception("Restore Start Play "+code);
+       }
+      }
       if(B("Graph").Content.ToString()!=UiLanguage.Tr("Grafica")||!B("Language").Content.ToString().StartsWith(code))throw new Exception("UI "+code);
       if(z==3&&p.Fifo!=c.Radeon)throw new Exception("Local 4K sync");
       if(z==3){

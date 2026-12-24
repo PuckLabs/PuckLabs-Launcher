@@ -313,6 +313,53 @@ public class Setup {
  public class Config {public Params emu {get;set;}}
  public class Params {public Dictionary<string,string> env {get;set;}}
 }
+// The launcher holds this capability only for the process it started.
+// Never select a game by title, executable name or the foreground window.
+public sealed class GameSession {
+ const uint WM_CLOSE=0x0010;
+ delegate bool Visit(IntPtr hwnd,IntPtr data);
+ [DllImport("user32.dll")] static extern bool EnumWindows(Visit visit,IntPtr data);
+ [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+ [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint pid);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd,StringBuilder name,int size);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern bool PostMessage(IntPtr hwnd,uint msg,IntPtr wp,IntPtr lp);
+ readonly Process process;
+ readonly object gate=new object();
+ bool ended,requested;
+ public GameSession(Process process){
+  if(process==null)throw new ArgumentNullException("process");
+  this.process=process;
+ }
+ public bool StopRequested {get{lock(gate)return requested;}}
+ static bool Matches(IntPtr window,uint id){
+  uint owner;
+  if(GetWindowThreadProcessId(window,out owner)==0||owner!=id||!IsWindowVisible(window))return false;
+  var name=new StringBuilder(64);
+  return GetClassName(window,name,name.Capacity)>0&&name.ToString()=="SDL_app";
+ }
+ public bool RequestClose(){
+  lock(gate){
+   if(ended)return false;
+   try{
+    if(process.HasExited)return false;
+    uint id=(uint)process.Id;
+    IntPtr target=IntPtr.Zero;
+    bool unique=EnumWindows((window,data)=>{
+     if(!Matches(window,id))return true;
+     if(target!=IntPtr.Zero)return false;
+     target=window;return true;
+    },IntPtr.Zero);
+    if(!unique||target==IntPtr.Zero||process.HasExited||!Matches(target,id))return false;
+    if(!PostMessage(target,WM_CLOSE,IntPtr.Zero,IntPtr.Zero))return false;
+    requested=true;
+    return true;
+   }catch(InvalidOperationException){return false;}
+    catch(System.ComponentModel.Win32Exception){return false;}
+  }
+ }
+ internal bool End(){lock(gate){ended=true;return requested;}}
+}
+
 public static class Core {
  [StructLayout(LayoutKind.Sequential)] struct Physical {
   public uint Size,Load;
@@ -670,7 +717,7 @@ public static class Core {
   #endif
   return si;
  }
- public static int Start(Card c,Setup p,string probe,Action<string> state,Action<string> fps,Action<string> observe=null,SessionOutcome result=null) {
+ public static int Start(Card c,Setup p,string probe,Action<string> state,Action<string> fps,Action<string> observe=null,SessionOutcome result=null,Action<GameSession> started=null) {
   if(Busy())throw new Exception("NHL è già aperto. Chiudilo prima di cambiare profilo.");
   p.Check(c);ValidatePc(c);if(!ValidGame(p.Game))throw new Exception("Seleziona prima la cartella di gioco nella scheda Sistema.");
   var preflight=Preflight.Run(p.Game,false);
@@ -712,8 +759,15 @@ public static class Core {
      pr.Start();pr.BeginOutputReadLine();pr.BeginErrorReadLine();
     }finally{if(hold)mutex.ReleaseMutex();}
    }
-   if(p.Duy)state("In esecuzione  ·  "+p.Engine+"  ·  "+p.UpscaleLabel());
-   pr.WaitForExit();int code=pr.ExitCode;
+   var session=new GameSession(pr);
+   try{
+    if(started!=null)started(session);
+    if(p.Duy)state("In esecuzione  ·  "+p.Engine+"  ·  "+p.UpscaleLabel());
+    pr.WaitForExit();
+   }finally{
+    if(session.End())l.Record("Launcher stop=requested");
+   }
+   int code=pr.ExitCode;
    if(before!=null){
     var after=CareerSnapshot.Capture(run);
     if(before.Count>0||after.Count>0||p.MatchesCareer())l.Record(SessionInfo.CareerLine(before,after));

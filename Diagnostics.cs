@@ -186,6 +186,7 @@ partial class Launcher {
    heading="Copia dei salvataggi non disponibile";note=a.BackupNote;diagDestination=3;
    offerLight=offerCareer=false;
   }
+  if(a.StoppedNormally&&heading=="Come leggere questi dati")heading="Gioco chiuso da PuckLabs.";
   T("DHeadline").ToolTip=a.TimingSource==""?null:a.TimingSource;
   T("DHeadline").Text=heading;T("DAdvice").Text=note;
   B("DiagLink").Content=timingTrial!=null?"Prova 1080p":offerLight?"Prova al 60%":offerCareer?"Prova 4K Carriera":diagDestination==0?"Apri grafica":diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
@@ -202,7 +203,7 @@ partial class Launcher {
    "Profilo selezionato adesso   "+p.Engine+"   "+p.Height+"p   "+p.UpscaleLabel()+"   "+p.Fps+" FPS   FIFO "+p.Fifo,
    a.SessionSummary+(hitches==""?"":"\r\n"+(explanation+"\n"+hitches).Replace("\n","\r\n")),
    "CAS della copia selezionata   "+check,
-   "Registro   "+(label.StartsWith("USB")?"USB precedente":"PuckLabs")+"   Uscita "+code+"   Lettura troncata "+a.Truncated,
+   "Registro   "+(label.StartsWith("USB")?"USB precedente":"PuckLabs")+"   Uscita "+code+"   Stop Play "+a.StopRequested+"   Lettura troncata "+a.Truncated,
    "Access violation "+a.AccessViolation+"   Firma caricamento arena "+a.RepeatedLoadingFault+"   Firma Finish Game "+a.FinishFault+"   Risorsa danneggiata "+a.BrokenResource,
    a.FinishDetail,
    "Perdita dispositivo Vulkan "+a.DeviceLost+"   Errore fatale "+a.FatalError+"   Eccessi VRAM "+a.Deficits+"   Picco VRAM "+a.MaxVram+" MiB",

@@ -13,7 +13,9 @@ You need Windows x64, .NET Framework 4.8, an AVX2 CPU, a Vulkan driver and the x
 1. Extract the ZIP to a writable folder and run `PuckLabs.exe`.
 2. Open **System → Choose folder** and select the folder containing `eboot.bin`, `Data`, `Patch` and `sce_sys`. You can also drag that folder into the launcher.
 3. Select **Save**, then **System → Check and prepare**. With downloads enabled, PuckLabs downloads the required engine from GitHub and checks its files.
-4. Choose a preset under **Graphics** and select **Play**. You can save three profiles per GPU and desktop resolution.
+4. Choose a preset under **Graphics** and select **Start Play**. You can save three profiles per GPU and desktop resolution.
+
+To exit, return to the game menu and wait for saving to finish. Press **Alt+Tab** to switch to PuckLabs, select **Stop Play** and confirm. PuckLabs asks the game to close and waits for it to exit. If the game stops responding, the launcher leaves it open. The session log records the request and the actual exit code separately.
 
 ## Test system
 

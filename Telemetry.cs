@@ -221,6 +221,8 @@ public class SessionInfo {
  static readonly Regex Swap=new Regex(@"^NHL27VIDEO: swapchain present mode (\w+) .*? (\d+x\d+)$");
  public double LastFps,Seconds,Frames,Total,Peak,ActionPeak,Compile,MaxVram,Used,Budget,Deficit,PipeMs,HitchMs,HitchTime;
  public int Stored=-1,Already,Built,Failed;
+ public bool StopRequested {get;private set;}
+ public bool StoppedNormally {get{return StopRequested&&ExitCode=="0x00000000"&&!HasFault&&!Truncated;}}
  public string Status="",Route="",InitialRoute="",Issue="",Provider="",Generation="",ExitCode="";
  bool seenMenu;
  double windowTime=-100,frameTime=-100,frameMax;
@@ -449,6 +451,7 @@ public class SessionInfo {
  }
  public void Line(string line){
   if(String.IsNullOrEmpty(line))return;
+  if(line=="Launcher stop=requested")StopRequested=true;
   ReadFault(line,this);
   if(line[0]=='L'||line.StartsWith("NHL27ENV ",StringComparison.Ordinal)||line.StartsWith("NHL27LATEFLIP:",StringComparison.Ordinal))ReadPresentation(line);
   if(line=="Launcher save_backup=created"||line=="Launcher save_backup=current"||line=="Launcher save_backup=empty"||

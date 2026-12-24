@@ -208,7 +208,7 @@ Indice da verificare	Index pending	Index ungeprüft
 Disponibili su	Free on	Frei auf
 Pronto per l’estrazione	Ready to extract	Bereit zum Entpacken
 Controlla la destinazione	Check the destination	Ziel überprüfen
-Dopo l’estrazione verifico gli archivi, salvo il percorso e preparo il motore. Il gioco si avvia solo con Gioca.	After extraction the launcher checks the archives, saves the path and prepares the engine. Click Play to start the game.	Nach dem Entpacken prüft der Launcher die Archive, speichert den Pfad und bereitet die Engine vor. Mit Spielen startest du das Spiel.
+Dopo l’estrazione verifico gli archivi, salvo il percorso e preparo il motore. Il gioco si avvia solo con Start Play.	After extraction the launcher checks the archives, saves the path and prepares the engine. Select Start Play to start the game.	Nach dem Entpacken prüft der Launcher die Archive, speichert den Pfad und bereitet die Engine vor. Mit Start Play startest du das Spiel.
 Scegli una cartella diversa.	Choose a different folder.	Wähle einen anderen Ordner.
 Chiudi	Close	Schließen
 Usa cartella estratta	Use extracted folder	Entpackten Ordner nutzen
@@ -1083,3 +1083,11 @@ Ripartizione CAS non valida.	The CAS byte counts do not add up.	Die Byteanzahlen
 Scala del gioco · GPU	In-game scaling · GPU	Spielskalierung · GPU
 Coda GPU non disponibile con questo profilo.	The separate GPU queue is unavailable for this profile.	Für dieses Profil ist keine separate GPU-Warteschlange verfügbar.
 Coda GPU separata. Per disattivarla, scegli Scala del gioco in Grafica.	Separate GPU queue enabled. Select In-game scaling in Graphics to turn it off.	Separate GPU-Warteschlange aktiv. Zum Abschalten unter Grafik die Option Skalierung im Spiel wählen.
+Chiusura…	Closing…	Beenden…
+Chiudi il gioco dopo aver salvato.	Close the game after saving.	Beende das Spiel nach dem Speichern.
+Avvia il gioco con il profilo selezionato.	Start the game with the selected profile.	Starte das Spiel mit dem ausgewählten Profil.
+Chiudere il gioco? Attendi la fine del salvataggio prima di confermare. I progressi non salvati andranno persi.	Close the game? Wait for saving to finish before confirming. Unsaved progress will be lost.	Spiel beenden? Warte vor dem Bestätigen, bis das Speichern abgeschlossen ist. Ungespeicherter Fortschritt geht verloren.
+Finestra del gioco non disponibile. Riprova tra poco.	Game window unavailable. Try again shortly.	Spielfenster nicht verfügbar. Versuche es gleich noch einmal.
+Chiusura del gioco in corso…	Closing the game…	Das Spiel wird beendet…
+Il gioco è ancora aperto. Controlla la finestra e riprova.	The game is still open. Check its window and try again.	Das Spiel läuft noch. Prüfe das Spielfenster und versuche es erneut.
+Gioco chiuso da PuckLabs.	Game closed by PuckLabs.	Spiel über PuckLabs beendet.
