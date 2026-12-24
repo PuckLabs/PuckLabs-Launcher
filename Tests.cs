@@ -582,7 +582,7 @@ class TestBench{
    Check(!new BenchPlan(c,p,2,false,storage).State.Enabled,"slot independent");
    foreach(string spec in new[]{"NVIDIA GeForce RTX 4070|10de|12288|2786","NVIDIA GeForce RTX 5080|10de|16384|2C02","AMD Radeon RX 9070 XT|1002|16384|7550","Intel Arc B580|8086|12288|2450","AMD Radeon RX 6600|1002|8192|73ff","NVIDIA GTX 1650|10de|4096|1f82"}){
     var card=GPU(spec);var b=new BenchPlan(card,p,1,true,storage);var set=b.Target(p);
-    Console.WriteLine("{0}: {1}, {2}, {3}, FIFO={4}",card.Name,BenchPlan.Label(b.State.Level),set.Detail,set.Upscale,set.Fifo);
+    Console.WriteLine("{0}: {1}, {2}, {3}, FIFO={4}",card.Name,UiLanguage.Translate(BenchPlan.Label(b.State.Level),"EN"),set.Detail,UiLanguage.Translate(set.Upscale,"EN"),set.Fifo);
     Check(set.Height==(card.Fast&&(card.RTX||card.Radeon)?2160:card.VRAM>=8192?1440:1080),"gpu");
     Check(set.Upscale==(card.RTX?"DLSS":"FSR 2")&&b.Matches(set)&&set.Fifo==card.Radeon&&set.Fps==60,"GPU params");
    }

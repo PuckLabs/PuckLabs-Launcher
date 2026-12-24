@@ -1052,3 +1052,31 @@ Scala del gioco	In-game scaling	Skalierung im Spiel
 Scala del gioco. Pixel interni variabili.	In-game scaling. Internal pixel count varies.	Skalierung im Spiel. Die interne Pixelzahl variiert.
 Per impostare una scala fissa, scegli Qualità in Grafica.	Select Quality under Graphics to set a fixed scale.	Für eine feste Skalierung unter Grafik die Option Qualität wählen.
 Scala del gioco non disponibile con questo profilo.	In-game scaling is unavailable for this profile.	Skalierung im Spiel ist für dieses Profil nicht verfügbar.
+Scegli una copia di NHL 27 versione 01.003.001.	Select a game folder for version 01.003.001.	Wähle den Spielordner für Version 01.003.001.
+Le mappe CAS integrate non corrispondono alla versione supportata.	The bundled CAS maps do not match the supported version.	Die mitgelieferten CAS-Zuordnungen passen nicht zur unterstützten Version.
+Usa un percorso assoluto su un disco locale.	Use an absolute path on a local drive.	Verwende einen absoluten Pfad auf einem lokalen Laufwerk.
+Cartella locale non accessibile.	Cannot access the local folder.	Auf den lokalen Ordner kann nicht zugegriffen werden.
+Impossibile verificare il percorso fisico.	Could not verify the physical path.	Der physische Pfad konnte nicht überprüft werden.
+Scegli una destinazione esterna alle due installazioni.	Choose a destination outside both installation folders.	Wähle einen Zielordner außerhalb beider Installationsordner.
+Scegli una nuova cartella in una posizione esistente.	Choose a new folder under an existing directory.	Wähle einen neuen Ordner in einem vorhandenen Verzeichnis.
+La destinazione non può attraversare collegamenti o giunzioni.	The destination path cannot contain links or junctions.	Der Zielpfad darf keine Verknüpfungen oder Verzeichnisverbindungen enthalten.
+La cartella scelta deve contenere PPSA34063, versione 01.003.001.	The selected folder must contain PPSA34063 version 01.003.001.	Der gewählte Ordner muss PPSA34063 in Version 01.003.001 enthalten.
+Non sono ammessi collegamenti simbolici ai singoli CAS.	Symbolic links to individual CAS files are not allowed.	Symbolische Links zu einzelnen CAS-Dateien sind nicht zulässig.
+CAS originale troncato.	The original CAS file is truncated.	Die ursprüngliche CAS-Datei ist abgeschnitten.
+La copia presenta differenze fuori dalle risorse recuperate.	The copy differs from the original outside the recovered resources.	Die Kopie weicht außerhalb der wiederhergestellten Ressourcen vom Original ab.
+Dimensione CAS inattesa dopo la copia.	The copied CAS file has an unexpected size.	Die kopierte CAS-Datei hat eine unerwartete Größe.
+Verifica finale della risorsa fallita.	The resource failed final verification.	Die abschließende Prüfung der Ressource ist fehlgeschlagen.
+Scegli una seconda installazione distinta oppure ometti la seconda cartella.	Select a different installation or omit the second folder.	Wähle eine andere Installation oder lass den zweiten Ordner weg.
+Impossibile creare la cartella temporanea.	Could not create the temporary folder.	Der temporäre Ordner konnte nicht erstellt werden.
+Recupero interrotto. Non usare la cartella temporanea	Recovery stopped. Do not use the temporary folder	Wiederherstellung abgebrochen. Verwende nicht den temporären Ordner
+Mappa CAS supplementare incompleta.	The supplemental CAS map is incomplete.	Die zusätzliche CAS-Zuordnung ist unvollständig.
+Intervalli CAS errati.	The CAS ranges are invalid.	Die CAS-Bereiche sind ungültig.
+Sovrapposizione o lacuna nella mappa CAS.	The CAS map contains an overlap or a gap.	Die CAS-Zuordnung enthält eine Überschneidung oder eine Lücke.
+Limite errato nella mappa CAS.	The CAS map contains an invalid boundary.	Die CAS-Zuordnung enthält eine ungültige Bereichsgrenze.
+Categoria CAS sconosciuta.	Unknown CAS category.	Unbekannte CAS-Kategorie.
+Copertura CAS insufficiente.	The CAS map does not cover the full range.	Die CAS-Zuordnung deckt den Bereich nicht vollständig ab.
+Riepilogo CAS incoerente.	The CAS totals are inconsistent.	Die CAS-Summen stimmen nicht überein.
+Mappa delle risorse CAS incompleta.	The CAS resource map is incomplete.	Die CAS-Ressourcenzuordnung ist unvollständig.
+Voce CAS incoerente in	Inconsistent CAS entry in	Widersprüchlicher CAS-Eintrag in
+Mappa CAS incompatibile con gli intervalli.	The CAS map does not match the ranges.	Die CAS-Zuordnung stimmt nicht mit den Bereichen überein.
+Ripartizione CAS non valida.	The CAS byte counts do not add up.	Die Byteanzahlen der CAS-Bereiche ergeben nicht die Gesamtsumme.

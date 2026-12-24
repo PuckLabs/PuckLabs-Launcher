@@ -9,7 +9,9 @@ class Online {
   try{
    Need(Core.User.StartsWith(Path.Combine(Environment.CurrentDirectory,"Sandbox-tests")),"restricted test workspace");
    int count=0;
-   Action<string> progress=s=>{if(s.StartsWith("Scarico "))count++;if(!s.StartsWith("Download ")||s.Contains("100%"))Console.WriteLine(s);};
+   Action<string> progress=s=>{
+    if(s.StartsWith("Scarico ",StringComparison.Ordinal))Console.WriteLine("Downloading engine archive "+(++count));
+   };
    foreach(string mode in new[]{"FSR 2","DLSS","XeSS","DLSS Frame Generation","FSR 4"}){
     bool nvidia=mode.StartsWith("DLSS");
     var c=Card.Parse("SYS|i9|32508|3840|2160|120|1\nGPU|"+(nvidia?"NVIDIA RTX 5080|10de|16384|2C02":"AMD Radeon RX 9070 XT|1002|16384|7550"));
@@ -30,6 +32,6 @@ class Online {
    Need(count==2,"each public archive must be fetched only once");
    Console.WriteLine("OK two downloads, five profiles. No emulator process launched.");
    return 0;
-  }catch(Exception ex){Console.Error.WriteLine(ex.Message);return 1;}
+  }catch(Exception ex){Console.Error.WriteLine("Engine download check failed ("+ex.GetType().Name+"). "+ex.Message);return 1;}
  }
 }

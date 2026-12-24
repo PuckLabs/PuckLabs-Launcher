@@ -1,31 +1,39 @@
-# Note tecniche e dipendenze
+# Technical notes and dependencies
 
-PuckLabs è un launcher indipendente. La numerazione 1.2.1 riguarda esclusivamente il launcher. Il controllo della copia locale riconosce l’identificativo `PPSA34063` con versione `01.003.001`. Altre versioni richiedono indici e verifiche dedicati.
+PuckLabs is an independent launcher. Version 1.2.1 applies to the launcher only. PuckLabs checks local installations of `PPSA34063`, version `01.003.001`. Other versions require their own indexes and validation.
 
-## Pubblicare un aggiornamento
+## Publishing an update
 
-Il titolo della release contiene soltanto PuckLabs e la versione visualizzata dal launcher. Nelle note elenca le correzioni applicate. Un commit da solo non attiva gli aggiornamenti. Compila con `.\build.ps1 -Test -Package`, crea una release nel repository PuckLabs/PuckLabs-Launcher con tag `vX.Y.Z` o `vX.Y.Z-rc.N`, allega lo ZIP `PuckLabs-X.Y.Z-win-x64.zip` o `PuckLabs-X.Y.Z-rc.N-win-x64.zip` e il corrispondente file `.sha256`. Per le RC seleziona *Pre-release*. Una versione stabile riceve solo versioni stabili. Una RC può passare alla versione stabile. Le bozze sono escluse.
+Use only the name PuckLabs and the version shown in the launcher as the release title. List the fixes in the release notes. A commit alone does not trigger an update.
 
-Il controllo legge le ultime 30 release pubbliche via HTTPS senza credenziali e comunica la versione corrente nello User-Agent. Non invia percorsi, profili hardware o salvataggi. Confronta dimensione e digest SHA-256 forniti dall’API GitHub con lo ZIP, poi controlla l’elenco dei sei file, le impronte interne e la versione del launcher. Il file `.sha256` è fornito per il controllo manuale. Queste verifiche dipendono dalla sicurezza del repository e di GitHub. Non equivalgono a una firma indipendente dell’autore.
+1. Run `.\build.ps1 -Test -Package`.
+2. Create a release in PuckLabs/PuckLabs-Launcher with the tag `vX.Y.Z` or `vX.Y.Z-rc.N`. For release candidates, select *Pre-release*.
+3. Attach `PuckLabs-X.Y.Z-win-x64.zip` or `PuckLabs-X.Y.Z-rc.N-win-x64.zip` and the matching `.sha256` file.
 
-## Componenti esterni
+Stable builds receive only stable releases. Release candidates can update to a stable release. The updater ignores drafts.
 
-- [pkg-to-anyps5 v0.2.5](https://github.com/awake-devel/pkg-to-anyps5/releases/tag/v0.2.5) è un programma esterno per pacchetti FIH in chiaro. La versione Windows x64 viene scaricata dal progetto originale e verificata in `PkgTool.cs` insieme alla licenza e alla guida. La selezione del PKG e i controlli avvengono localmente. Il lettore ignora le voci cifrate non necessarie e rifiuta i contenuti protetti che non può leggere.
-- [Kyty](https://github.com/InoriRus/Kyty), di InoriRus, è il progetto originale da cui deriva KytyPS5.
-- [KytyPS5](https://github.com/KytyPS5/KytyPS5) è il progetto di riferimento per i motori di esecuzione. PuckLabs usa processi esterni.
-- [Faceoff v0.70.1](https://github.com/MatusRiedl/nhl27-pc-faceoff/releases/tag/v0.70.1) è il pacchetto di riferimento per i profili standard.
-- [duy64, build 290](https://github.com/duy64/KytyPS5-nhl/releases/tag/KytyPS5-2026-12-13-main-290) è il pacchetto alternativo selezionato dal profilo FSR 4. La disponibilità effettiva dipende dalla GPU, dalla versione del driver e dal supporto del motore.
-- [AMD ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX) è facoltativo per la lettura delle impostazioni AMD. Per compilare con i relativi header, passa `-AdlxRoot` con il percorso locale del kit. La build standard usa DXGI per individuare la scheda video.
-- [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/it-it/cpp/windows/latest-supported-vc-redist) può essere necessario per i componenti esterni.
+The updater checks the 30 most recent public releases over HTTPS without credentials. It includes the current launcher version in the User-Agent header. It sends no local paths, hardware profiles or saved games.
 
-Le versioni dei motori sono fissate in `Core.cs`. Le liste `hashes.tsv` e `duy.tsv` riportano le impronte dei file attesi. Il primo download richiede l’archivio completo del motore scelto. L’estrazione seleziona i componenti del profilo e riutilizza la cache dopo la verifica. Un aggiornamento del motore richiede una nuova validazione degli indici. Le licenze dei rispettivi progetti si applicano ai loro componenti.
+The updater compares the ZIP size and SHA-256 digest with the values from the GitHub API. It then verifies the six expected files, their internal checksums and the launcher version. The `.sha256` file is available for manual verification. These checks rely on the security of GitHub and the repository. They do not provide an independent signature from the author.
 
-## Ambito delle verifiche
+## External components
 
-- Il controllo PKG iniziale è un campionamento. Una prova positiva non sostituisce la verifica finale di tutti i file elencati e delle aree CAS note. La procedura è sperimentale e richiede una prova completa con un PKG integro e sufficiente spazio libero.
-- Per il CAS 22 sono noti 26.189.505 byte con riferimento nelle aree sospette. Altri 8.053.008 byte appartengono a 14 risorse senza impronta e 98.351 byte restano fuori mappa. Il controllo SHA-256 delle tre aree esterne accerta la compatibilità con il layout di riferimento. Le zone senza impronta restano soggette a controlli euristici.
-- Per la prova del CAS 35 le impronte di partenza e arrivo identificano due varianti locali note. Non attestano l’integrità originale del gioco. Le intestazioni sono lette dal CAS locale. Nessuna risorsa del gioco è inclusa nello ZIP.
-- Gli indici CAS descrivono percorsi relativi, posizioni, dimensioni e impronte attese. Non contengono le risorse del gioco. Le impronte del catalogo servono a verificare la corrispondenza dei dati locali.
-- Il recupero confronta i dati fuori dalle aree da correggere e conserva le risorse già riconosciute. Una ricostruzione può dipendere da frammenti personali disponibili solo su una determinata installazione.
-- I test su schede simulate verificano la scelta dei profili e dei file. Per misurare fluidità, stabilità e qualità visiva occorrono sessioni reali sull’hardware di destinazione.
-- Il codice sorgente, i test e la documentazione sono separati da giochi, archivi scaricati, log, profili personali e salvataggi.
+- [pkg-to-anyps5 v0.2.5](https://github.com/awake-devel/pkg-to-anyps5/releases/tag/v0.2.5) is an external tool for unencrypted FIH packages. PuckLabs downloads the Windows x64 build from the original project. `PkgTool.cs` verifies the tool, its license and its guide. PKG selection and validation take place locally. The reader skips unnecessary encrypted entries and rejects protected content it cannot read.
+- [Kyty](https://github.com/InoriRus/Kyty) by InoriRus is the original project from which KytyPS5 derives.
+- [KytyPS5](https://github.com/KytyPS5/KytyPS5) is the upstream project for the engines that PuckLabs runs as separate processes.
+- [Faceoff v0.70.1](https://github.com/MatusRiedl/nhl27-pc-faceoff/releases/tag/v0.70.1) is the engine package for the standard profiles.
+- [duy64, build 290](https://github.com/duy64/KytyPS5-nhl/releases/tag/KytyPS5-2026-12-13-main-290) is the alternative package used by the FSR 4 profile. FSR 4 availability depends on the GPU, driver version and engine support.
+- [AMD ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX) is optional and lets PuckLabs read AMD settings. To build with the ADLX headers, pass the local SDK path to `-AdlxRoot`. The standard build uses DXGI to identify the GPU.
+- External components may require the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/it-it/cpp/windows/latest-supported-vc-redist).
+
+`Core.cs` pins the engine versions. `hashes.tsv` and `duy.tsv` list the expected file hashes. The first download includes the complete archive for the selected engine. PuckLabs extracts the components required by the profile and verifies cached files before reusing them. Engine updates require revalidation of the indexes. Each component remains subject to its project's license.
+
+## Scope of verification
+
+- The initial PKG check samples the package. A successful sample still requires a final check of every listed file and all known CAS regions. This procedure is experimental and needs an end-to-end test with an intact PKG and sufficient free disk space.
+- In CAS 22, reference hashes cover 26,189,505 bytes in the suspect regions. Another 8,053,008 bytes belong to 14 resources without reference hashes, and 98,351 bytes remain unmapped. SHA-256 checks on the three outer regions confirm compatibility with the reference layout. Regions without reference hashes rely on heuristic checks.
+- For the CAS 35 test, the input and output hashes identify two known local variants. They do not establish the integrity of the original game. PuckLabs reads the headers from the local CAS file. The ZIP contains no game assets.
+- The CAS indexes list relative paths, offsets, sizes and expected hashes. They contain no game assets. Catalog hashes let PuckLabs check whether local data matches the reference.
+- Recovery compares data outside the regions being repaired and preserves resources that already match. Reconstruction may depend on local fragments unique to a particular installation.
+- Tests with simulated GPUs verify profile and file selection. Measuring frame pacing, stability and visual quality requires actual gameplay on the target hardware.
+- The source code, tests and documentation are kept separate from games, downloaded archives, logs, personal profiles and saved games.
