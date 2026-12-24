@@ -189,6 +189,17 @@ class TestBench{
   late.SetHeight(2160,c);
   Check(!late.DeferLateFlip&&late.UnlockScenes,"clear late flip on resolution change");
   var otherTiming=standard.Copy();otherTiming.DeferLateFlip=true;otherTiming.MatchReplayTiming();
+  var faultTrial=new SessionInfo();faultTrial.Line(SessionInfo.ProfileLine(standard));
+  faultTrial.Line("Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027");
+  Check(!faultTrial.CanTryDeferred(standard),"no timing recommendation for unconfirmed timing");
+  faultTrial.Line("NHL27LATEFLIP: n=31");
+  Check(faultTrial.CanTryDeferred(standard)&&!faultTrial.CanTryDeferred(otherTiming)&&!faultTrial.CanTryDeferred(replay),"single opt-in change for standard timing only");
+  var baseEnv=standard.Env(c);var trialEnv=otherTiming.Env(c);
+  Check(trialEnv.Count==baseEnv.Count+1&&baseEnv.All(v=>trialEnv[v.Key]==v.Value),"preserve the rest of the profile");
+  var nativeTrial=Setup.Preset(c,1);
+  Check(!faultTrial.CanTryDeferred(nativeTrial),"do not mix native and UHD sessions");
+  faultTrial.Line("VK_ERROR_DEVICE_LOST");
+  Check(!faultTrial.CanTryDeferred(standard),"do not recommend frame timing for a lost device");
   Check(otherTiming.Env(c)["KYTY_LATE_FLIP_NOW"]=="0","leave standard experimental setting alone");
   var display=new Card{Known=true,W=1920,H=1080,Hz=60};
   var checkScreen=replay.Copy();checkScreen.TemporaryUhd=false;

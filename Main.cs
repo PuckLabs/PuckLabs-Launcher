@@ -584,6 +584,13 @@ partial class Launcher {
   On("DiagSelect",()=>ChooseLog());On("DiagRefresh",()=>ReadLog());On("DiagLink",()=>{
    if(busy)return;
    int pageTarget=diagDestination;
+   if(timingTrial!=null){
+    if(!timingTrial.CanTryDeferred(p)){ReadLog();return;}
+    var trial=p.Copy();trial.DeferLateFlip=true;trial.Check(c);
+    p=trial;timingTrial=null;Go(6);Alter();
+    Tell("Prova attiva. Per tornare alle impostazioni salvate scegli Ripristina.");
+    return;
+   }
    if(offerLight||offerCareer){
     if(changed&&!Confirm("Sostituire le modifiche non salvate con il profilo Carriera?"))return;
     Career4K(offerLight);
@@ -723,8 +730,22 @@ partial class Launcher {
        chart.Line("Launcher save_backup=created");
        ShowDiagnosis(chart,"QA");
        if(offerCareer||diagDestination!=3||!T("DTitle").ToolTip.ToString().Contains(UiLanguage.Tr(chart.BackupNote)))throw new Exception("Show verified copy "+code);
+       if(gpu.StartsWith("AMD Radeon RX 7900")){
+        var state=p;bool wasChanged=changed;int wasSelected=selected;
+        p=Setup.Preset(c,1);
+        var recovered=new SessionInfo();
+        recovered.Line(SessionInfo.ProfileLine(p));recovered.Line(SessionInfo.PresentationLine(p));
+        recovered.Line("Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027");
+        ShowDiagnosis(recovered,"QA");
+        if(timingTrial==null||diagDestination!=6||p.DeferLateFlip)throw new Exception("Finish timing suggestion "+code);
+        B("DiagLink").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(!p.DeferLateFlip||page!=6||!changed||p.Env(c)["KYTY_LATE_FLIP_NOW"]!="0")throw new Exception("Finish timing trial "+code);
+        ShowDiagnosis(recovered,"QA");
+        if(timingTrial!=null)throw new Exception("Repeated timing suggestion "+code);
+        p=state;changed=wasChanged;selected=wasSelected;Draw();
+       }
        ShowDiagnosis(null,"QA");
-       if(diagDestination!=3||offerCareer||offerLight||T("DTitle").ToolTip!=null)throw new Exception("Stale destination "+code);
+       if(timingTrial!=null||diagDestination!=3||offerCareer||offerLight||T("DTitle").ToolTip!=null)throw new Exception("Stale destination "+code);
        if(B("DiagIssues").Visibility!=Visibility.Visible||B("CrashPreview").Visibility!=Visibility.Collapsed||crashJson!=null)throw new Exception("Stale crash preview "+code);
        if(T("DCache").ToolTip!=null||diagnosis.Contains("4447 ms"))throw new Exception("Stale stall "+code);
        if(T("DSceneMin").Text!=""||T("DChange").Text!="")throw new Exception("Stale scene values "+code);

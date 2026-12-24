@@ -1046,3 +1046,6 @@ Apri GitHub Issues	Open GitHub Issues	GitHub Issues öffnen
 La pagina si apre nel browser. Per scrivere una Issue accedi a GitHub e scegli quali dati condividere.	The page opens in your browser. Sign in to GitHub to create an issue and choose what to share.	Die Seite öffnet sich im Browser. Melde dich auf GitHub an, um ein Issue zu erstellen. Du entscheidest, welche Daten du teilst.
 Impossibile aprire il browser.	Could not open the browser.	Der Browser konnte nicht geöffnet werden.
 GitHub Issues	GitHub Issues	GitHub Issues
+Attendi il ciclo	Wait for cycle	Zyklus abwarten
+Errore di lettura 0x27. Prova «Attendi il ciclo» per i fotogrammi in ritardo. Il profilo salvato resta invariato.	Read error 0x27. Try “Wait for cycle” for late frames. Your saved profile stays unchanged.	Lesefehler 0x27. Teste „Zyklus abwarten“ für verspätete Bilder. Das gespeicherte Profil bleibt unverändert.
+Prova attiva. Per tornare alle impostazioni salvate scegli Ripristina.	Trial active. Choose Restore to return to your saved settings.	Test aktiv. Mit Wiederherstellen lädst du die gespeicherten Einstellungen.

@@ -44,6 +44,7 @@ partial class Launcher {
  string diagnosis="";
  int diagDestination=3;
  bool offerCareer,offerLight;
+ SessionInfo timingTrial;
  static string Ms(double n){return n.ToString("0.#")+" ms";}
  static string GiB(double mb){return (mb/1024).ToString("0.0")+" GB";}
  static string HitchRow(int fps,SessionInfo.HitchCounts count){
@@ -127,7 +128,7 @@ partial class Launcher {
   if(a.TransitionPairs>0)T("DAggregate").ToolTip="Cambi di frequenza    ·    "+a.TransitionOver50+" > 50 ms    ·    "+Ms(a.TransitionPeak)+" max";
   else T("DAggregate").ToolTip=null;
   string heading="Come leggere questi dati",note="La media usa i tratti a ritmo di gioco dopo l’avvio. Esclude i cambi di frequenza. Gli FPS visualizzati dal PC e quelli ricevuti da Moonlight si misurano separatamente.";
-  diagDestination=3;offerCareer=offerLight=false;
+  diagDestination=3;offerCareer=offerLight=false;timingTrial=null;
   if(!usable){heading=label;note="Scegli una sessione o avvia NHL. I dati compaiono quando il motore registra i primi campioni.";}
   else if(a.HasFault){
    heading=a.Issue!=""?a.Issue:"Uscita con codice "+a.ExitCode;
@@ -149,8 +150,12 @@ partial class Launcher {
      offerCareer=Setup.OffersReplay4K(c)&&!p.Duy&&a.ScenesUnlocked;
      note=offerCareer?"Prova i replay standard. In Be a Pro controlla il risultato con Continue.":
        "Errore di lettura nel motore grafico durante il ritorno al menu. In carriera, verifica il risultato con Continue.";
+     if(!offerCareer&&c.Known&&a.CanTryDeferred(p)){
+      timingTrial=a;
+      note="Errore di lettura 0x27. Prova «Attendi il ciclo» per i fotogrammi in ritardo. Il profilo salvato resta invariato.";
+     }
      if(a.BackupNote!="")note+="\n"+a.BackupNote;
-     diagDestination=offerCareer?0:3;
+     diagDestination=timingTrial!=null?6:offerCareer?0:3;
     }
    }
   }else if(a.Deficits>0){
@@ -183,7 +188,7 @@ partial class Launcher {
   }
   T("DHeadline").ToolTip=a.TimingSource==""?null:a.TimingSource;
   T("DHeadline").Text=heading;T("DAdvice").Text=note;
-  B("DiagLink").Content=offerLight?"Prova al 60%":offerCareer?"Prova 4K Carriera":diagDestination==0?"Apri grafica":diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
+  B("DiagLink").Content=timingTrial!=null?"Attendi il ciclo":offerLight?"Prova al 60%":offerCareer?"Prova 4K Carriera":diagDestination==0?"Apri grafica":diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
   T("DRate").ToolTip="Media interna dopo il primo menu. Esclude avvio, menu e transizioni. Gli FPS ricevuti sul client vanno misurati in Moonlight.";
   T("DLate").ToolTip="Tempi a ritmo di gioco. Le finestre di circa 5 s sono abbinate entro 1 s. Il conteggio può essere parziale.";
   T("DRam").ToolTip="Il budget video è la memoria disponibile per NHL e varia con il carico degli altri programmi.";
