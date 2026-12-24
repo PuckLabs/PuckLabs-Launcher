@@ -213,16 +213,18 @@ partial class Launcher {
   }
   bool resume=AutoNow;p.Game=next;chosenLog="";changed=true;BeginPlan(resume);Draw();
  }
- void Ice4K(bool trial=false,bool replay=false){
+ void Ice4K(bool trial=false,bool replay=false,bool career=false){
   if(busy||!Setup.OffersReplay4K(c))return;
-  p=trial||replay?Setup.IceProfile(c,trial?Core.Trial:p.Game,p.Auto,replay):Setup.MatchProfile(c,p.Game,p.Auto);
+  p=trial||replay?Setup.IceProfile(c,trial?Core.Trial:p.Game,p.Auto,replay):Setup.MatchProfile(c,p.Game,p.Auto,career);
   selected=-1;changed=true;chosenLog="";Draw();
   if(replay&&p.CanShowUhd60(c))Hint(5);
  }
  void PickCareer(){
   if(busy||!Setup.OffersReplay4K(c))return;
-  Pop(B("Career4K"),new[]{"Qualità   ·   2560 × 1440","Carico ridotto   ·   2304 × 1296   ·   Prova"},
-     i=>Career4K(i==1),p.MatchesCareer()?(p.ScalePct==Setup.CareerLightScale?1:0):-1);
+  var choices=new List<string>{"Qualità   ·   2560 × 1440","Carico ridotto   ·   2304 × 1296   ·   Prova"};
+  if(Setup.MatchReadback(c))choices.Add("Scala del gioco · GPU");
+  Pop(B("Career4K"),choices.ToArray(),i=>{if(i==2)Ice4K(career:true);else Career4K(i==1);},
+      p.MatchesCareer()?(p.ScalePct==Setup.CareerLightScale?1:0):p.MatchesPlayNow()&&p.CareerGameScale&&p.SeparateReadback?2:-1);
  }
  void Career4K(bool lighter=false){
   if(busy||!Setup.OffersReplay4K(c))return;
@@ -233,8 +235,9 @@ partial class Launcher {
   bool available=Setup.OffersReplay4K(c);
   B("Career4K").Visibility=B("Replay4K").Visibility=B("Ice4K").Visibility=available?Visibility.Visible:Visibility.Collapsed;
   bool ready=available&&p.CanShowUhd60(c);
-  Paint(B("Ice4K"),ready&&p.MatchesPlayNow());
-  Paint(B("Career4K"),ready&&p.MatchesCareer());
+  Paint(B("Ice4K"),ready&&p.MatchesPlayNow()&&!p.CareerGameScale);
+  Paint(B("Career4K"),ready&&(p.MatchesCareer()||p.CareerGameScale&&p.MatchesPlayNow()));
+  B("Career4K").ToolTip=Setup.MatchReadback(c)?"In carriera puoi scegliere la stessa scala dinamica di 4K Partita o una delle due risoluzioni interne fisse.":"Qualità e Carico ridotto usano FSR in 4K. Panchina e replay mantengono gli FPS originali.";
   Paint(B("Replay4K"),ready&&p.MatchesIce(true));
  }
  void Alter(){if(rendering)return;changed=true;selected=-1;Draw();}
@@ -726,7 +729,17 @@ partial class Launcher {
         Career4K(true);
         if(!p.MatchesCareer()||p.InternalW!=2304||p.InternalH!=1296||!T("Val3").Text.Contains("60")||AutoNow||!T("Route").Text.Contains("2304"))throw new Exception("UHD Career light "+code);
         Ice4K();
+        if(Setup.MatchReadback(c)){
+         Ice4K(career:true);
+         if(!p.TrackCareer()||!p.GameScale||!p.SeparateReadback)throw new Exception("Adaptive career "+code);
+         Ice4K();
+         if(p.TrackCareer())throw new Exception("Reset career choice "+code);
+        }
         if(!B("CLate").IsEnabled)throw new Exception("Standard late flip selection "+code);
+        if(B("CCopies").Visibility!=Visibility.Visible||!B("CCopies").Content.ToString().Contains("Auto"))throw new Exception("Copy mode "+code);
+        p.ParallelCopies=true;Draw();
+        if(!B("CCopies").Content.ToString().Contains("2"))throw new Exception("Manual copies "+code);
+        p.ParallelCopies=null;Draw();
         if(p.SeparateReadback!=(c.Arch=="RDNA 3")||p.SeparateReadback!=T("Val3").Text.Contains("GPU"))throw new Exception("Match queue "+code);
         if(T("Val2").Text!="FSR"||!p.MatchesPlayNow()||p.Env(c).ContainsKey("KYTY_NHL_RES_SCALE")||AutoNow||T("Route").Text.Contains("2560")||T("Val3").Text.Contains("%")||Get<Slider>("CScale").IsEnabled)
          throw new Exception("Match profile "+code);
@@ -763,10 +776,14 @@ partial class Launcher {
        ShowDiagnosis(chart,"QA");
        if(!T("DSceneMin").Text.Contains("30")||!T("DSceneMin").ToolTip.ToString().Contains("37")||!T("DChange").Text.EndsWith("1")||!diagnosis.Contains("120 ms"))
         throw new Exception("Scene report "+code);
+       chart.Line("NHL27COPY: helpers=2 alone n=9 MiB=128.0 ms=16.0 shared n=11 MiB=128.0 ms=8.0");
+       ShowDiagnosis(chart,"QA");
+       var copyTip=Convert.ToString(T("DCache").ToolTip);
+       if(!copyTip.Contains("ms/GiB")||!copyTip.Contains("128")||!copyTip.Contains("64"))throw new Exception("Image copy timings "+code);
        chart.Line("NHL27HITCHWHY t=28 dt=4900ms rate=1 d_pipe=4447");
        chart.Line("NHL27PIPESTORE prebuilt=1492 used=1007 rebuilt=0 first_use=223 stored=223");
        ShowDiagnosis(chart,"QA");
-       if(!T("DHitch").Text.Contains("4900")||T("DCache").ToolTip==null||!diagnosis.Contains("4447 ms")||!diagnosis.Contains("223"))throw new Exception("Stall summary "+code);
+       if(!T("DHitch").Text.Contains("4900")||!Convert.ToString(T("DCache").ToolTip).Contains("4447")||!Convert.ToString(T("DCache").ToolTip).Contains("ms/GiB")||!diagnosis.Contains("4447 ms")||!diagnosis.Contains("223"))throw new Exception("Stall summary "+code);
        chart.Line("Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027");
        chart.Line("Launcher career=unchanged");
        chart.Line("Launcher exit=0x00000141");

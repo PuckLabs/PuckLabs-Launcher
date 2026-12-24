@@ -235,16 +235,25 @@ public class SessionInfo {
  public int SceneMinWindows,SceneBelow30,ChangeOver50,ChangeOver100;
  public sealed class CutStats {
   public int Over50,Over100,WaitBursts;
+  public int SlowChanges {get;private set;}
+  public int LongChanges {get;private set;}
   public double Peak,PeakTime,PeakAge;
+  double currentStart=-10;
+  bool currentLong;
   double lastBurst=-10;
   internal void Add(double end,double ms,double age,double pipe,double read,double queue){
+   // The engine rounds t to 10 ms and chg to 1 ms. Several reports
+   // for the same rate change can differ by up to 11 ms after subtraction.
+   double start=end-age/1000;
+   if(start>currentStart+0.012){
+    currentStart=start;SlowChanges++;currentLong=false;
+   }
    Over50++;
    if(ms>Peak){Peak=ms;PeakTime=end;PeakAge=age;}
    if(ms<=100)return;
    Over100++;
-   // Group by the estimated change time. Several slow frames may belong
-   // to the same transition. Ignore compile stalls and repeated reports.
-   double start=end-age/1000;
+   if(!currentLong){LongChanges++;currentLong=true;}
+   // Keep the conservative one-second separation for automatic advice.
    if(start-lastBurst>=1&&pipe<=25&&(read>25||queue>25)){
     lastBurst=start;WaitBursts++;
    }
@@ -255,6 +264,28 @@ public class SessionInfo {
   }
  }
  public readonly CutStats ToScene=new CutStats(),ToIce=new CutStats();
+ public int SlowChanges {get{return ToScene.SlowChanges+ToIce.SlowChanges;}}
+ public int LongChanges {get{return ToScene.LongChanges+ToIce.LongChanges;}}
+ // Faceoff reports interval totals for transfers of at least 2 MiB.
+ // Preserve separate totals if a diagnostic run alternates paths.
+ public sealed class ImageTransfers {
+  public long Count {get;private set;}
+  public double MiB {get;private set;}
+  public double Milliseconds {get;private set;}
+  public double MsPerGiB {get{return MiB>0?Milliseconds*1024/MiB:0;}}
+  internal void Add(int count,double mib,double ms){
+   if(count<=0||mib<2*count||ms<=0)return;
+   Count+=count;MiB+=mib;Milliseconds+=ms;
+  }
+ }
+ public readonly ImageTransfers SoloCopies=new ImageTransfers(),SharedCopies=new ImageTransfers();
+ static readonly Regex CopyLine=new Regex(@"^NHL27COPY: helpers=([0-6]) alone n=(\d{1,7}) MiB=(\d{1,9}(?:\.\d{1,3})?) ms=(\d{1,9}(?:\.\d{1,3})?) shared n=(\d{1,7}) MiB=(\d{1,9}(?:\.\d{1,3})?) ms=(\d{1,9}(?:\.\d{1,3})?)$");
+ void ReadCopies(string line){
+  var m=CopyLine.Match(line);
+  if(!m.Success)return;
+  SoloCopies.Add((int)Number(m.Groups[2]),Number(m.Groups[3]),Number(m.Groups[4]));
+  if(m.Groups[1].Value!="0")SharedCopies.Add((int)Number(m.Groups[5]),Number(m.Groups[6]),Number(m.Groups[7]));
+ }
  public string CutSummary {get{return ChangeOver50==0?"":ToScene.Summary("→ 30 FPS")+"\r\n"+ToIce.Summary(ProfileUsed!=null&&ProfileUsed.Contains(" 60 FPS ")?"→ 60 FPS":"→ rate 0");}}
  public bool? SceneReview {get{
   if(Truncated||HasFault||GameScale||ExitCode!="0x00000000"||ScenesUnlocked||Reduced||Resizes!=0||Deficits!=0||
@@ -451,6 +482,7 @@ public class SessionInfo {
  }
  public void Line(string line){
   if(String.IsNullOrEmpty(line))return;
+  if(line.StartsWith("NHL27COPY: helpers=",StringComparison.Ordinal)){ReadCopies(line);return;}
   if(line=="Launcher stop=requested")StopRequested=true;
   ReadFault(line,this);
   if(line[0]=='L'||line.StartsWith("NHL27ENV ",StringComparison.Ordinal)||line.StartsWith("NHL27LATEFLIP:",StringComparison.Ordinal))ReadPresentation(line);

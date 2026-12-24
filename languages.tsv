@@ -1091,3 +1091,16 @@ Finestra del gioco non disponibile. Riprova tra poco.	Game window unavailable. T
 Chiusura del gioco in corso…	Closing the game…	Das Spiel wird beendet…
 Il gioco è ancora aperto. Controlla la finestra e riprova.	The game is still open. Check its window and try again.	Das Spiel läuft noch. Prüfe das Spielfenster und versuche es erneut.
 Gioco chiuso da PuckLabs.	Game closed by PuckLabs.	Spiel über PuckLabs beendet.
+Cambi > 100 ms	Cuts > 100 ms	Wechsel > 100 ms
+Intervalli > 50 ms	Intervals > 50 ms	Intervalle > 50 ms
+Copie singole	Single-threaded copies	Einzelkopien
+Copie parallele	Parallel copies	Parallele Kopien
+Due thread aggiuntivi aiutano a copiare le immagini grandi durante i caricamenti e i cambi di scena.	Two extra threads help copy large images during loading and scene changes.	Zwei zusätzliche Threads kopieren große Bilder beim Laden und bei Szenenwechseln.
+copie immagini	image copies	Bildkopien
+Immagini · +2 thread	Image copies · +2 threads	Bildkopien · +2 Threads
+Immagini · Standard	Image copies · Standard	Bildkopien · Standard
+Immagini · Auto (+2 thread)	Image copies · Auto (+2 threads)	Bildkopien · Auto (+2 Threads)
+Immagini · Auto (standard)	Image copies · Auto (standard)	Bildkopien · Auto (Standard)
+Standard · Un solo thread	Standard · No extra threads	Standard · Ohne Zusatzthreads
+2 thread aggiuntivi	2 extra threads	2 zusätzliche Threads
+In carriera puoi scegliere la stessa scala dinamica di 4K Partita o una delle due risoluzioni interne fisse.	In Career you can use the same dynamic scaling as 4K Match or choose one of two fixed render resolutions.	In der Karriere kannst du wie in 4K Spiel dynamisch skalieren oder eine von zwei festen internen Auflösungen wählen.

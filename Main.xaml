@@ -311,6 +311,7 @@
        </StackPanel>
        <Border Grid.Row="3" Background="#263747"/>
        <TextBlock Grid.Row="4" Text="Fluidità e caricamento" Style="{StaticResource h}" VerticalAlignment="Center"/>
+       <Button Grid.Row="4" x:Name="CCopies" Width="239" HorizontalAlignment="Right" Height="33" Padding="6,3" FontSize="13" ToolTip="Due thread aggiuntivi aiutano a copiare le immagini grandi durante i caricamenti e i cambi di scena."/>
        <TextBlock Grid.Row="5" Text="Obiettivo e sincronizzazione" VerticalAlignment="Center"/>
        <Button Grid.Row="5" x:Name="CTarget" Width="239" HorizontalAlignment="Right" Height="36" Padding="6,4" FontSize="13"/>
        <TextBlock Grid.Row="6" Text="Fotogrammi in ritardo" VerticalAlignment="Center"/>

@@ -1,6 +1,6 @@
 # Technical notes and dependencies
 
-PuckLabs is an independent launcher. Version 1.2.1 applies to the launcher only. PuckLabs checks local installations of `PPSA34063`, version `01.003.001`. Other versions require their own indexes and validation.
+PuckLabs is an independent launcher. Version 1.2.2 applies to the launcher only. PuckLabs checks local installations of `PPSA34063`, version `01.003.001`. Other versions require their own indexes and validation.
 
 ## Publishing an update
 

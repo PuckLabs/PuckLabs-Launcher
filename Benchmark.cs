@@ -138,8 +138,9 @@ public sealed class BenchPlan {
  }
  // Slots are shared across refresh rates. A newer manual selection
  // must survive older per-refresh automatic benchmark results.
- public static bool PreferManual(Setup saved,DateTime savedAt,DateTime planAt){
-  return saved.GameScale&&savedAt>planAt;
+ static bool ManualCopies(Setup p,Card card){return p.ParallelCopies.HasValue&&p.CanShareCopies(card);}
+ public static bool PreferManual(Setup saved,Card card,DateTime savedAt,DateTime planAt){
+  return (saved.GameScale||ManualCopies(saved,card))&&savedAt>planAt;
  }
  public static string Identity(Card c,Setup p,int slot){
   var s=String.Join("|",new[]{Core.Here,c.Cpu,c.Name,c.Key,c.Hz.ToString(),(c.RAM/1024).ToString(),(c.VRAM/512).ToString(),slot.ToString(),"Faceoff 0.70.1",
@@ -169,10 +170,10 @@ public sealed class BenchPlan {
      d.Native1080=d.Native1080&&CanNative&&d.Level==5;
      d.TrimUhd=d.TrimUhd&&d.Level==0&&Top==0&&Card.Radeon;
      d.TrimForCuts=d.TrimForCuts&&d.TrimUhd;
-     if(p.GameScale&&d.Enabled&&storage==null){
+     if(d.Enabled&&storage==null){
       var profile=Core.Profile(c,slot);
       if(!File.Exists(profile))profile+=".bak";
-      if(File.Exists(profile)&&PreferManual(p,File.GetLastWriteTimeUtc(profile),f.LastWriteTimeUtc))d.Enabled=false;
+      if(File.Exists(profile)&&PreferManual(p,c,File.GetLastWriteTimeUtc(profile),f.LastWriteTimeUtc))d.Enabled=false;
      }
      State=d;
     }
@@ -203,7 +204,7 @@ public sealed class BenchPlan {
   p.Auto=basis.Auto;p.Game=basis.Game;p.Check(Card);return p;
  }
  public bool Matches(Setup p){
-  if(!State.Enabled)return false;
+  if(!State.Enabled||ManualCopies(p,Card))return false;
   var t=Target(p);
   return t.Height==p.Height&&t.Fps==p.Fps&&t.Quality==p.Quality&&t.Upscale==p.Upscale&&!p.GameScale&&p.ScalePct==t.ScalePct&&p.Sharp==t.Sharp&&!p.UnlockScenes&&
    t.Fifo==p.Fifo&&t.TemporaryUhd==p.TemporaryUhd&&p.Full&&!p.Exact&&p.Gen==0&&p.PrebuildSeconds==60&&!p.DeferLateFlip;

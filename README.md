@@ -1,8 +1,8 @@
 <img src="https://raw.githubusercontent.com/PuckLabs/PuckLabs-Launcher/main/PuckLabs.svg" width="84" height="84" alt="PuckLabs">
 
-# PuckLabs 1.2.1
+# PuckLabs 1.2.2
 
-[Download for Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.2.1/PuckLabs-1.2.1-win-x64.zip) · [Release notes](https://github.com/PuckLabs/PuckLabs-Launcher/releases) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
+[Download for Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.2.2/PuckLabs-1.2.2-win-x64.zip) · [Release notes](https://github.com/PuckLabs/PuckLabs-Launcher/releases) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
 
 PuckLabs is a Windows launcher for the 2027 hockey game. It detects your GPU, suggests graphics settings and sets up Faceoff 0.70.1. The launcher supports English, Italian and German. Changing the launcher language leaves the game language unchanged.
 
@@ -28,14 +28,16 @@ On supported Radeon systems with at least 15 GiB of VRAM and 22 GiB of detected 
 | Profile | Internal resolution | Presentation |
 | --- | --- | --- |
 | **4K · Match** | Controlled by the game | FSR, 60 FPS target, FIFO, 15% sharpening |
-| **4K · Career** | 2560 × 1440 or 2304 × 1296 | FSR, 60 FPS target, FIFO, sharpening off |
+| **4K · Career** (fixed scale) | 2560 × 1440 or 2304 × 1296 | FSR, 60 FPS target, FIFO, sharpening off |
 | **4K · Replay** | Balanced preset | Experimental 60 FPS target for replays and bench scenes |
 
 The **FSR** option uses the game’s built-in upscaler. Existing profiles and diagnostic logs retain the `FSR 2` identifier for compatibility.
 
-For Play Now, select **4K · Match** and **Save**. This profile leaves resolution changes to the game and waits for the next presentation cycle when a frame is late. To set a fixed render scale, choose **Quality** under **Graphics** and adjust the scale under **Custom**.
+For Play Now or Be a Pro, select **4K · Match** and **Save**. This profile leaves resolution changes to the game and waits for the next presentation cycle when a frame is late. To set a fixed render scale, choose **Quality** under **Graphics** and adjust the scale under **Custom**.
 
-On the Radeon RX 7900 XT, **4K · Match** uses a separate GPU queue for readbacks. To keep the same graphics settings with the original queue, select **Graphics → In-game scaling** instead of **In-game scaling · GPU**.
+On the Radeon RX 7900 XT, **4K · Match** uses a separate GPU queue for readbacks. You can also select this profile from **4K · Career → In-game scaling · GPU**. Choose **In-game scaling** in Graphics to return to the original queue.
+
+**Custom → Image copies** controls how Faceoff loads large images. In Auto, the 4K match profile uses two extra CPU threads on the RX 7900 XT with an Intel Core i9-14900K or KF. Other systems keep the engine default. On supported Radeon systems you can try two extra threads or switch back to Standard. The setting preserves the render resolution and the original frame rates for replays and bench scenes.
 
 **Diagnostics** shows how long the engine produced a 3840 × 2160 image during play. It checks both the source and the final image rectangle. The monitor and stream may show a lower resolution.
 
@@ -59,6 +61,8 @@ For the known `0x27` read error, **Diagnostics → Try 1080p** opens a temporary
 <summary>Performance and backups</summary>
 
 - The automatic benchmark targets 60 FPS on the ice. It skips warm-up, measures at least one minute of action and applies changes on the next launch. Saving **4K · Match** selects manual settings.
+- **Diagnostics** counts each affected frame rate change once. Hover over the count to see how many frame intervals exceeded 50 and 100 ms in the first second after each change, along with the longest interval. Hover over the pipeline counts for image copy times when available.
+- Faceoff can pause when it first builds shaders for a new arena. Keeping the local pipeline cache lets the engine prepare previously used pipelines at startup.
 - **Sessions** groups internal FPS into intervals of about five seconds. Gameplay excludes mixed intervals. The full view includes menus, bench scenes and replays.
 - **Temporary 4K** uses a display mode available at the current refresh rate. Some ultrawide desktops show a centered 3840 × 2160 image with bars on either side.
 - The automatic profile uses DLSS on compatible RTX GPUs and FSR on other upscaling profiles. XeSS and supported DLSS frame generation modes are also available. Experimental FSR 4 uses duy64 290 and separate saves.
@@ -89,7 +93,7 @@ Install Visual Studio Build Tools with the x64 C++ desktop tools and Windows SDK
 .\build.ps1 -Test -Package
 ```
 
-The build runs the local test suite, checks 20 WPF configurations in all three languages and creates `artifacts\PuckLabs-1.2.1-win-x64.zip` and its SHA-256 file. The optional `.\Test-Downloads.ps1` checks two engine packages and five profiles over the network. Neither test launches the game.
+The build runs the local test suite, checks 20 WPF configurations in all three languages and creates `artifacts\PuckLabs-1.2.2-win-x64.zip` and its SHA-256 file. The optional `.\Test-Downloads.ps1` checks two engine packages and five profiles over the network. Neither test launches the game.
 
 Run the audit tool from the launcher directory.
 

@@ -80,8 +80,9 @@ partial class Launcher {
   const string minHelp="Minimo interno su finestre di circa 5 s dopo la prima fase di gioco. Include panchina, replay e menu a 30 FPS richiesti. Esclude i cambi di frequenza.";
   const string changeHelp="Intervalli oltre 50 ms nel primo secondo dopo un cambio di frequenza richiesto dal gioco. Il conteggio parte dopo la prima fase di gioco e richiede i tempi del motore.";
   string lowest=a.SceneMinWindows>0?"Min. scene 5 s   "+a.SceneMinFps.ToString("0.0")+" FPS":"";
-  string changes=a.ChangeOver50>0?"Cambi > 50 ms   "+a.ChangeOver50:"";
-  string timing="> 100 ms   "+a.ChangeOver100+"   ·   Picco   "+Ms(a.ChangePeak);
+  string changes=a.SlowChanges>0?"Cambi > 50 ms   "+a.SlowChanges:"";
+  string timing="Cambi > 100 ms   "+a.LongChanges+"   ·   Picco   "+Ms(a.ChangePeak)+
+   "\nIntervalli > 50 ms   "+a.ChangeOver50+"   ·   > 100 ms   "+a.ChangeOver100;
   if(a.CutSummary!="")timing+="\n"+a.CutSummary;
   if(a.ChangeHitches.Any)timing+="\n"+WaitRow(a.ChangeHitches)+"\nOgni voce conta le attese oltre 25 ms. Lo stesso scatto può comparire in più voci.";
   const string shortHelp="Campioni interni di circa 1 s dopo la prima fase di gioco, inclusi cambi, menu e replay. Il minimo su un secondo mobile sullo schermo può essere più basso.";
@@ -91,6 +92,9 @@ partial class Launcher {
   T("DSceneMin").Text=shortMin!=""?shortMin:lowest;
   T("DSceneMin").ToolTip=shortMin!=""?shortLine+"\n"+shortHelp+(minDetail==""?"":"\n\n"+minDetail):minDetail==""?null:minDetail;
   T("DSceneMin").Foreground=ColorOf((a.ShortBelow30>0||a.ChangeOver100>0||a.SceneMinWindows>0&&a.SceneMinFps<30)?"#FFB568":"#67F2D2");
+  string copies="";
+  if(a.SoloCopies.Count>0)copies="Copie singole   "+a.SoloCopies.Count+"   ·   "+a.SoloCopies.MsPerGiB.ToString("0.0")+" ms/GiB";
+  if(a.SharedCopies.Count>0)copies+=(copies==""?"":"\n")+"Copie parallele   "+a.SharedCopies.Count+"   ·   "+a.SharedCopies.MsPerGiB.ToString("0.0")+" ms/GiB";
   T("DChange").Text=changes;
   T("DChange").ToolTip=changes==""?null:changeHelp+"\n"+timing;
   T("DChange").Foreground=ColorOf(a.ChangeOver100>0?"#FFB568":"#C6D5E4");
@@ -121,7 +125,8 @@ partial class Launcher {
    detail+="\n\n"+stalls+"\n"+stallNote;
    if(a.Stalls.LongPipeline>0)detail+="\nConserva la cache e confronta la stessa introduzione al prossimo avvio.";
   }
-  T("DCache").ToolTip=stalls==""?null:detail;
+  string cacheTip=String.Join("\n\n",new[]{copies,stalls==""?"":detail}.Where(s=>s!=""));
+  T("DCache").ToolTip=cacheTip==""?null:cacheTip;
   T("DHitch").Text=stalls==""?(hitches==""?detail:hitches):
    "Pause ≥ 1 s a 30 FPS richiesti    "+a.Stalls.Count+"\nPicco    "+Ms(a.Stalls.Peak)+"    ·    Pipeline    "+a.Stalls.PeakPipelineText;
   T("DHitch").ToolTip=hitches==""?(stalls==""?null:detail):explanation+"\n"+hitches+"\n"+detail;
@@ -210,6 +215,7 @@ partial class Launcher {
    stalls==""?null:stalls.Replace("\n","\r\n")+"\r\n"+stallNote,
    shortMin==""?null:shortLine+"\r\n"+shortHelp,
    lowest==""?null:minDetail.Replace("\n","\r\n"),
+   copies==""?null:copies.Replace("\n","\r\n"),
    changes==""?null:changes+"   /   "+timing+"\r\n"+changeHelp,
    "Cambi di frequenza   "+a.TransitionPairs+"   > 50 ms   "+a.TransitionOver50+"   Max   "+Ms(a.TransitionPeak),
    "Campioni azione "+a.Turns+"   In UHD "+a.UHDWindows+"   Picco "+Ms(a.ActionPeak)+"   Errori pipeline "+a.Failed,

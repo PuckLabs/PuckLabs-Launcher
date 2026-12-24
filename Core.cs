@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.2.1.0")]
-[assembly: AssemblyFileVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.2.2.0")]
+[assembly: AssemblyFileVersion("1.2.2.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.2.1")]
+[assembly: AssemblyInformationalVersion("1.2.2")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -124,7 +124,16 @@ public class Setup {
  public bool Full=true, Auto=true, Exact=false, TemporaryUhd=false, Fifo=false;
  public string Upscale="Nativo",Game="";
  public int ScalePct=0,PrebuildSeconds=60;
- public bool GameScale,SeparateReadback;
+ public bool GameScale,SeparateReadback,CareerGameScale;
+ // null follows the hardware profile. Preserve a manual off setting across launches.
+ public bool? ParallelCopies;
+ public bool CanShareCopies(Card card){return AllowsGameScale()&&OffersReplay4K(card);}
+ public int CopyWorkers(Card card){
+  if(!CanShareCopies(card))return 0;
+  bool automatic=SeparateReadback&&MatchReadback(card)&&
+   Regex.IsMatch(card.Cpu??"",@"\bi9[- ]14900KF?\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+  return (ParallelCopies??automatic)?2:0;
+ }
  // Keep the new queue selection local to the tested Radeon model.
  // Cards without a validated run retain the original presentation policy.
  public static bool MatchReadback(Card c){
@@ -135,12 +144,14 @@ public class Setup {
  public void SetQuality(int value,bool separateReadback=false){
   if(value<0||value>3||value==3&&!AllowsGameScale())throw new ArgumentOutOfRangeException("value");
   GameScale=value==3;SeparateReadback=GameScale&&separateReadback;
+  if(!GameScale)CareerGameScale=false;
   Quality=GameScale?0:value;ScalePct=0;
  }
- public static Setup MatchProfile(Card card,string game,bool auto){
+ public static Setup MatchProfile(Card card,string game,bool auto,bool career=false){
   var next=IceProfile(card,game,auto,false);
   if(!OffersReplay4K(card)||!next.AllowsGameScale())throw new InvalidOperationException("Profilo non disponibile.");
-  next.SetQuality(3,MatchReadback(card));next.DeferLateFlip=true;next.Check(card);
+  next.SetQuality(3,MatchReadback(card));next.CareerGameScale=career;
+  next.DeferLateFlip=true;next.Check(card);
   return next;
  }
  public static Setup StreamProfile(Card card,Setup slot,bool direct){
@@ -190,6 +201,8 @@ public class Setup {
   next.Check(card);
   return next;
  }
+ // Track the chosen preset, without inferring the game mode from the driver.
+ public bool TrackCareer(){return MatchesCareer()||CareerGameScale&&GameScale;}
  public bool MatchesCareer(){
   return !GameScale&&CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==0&&(ScalePct==0||ScalePct==CareerLightScale)&&Sharp==0&&!UnlockScenes&&!DeferLateFlip&&PrebuildSeconds==60;
  }
@@ -201,7 +214,7 @@ public class Setup {
  }
  public bool CanUnlock(){return Upscale=="FSR 2"&&Fps==60&&Fifo&&Gen==0;}
  public bool ReplayUhd(){return Height==2160&&UnlockScenes;}
- public void MatchReplayTiming(){if(ReplayUhd())DeferLateFlip=false;if(!AllowsGameScale())GameScale=SeparateReadback=false;}
+ public void MatchReplayTiming(){if(ReplayUhd())DeferLateFlip=false;if(!AllowsGameScale())GameScale=SeparateReadback=CareerGameScale=false;}
  public void SetFrameTarget(int fps,bool fifo,bool replay){
   Fps=fps;Fifo=fifo;UnlockScenes=replay;
   MatchReplayTiming();
@@ -218,7 +231,7 @@ public class Setup {
  public string UpscaleLabel(){return Upscale=="FSR 2"?"FSR":Upscale;}
  public bool SupportsFifo(){return Upscale=="FSR 2"||Upscale=="XeSS";}
  public void SetUpscale(string value){
-  Upscale=value;if(!AllowsGameScale())GameScale=SeparateReadback=false;
+  Upscale=value;if(!AllowsGameScale())GameScale=SeparateReadback=CareerGameScale=false;
   if(value!="DLSS")Gen=0;
   if(!SupportsFifo())Fifo=false;
   if(!CanUnlock())UnlockScenes=false;
@@ -289,6 +302,8 @@ public class Setup {
   foreach(string key in e.Keys)if(!Regex.IsMatch(key,@"^(KYTY|SDL)_[A-Z0-9_]+$"))throw new Exception("Opzione non riconosciuta.");
   e["KYTY_PIPELINE_PREBUILD_MS"]=(PrebuildSeconds*1000).ToString(CultureInfo.InvariantCulture);
   e["KYTY_READBACK_QUEUE"]=SeparateReadback?"1":"0";
+  int workers=CopyWorkers(c);
+  if(workers>0)e["KYTY_COPY_THREADS"]=workers.ToString(CultureInfo.InvariantCulture);
   if(!Duy&&DeferLateFlip)e["KYTY_LATE_FLIP_NOW"]="0";
   // This key is also in official.json. Unset it to leave scene transitions
   // to the game. A numeric scale, even 1.0, starts Faceoff's override.
@@ -755,6 +770,7 @@ public static class Core {
      l.Record(SessionInfo.ProfileLine(p));
      if(!p.Duy)l.Record(SessionInfo.PresentationLine(p));
      if(p.GameScale)l.Record("Launcher resolution_scale=game");
+     if(p.CanShareCopies(c))l.Record("Launcher copy_helpers="+p.CopyWorkers(c));
      if(p.MatchesCareer())l.Record("Launcher career_scale="+(p.ScalePct==Setup.CareerLightScale?"60":"quality"));
      pr.Start();pr.BeginOutputReadLine();pr.BeginErrorReadLine();
     }finally{if(hold)mutex.ReleaseMutex();}
@@ -770,7 +786,7 @@ public static class Core {
    int code=pr.ExitCode;
    if(before!=null){
     var after=CareerSnapshot.Capture(run);
-    if(before.Count>0||after.Count>0||p.MatchesCareer())l.Record(SessionInfo.CareerLine(before,after));
+    if(before.Count>0||after.Count>0||p.TrackCareer())l.Record(SessionInfo.CareerLine(before,after));
    }
    l.Record("Launcher exit=0x"+unchecked((uint)code).ToString("X8"));
    return code;

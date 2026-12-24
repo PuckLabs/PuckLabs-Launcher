@@ -141,6 +141,24 @@ class TestBench{
   other.Line(signature);Check(other.FinishDetail==known,"do not reuse tokens from another fault");
  }
  static void SceneTelemetryTests(){
+  var transfers=new SessionInfo();
+  transfers.Line("NHL27COPY: helpers=0 alone n=24 MiB=128.0 ms=16.0 shared n=1 MiB=4.0 ms=1.0");
+  transfers.Line("NHL27COPY: helpers=2 alone n=32 MiB=128.0 ms=16.0 shared n=11 MiB=64.0 ms=4.0");
+  transfers.Line("NHL27COPY: helpers=2 alone n=0 MiB=0.0 ms=0.0 shared n=13 MiB=64.0 ms=5.0");
+  transfers.Line("NHL27COPY: helpers=3 alone n=99 MiB=1.0 ms=99.0 shared n=0 MiB=9.0 ms=5");
+  transfers.Line("NHL27COPY: helpers=2 alone n=4 MiB=100.0 ms=15 shared n=4 MiB=200.0 ms=NaN");
+  Check(transfers.SoloCopies.Count==56&&transfers.SoloCopies.MsPerGiB==128,"aggregate bytes before normalising serial copy cost");
+  Check(transfers.SharedCopies.Count==24&&transfers.SharedCopies.MsPerGiB==72,"parallel copy totals exclude invalid records and disabled workers");
+  var cuts=new SessionInfo();
+  cuts.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1 at 2 s (flips at rate 1)");
+  cuts.Line("NHL27WHYSUM t=15 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+  cuts.Line("NHL27HITCHWHY t=25.09 dt=77ms rate=1 chg=93");
+  cuts.Line("NHL27HITCHWHY t=25.22 dt=125ms rate=1 chg=215");
+  cuts.Line("NHL27HITCHWHY t=25.36 dt=143ms rate=1 chg=361");
+  cuts.Line("NHL27HITCHWHY t=25.53 dt=89ms rate=0 chg=62");
+  cuts.Line("NHL27HITCHWHY t=25.80 dt=180ms rate=1 chg=98");
+  Check(cuts.SlowChanges==3&&cuts.LongChanges==2&&cuts.ChangeOver50==5&&cuts.ChangeOver100==3,"count a slow rate change once even with rounded timestamps and repeated late frames");
+  Check(cuts.ToScene.LongChanges==2&&cuts.ToIce.SlowChanges==1&&cuts.ToIce.LongChanges==0,"keep both directions distinct");
   var s=new SessionInfo();
   s.Line("NHL27WHYSUM t=5.00 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
   s.Line("NHL27WHYSUM t=10.00 win=5.00 frames=125 slow=0 rate=1 mixed=0 dt=5000");
@@ -188,12 +206,45 @@ class TestBench{
   Check(match.Upscale=="FSR 2"&&match.UpscaleLabel()=="FSR"&&SessionInfo.ProfileLine(match).Contains(" FSR 2 "),"preserve the saved Faceoff identifier independently of the visible label");
   var matchEnv=match.Env(c);
   DateTime earlier=new DateTime(2026,1,1,12,30,0,DateTimeKind.Utc),later=earlier.AddMinutes(2);
-  Check(BenchPlan.PreferManual(match,later,earlier)&&!BenchPlan.PreferManual(match,earlier,later)&&!BenchPlan.PreferManual(standard,later,earlier),"preserve the latest manual match across refresh rates and allow re-enabling auto");
+  Check(BenchPlan.PreferManual(match,c,later,earlier)&&!BenchPlan.PreferManual(match,c,earlier,later)&&!BenchPlan.PreferManual(standard,c,later,earlier),"preserve the latest manual match across refresh rates and allow re-enabling auto");
   Check(match.MatchesPlayNow()&&!match.MatchesCareer()&&!match.MatchesIce(true)&&!match.MatchesIce(false)&&!plan.Matches(match),"match scale isolated from fixed presets");
   Check(match.Height==2160&&match.Upscale=="FSR 2"&&match.Fifo&&match.Fps==60&&match.Full&&match.Sharp==15&&match.Gen==0&&match.Auto&&match.Game==p.Game,"4K match output");
   Check(!matchEnv.ContainsKey("KYTY_NHL_RES_SCALE")&&!matchEnv.ContainsKey("KYTY_FORCE_FLIP_RATE")&&matchEnv["KYTY_LATE_FLIP_NOW"]=="0"&&matchEnv["KYTY_OUTPUT_1080P"]=="0","no scale polling or replay override");
   Check(standard.Env(c).All(k=>k.Key=="KYTY_NHL_RES_SCALE"||k.Key=="KYTY_READBACK_QUEUE"||matchEnv[k.Key]==k.Value)&&standard.Env(c).Count==matchEnv.Count,"preserve the rest of the 4K preset");
   Check(match.SeparateReadback&&matchEnv["KYTY_READBACK_QUEUE"]=="1"&&matchEnv["KYTY_FSR2_CAPTURE"]=="0"&&matchEnv["KYTY_FSR3_CAPTURE"]=="0","use the alternate queue without active shader probes");
+  var tested=GPU("AMD Radeon RX 7900 XT|1002|20420|744c");
+  tested.Cpu="Intel Core i9-14900K";
+  var accelerated=Setup.MatchProfile(tested,p.Game,true);
+  var tuned=accelerated.Env(tested);
+  var dynamicCareer=Setup.MatchProfile(tested,p.Game,true,true);
+  Check(!accelerated.TrackCareer()&&dynamicCareer.TrackCareer()&&!dynamicCareer.MatchesCareer()&&dynamicCareer.Env(tested).OrderBy(k=>k.Key).SequenceEqual(tuned.OrderBy(k=>k.Key)),"track a requested career check without labelling the dynamic scale as fixed");
+  Check(Setup.StreamProfile(tested,dynamicCareer,true).TrackCareer(),"keep the requested career check in a stream");
+  dynamicCareer.SetHeight(1080,tested);
+  Check(!dynamicCareer.TrackCareer()&&!dynamicCareer.CareerGameScale,"reset the dynamic career option outside 4K");
+  Check(accelerated.CopyWorkers(tested)==2&&tuned["KYTY_COPY_THREADS"]=="2","parallel large image copies on the tested 4K system");
+  Check(!tuned.ContainsKey("KYTY_COPY_AB")&&!tuned.ContainsKey("KYTY_URGENT_DIRECT")&&!tuned.ContainsKey("KYTY_FORCE_FLIP_RATE"),"never ship alternating diagnostics or unlocked replays in the match preset");
+  var streamCopies=Setup.StreamProfile(tested,accelerated,true);
+  Check(streamCopies.CopyWorkers(tested)==2&&!streamCopies.TemporaryUhd&&streamCopies.Env(tested)["KYTY_COPY_THREADS"]=="2","preserve parallel copies for Apollo");
+  foreach(string cpu in new[]{"i9-14900KF","Intel Core i9-14900K","i9 14900K"}){tested.Cpu=cpu;Check(accelerated.CopyWorkers(tested)==2,"validated processor family "+cpu);}
+  foreach(string cpu in new[]{"i9-14900HX","i9-14900KS","i9-14900","i5-12400",""}){tested.Cpu=cpu;Check(accelerated.CopyWorkers(tested)==0,"keep defaults on other processors "+cpu);}
+  tested.Cpu="Intel Core i9-14900K";
+  var single=accelerated.Copy();single.ParallelCopies=false;
+  var original=single.Env(tested);
+  Check(!original.ContainsKey("KYTY_COPY_THREADS")&&original.All(k=>k.Value==tuned[k.Key])&&tuned.Count==original.Count+1,"switch off changes only image copies");
+  var copiesJson=new System.Web.Script.Serialization.JavaScriptSerializer();
+  Check(copiesJson.Deserialize<Setup>(copiesJson.Serialize(single)).ParallelCopies==false,"manual off survives a restart");
+  var explicitMode=Setup.CareerProfile(tested,p.Game,false);
+  Check(explicitMode.CopyWorkers(tested)==0,"preserve the fixed-scale career presets");
+  foreach(bool manual in new[]{true,false}){
+   explicitMode.ParallelCopies=manual;
+   Check(BenchPlan.PreferManual(explicitMode,tested,later,earlier)&&!BenchPlan.PreferManual(explicitMode,tested,earlier,later),"preserve the latest fixed profile with an explicit copy mode across display refresh rates");
+  }
+  explicitMode.ParallelCopies=true;
+  Check(explicitMode.CopyWorkers(tested)==2,"manual parallel copies in career");
+  explicitMode.SetFrameTarget(60,true,true);
+  Check(!explicitMode.Env(tested).ContainsKey("KYTY_COPY_THREADS"),"no override in experimental replay mode");
+  explicitMode.SetFrameTarget(60,true,false);explicitMode.SetHeight(1080,tested);
+  Check(!explicitMode.Env(tested).ContainsKey("KYTY_COPY_THREADS")&&!BenchPlan.PreferManual(explicitMode,tested,later,earlier),"no override outside 4K");
   var compatible=match.Copy();compatible.SetQuality(3);
   var compatibleEnv=compatible.Env(c);
   Check(!compatible.SeparateReadback&&compatible.GameScale&&compatibleEnv["KYTY_READBACK_QUEUE"]=="0"&&compatibleEnv.Count==matchEnv.Count&&matchEnv.All(k=>k.Key=="KYTY_READBACK_QUEUE"||compatibleEnv[k.Key]==k.Value),"one switch restores the first two 4K match runs");
@@ -847,12 +898,12 @@ class TestBench{
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.9").Version=="1.0.0-rc.10","RC 10 follows RC 9");
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.10")==null,"same or older RC ignored");
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
-    Check(ReleaseFeed.Current=="1.2.1"&&ReleaseFeed.Display=="1.2.1","display patch version");
-    var stableFeed="["+feedRow("1.2.0")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";
+    Check(ReleaseFeed.Current=="1.2.2"&&ReleaseFeed.Display=="1.2.2","display patch version");
+    var stableFeed="["+feedRow("1.2.0")+","+feedRow("1.2.2")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";
     // Keep upgrade paths independent of feed ordering and missing intermediate tags.
     var previewClients=Enumerable.Range(1,10).Select(sequence=>"1.0.0-rc."+sequence);
     var maintenanceClients=Enumerable.Range(0,10).Select(sequence=>"1.1."+sequence);
-    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0"}))
+    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0","1.2.1"}))
      Check(ReleaseFeed.Select(stableFeed,old).Version==ReleaseFeed.Current,"direct update from "+old);
     Check(ReleaseFeed.Select(stableFeed,ReleaseFeed.Current)==null,"no update loop");
     Check(ReleaseFeed.Select("["+feedRow("1.2.0")+"]",ReleaseFeed.Current)==null,"no rollback while testing locally");

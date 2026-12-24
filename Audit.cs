@@ -30,7 +30,10 @@ class Audit {
     Console.WriteLine(SessionText(info));
     Console.WriteLine("4K gameplay intervals {0}/{1} | Lowest 5 s scene average (FPS) {2} | Below 30 FPS {3}/{4}",
       info.UHDWindows,info.Turns,info.SceneMinWindows>0?info.SceneMinFps.ToString("0.00"):"n/a",info.SceneBelow30,info.SceneMinWindows);
-    Console.WriteLine("Transitions > 50 ms {0} | > 100 ms {1} | Longest frame interval {2}",info.ChangeOver50,info.ChangeOver100,info.ChangeOver50>0?info.ChangePeak.ToString("0.0")+" ms":"n/a");
+    Console.WriteLine("Distinct slow transitions > 50 ms {0} | > 100 ms {1}",info.SlowChanges,info.LongChanges);
+    if(info.SoloCopies.Count>0)Console.WriteLine("Single-threaded copies {0} | {1:F1} ms/GiB",info.SoloCopies.Count,info.SoloCopies.MsPerGiB);
+    if(info.SharedCopies.Count>0)Console.WriteLine("Parallel copies {0} | {1:F1} ms/GiB",info.SharedCopies.Count,info.SharedCopies.MsPerGiB);
+    Console.WriteLine("Frame intervals during transitions > 50 ms {0} | > 100 ms {1} | Longest frame interval {2}",info.ChangeOver50,info.ChangeOver100,info.ChangeOver50>0?info.ChangePeak.ToString("0.0")+" ms":"n/a");
     if(info.CutSummary!="")Console.WriteLine(info.CutSummary);
     if(info.Stalls.Count>0)Console.WriteLine(English(info.StallSummary));
     if(info.FinishFault)Console.WriteLine("This access violation (0xC0000005) has occurred at the end of a game. The signature does not identify the game mode.");
