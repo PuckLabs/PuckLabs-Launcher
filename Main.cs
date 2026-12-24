@@ -252,9 +252,9 @@ partial class Launcher {
   if(which==6&&c.RTX){Tip("DLSS Frame Generation","Servono DLSS, una RTX 40 o 50 e la pianificazione GPU di Windows (HAGS). Le modalità 3× e 4× richiedono una RTX 50.");return;}
   if((which==0||which==5)&&p.MatchesCareer()&&p.CanShowUhd60(c)){
    if(p.ScalePct==Setup.CareerLightScale){
-    Tip("Carico ridotto in 4K","FSR al 60%. Il motore elabora il 19% di pixel in meno rispetto a Qualità. Confronta gli scatti in Diagnosi. Per tornare indietro scegli Carriera → Qualità.","Vedi sessioni");return;
+    Tip("Carico ridotto in 4K","FSR al 60%. Finish Game può chiudere il gioco prima del salvataggio. Verifica il risultato con Continue.","Vedi sessioni");return;
    }
-   Tip("Be a Pro in 4K","FSR Qualità, FIFO a 60 FPS e nitidezza a zero. Il gioco regola il ritmo dei replay e della panchina.","Vedi sessioni");return;
+   Tip("Be a Pro in 4K","Finish Game può chiudere il gioco prima del salvataggio. Verifica il risultato con Continue.","Vedi sessioni");return;
   }
   if(which==5&&p.UnlockScenes){Tip("Replay e panchina","I replay a 60 FPS sono sperimentali. Il gioco può chiudersi a fine partita. Salva una copia in Sessioni prima della prova.","Vedi sessioni");return;}
   if(which==4){Tip("Nitidezza RCAS","Parti dal 10%. Se vedi aloni sulle linee della pista, riduci la nitidezza. Il filtro richiede un’uscita compatibile.");return;}
@@ -714,6 +714,7 @@ partial class Launcher {
         // A hidden test window has no screen coordinates. Measure the
         // controls at their natural width inside the 614 px panel.
         var title=T("GraphicsTitle");
+        if(!Convert.ToString(B("Career4K").ToolTip).Contains("Finish Game")||!Convert.ToString(B("Career4K").ToolTip).Contains("Continue"))throw new Exception("Career exit warning "+code);
         var buttons=(StackPanel)B("Career4K").Parent;
         var panel=(Border)((Grid)title.Parent).Parent;
         var room=new Size(Double.PositiveInfinity,36);

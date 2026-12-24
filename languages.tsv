@@ -953,7 +953,6 @@ Il risultato potrebbe non essere stato salvato. Controlla la carriera. Per ripro
 Apri grafica	Open graphics	Grafik öffnen
 4K · Carriera	4K · Career	4K · Karriere
 Ripristina	Reset	Zurücksetzen
-FSR Qualità, FIFO a 60 FPS e nitidezza a zero. Il gioco regola il ritmo dei replay e della panchina.	FSR Quality, 60 FPS FIFO and no sharpening. The game controls replay and bench frame rates.	FSR Qualität, 60 FPS FIFO und keine Nachschärfung. Das Spiel regelt die Bildrate bei Wiederholungen und auf der Bank.
 Be a Pro in 4K	Be a Pro in 4K	Be a Pro in 4K
 Carriera modificata	Career changed	Karriere geändert
 Carriera invariata	Career unchanged	Karriere unverändert
@@ -966,11 +965,9 @@ Prova 4K Carriera	Try 4K Career	4K Karriere testen
 Sì avvia con Replay. No prepara 4K Carriera senza avviare o salvare le impostazioni. Annulla torna al launcher.	Yes starts with Replay. No selects 4K Career without starting or saving your settings. Cancel returns to the launcher.	Ja startet mit Wiederholungen. Nein wählt 4K Karriere, ohne das Spiel zu starten oder die Einstellungen zu speichern. Abbrechen führt zurück zum Launcher.
 Per fare una copia prima di giocare, scegli Annulla e poi «Crea copia».	To back up your saves first, select Cancel and then “Create backup”.	Zum Sichern der Spielstände wähle Abbrechen und dann „Sicherung erstellen“.
 4K · Carriera ▾	4K · Career ▾	4K · Karriere ▾
-Qualità e Carico ridotto usano FSR in 4K. Panchina e replay mantengono gli FPS originali.	Choose Quality or Lower GPU load. Both use FSR in 4K and keep the original bench and replay frame rates.	Wähle Qualität oder Weniger GPU-Last. Beide nutzen FSR in 4K und lassen die Bildrate auf der Bank und bei Wiederholungen unverändert.
 Qualità · 2560 × 1440	Quality · 2560 × 1440	Qualität · 2560 × 1440
 Carico ridotto · 2304 × 1296 · Prova	Lower GPU load · 2304 × 1296 · Trial	Weniger GPU-Last · 2304 × 1296 · Test
 Carico ridotto in 4K	Lower GPU load in 4K	Weniger GPU-Last in 4K
-FSR al 60%. Il motore elabora il 19% di pixel in meno rispetto a Qualità. Confronta gli scatti in Diagnosi. Per tornare indietro scegli Carriera → Qualità.	FSR at 60% scale requests 19% fewer pixels than Quality. Compare stutters in Diagnostics. To switch back, choose Career → Quality.	FSR mit 60 % Skalierung berechnet 19 % weniger Pixel als Qualität. Vergleiche die Ruckler unter Diagnose. Zurück über Karriere → Qualität.
 Scatti ripetuti nel passaggio a 30 FPS	Repeated stutters when switching to 30 FPS	Wiederholte Ruckler beim Wechsel auf 30 FPS
 Prova 2304 × 1296 interni con FSR in 4K. Il pulsante prepara le impostazioni. Passa su Cambi > 50 ms per i dettagli.	Try 2304 × 1296 with FSR in 4K. The button prepares the settings. Hover over Cuts > 50 ms for details.	Teste 2304 × 1296 mit FSR in 4K. Die Schaltfläche übernimmt die Werte. Details unter Wechsel > 50 ms.
 Prova al 60%	Try 60% scale	60 % testen
@@ -1104,3 +1101,5 @@ Immagini · Auto (standard)	Image copies · Auto (standard)	Bildkopien · Auto (
 Standard · Un solo thread	Standard · No extra threads	Standard · Ohne Zusatzthreads
 2 thread aggiuntivi	2 extra threads	2 zusätzliche Threads
 Intervalli con pipeline oltre 100 ms	Intervals with over 100 ms of pipeline work	Intervalle mit über 100 ms Pipeline-Arbeit
+Finish Game può chiudere il gioco prima del salvataggio. Verifica il risultato con Continue.	Finish Game can close the game before it saves. Check the result with Continue.	Nach Finish Game kann sich das Spiel vor dem Speichern schließen. Prüfe das Ergebnis über Continue.
+FSR al 60%. Finish Game può chiudere il gioco prima del salvataggio. Verifica il risultato con Continue.	FSR at 60%. Finish Game can close the game before it saves. Check the result with Continue.	FSR bei 60 %. Nach Finish Game kann sich das Spiel vor dem Speichern schließen. Prüfe das Ergebnis über Continue.

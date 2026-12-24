@@ -375,7 +375,7 @@
        <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
        <TextBlock x:Name="GraphicsTitle" Style="{StaticResource h}" Text="Video" HorizontalAlignment="Left"/>
        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-       <Button x:Name="Career4K" Content="4K  ·  Carriera  ▾" Padding="7,4" FontSize="12" FontWeight="SemiBold" Margin="0,0,5,0" ToolTip="Qualità e Carico ridotto usano FSR in 4K. Panchina e replay mantengono gli FPS originali."/>
+       <Button x:Name="Career4K" Content="4K  ·  Carriera  ▾" Padding="7,4" FontSize="12" FontWeight="SemiBold" Margin="0,0,5,0" ToolTip="Finish Game può chiudere il gioco prima del salvataggio. Verifica il risultato con Continue."/>
        <Button x:Name="Ice4K" Content="4K  ·  Partita" Padding="9,4" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,6,0" ToolTip="FSR a 60 FPS con FIFO e nitidezza al 15%. Il gioco gestisce la risoluzione interna."/>
        <Button x:Name="Replay4K" Content="4K  ·  Replay" Padding="9,4" FontSize="12" FontWeight="SemiBold" Margin="0,0,6,0" ToolTip="Prova i 60 FPS anche nei replay, in panchina e nei menu. Usa FSR Bilanciata e FIFO."/>
        <Button Style="{StaticResource nav}" FontSize="12" HorizontalAlignment="Right" x:Name="Restore" Content="Ripristina" ToolTip="Ricarica il profilo e scarta le modifiche non salvate." Padding="6,4" VerticalAlignment="Top"/>
