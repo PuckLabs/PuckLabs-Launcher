@@ -216,22 +216,22 @@ class TestBench{
   tested.Cpu="Intel Core i9-14900K";
   var accelerated=Setup.MatchProfile(tested,p.Game,true);
   var tuned=accelerated.Env(tested);
-  var dynamicCareer=Setup.MatchProfile(tested,p.Game,true,true);
-  Check(!accelerated.TrackCareer()&&dynamicCareer.TrackCareer()&&!dynamicCareer.MatchesCareer(),"track a career with in-game scaling");
-  var menuSync=dynamicCareer.Env(tested);
-  const string allRates="KYTY_LAZY_SHARED_WRITES_RATES",hold="KYTY_LAZY_SHARED_WRITES_HOLD_MS";
-  Check(tuned[allRates]=="all"&&!tuned.ContainsKey(hold)&&!menuSync.ContainsKey(allRates)&&menuSync[hold]=="1000"&&
-   menuSync["KYTY_LAZY_SHARED_WRITES"]=="1"&&menuSync.Count==tuned.Count&&menuSync.All(k=>k.Key==hold||tuned[k.Key]==k.Value),"wait in long 30 Hz career scenes, preserve GPU settings and the first second of the cut");
-  var normalQueue=dynamicCareer.Copy();normalQueue.SetQuality(3,false);
-  Check(!normalQueue.CareerGameScale&&normalQueue.Env(tested)[allRates]=="all"&&!normalQueue.Env(tested).ContainsKey(hold),"changing queues clears the dedicated career policy");
-  Check(Setup.StreamProfile(tested,dynamicCareer,true).Env(tested)[hold]=="1000","keep career timing for streamed play");
-  var windowed=dynamicCareer.Copy();windowed.Full=false;windowed.TemporaryUhd=false;windowed.Exact=true;
-  Check(windowed.Env(tested)[hold]=="1000"&&windowed.TrackCareer(),"a 1:1 window keeps the selected career policy");
-  Check(Setup.StreamProfile(tested,dynamicCareer,true).TrackCareer(),"keep the requested career check in a stream");
-  dynamicCareer.SetHeight(1080,tested);
-  Check(!dynamicCareer.TrackCareer()&&!dynamicCareer.CareerGameScale,"reset the dynamic career option outside 4K");
+  Check(!accelerated.TrackCareer(),"do not label a match as career");
+  foreach(bool light in new[]{false,true}){
+   var fixedCareer=Setup.CareerProfile(tested,p.Game,false,light);
+   var fixedEnv=fixedCareer.Env(tested);
+   Check(fixedCareer.TrackCareer()&&fixedCareer.MatchesCareer()&&fixedEnv["KYTY_LAZY_SHARED_WRITES_RATES"]=="all"&&
+    !fixedEnv.ContainsKey("KYTY_LAZY_SHARED_WRITES_HOLD_MS")&&fixedEnv["KYTY_READBACK_QUEUE"]=="0"&&
+    !fixedEnv.ContainsKey("KYTY_COPY_THREADS"),"preserve career synchronization and the separate match preset");
+   fixedCareer.Full=false;fixedCareer.TemporaryUhd=false;fixedCareer.Exact=true;
+   fixedEnv["KYTY_WINDOW_MAXIMIZED"]="0";
+   Check(fixedCareer.TrackCareer()&&!fixedCareer.MatchesCareer()&&fixedCareer.Env(tested).OrderBy(k=>k.Key).SequenceEqual(fixedEnv.OrderBy(k=>k.Key)),"keep career checks in a 1:1 test window");
+   fixedCareer.SetHeight(1080,tested);
+   Check(!fixedCareer.TrackCareer(),"a resized profile clears the 4K career label");
+  }
   Check(accelerated.CopyWorkers(tested)==2&&tuned["KYTY_COPY_THREADS"]=="2","parallel large image copies on the tested 4K system");
   Check(!tuned.ContainsKey("KYTY_COPY_AB")&&!tuned.ContainsKey("KYTY_URGENT_DIRECT")&&!tuned.ContainsKey("KYTY_FORCE_FLIP_RATE"),"never ship alternating diagnostics or unlocked replays in the match preset");
+  Check(!tuned.ContainsKey("KYTY_SUBMIT_SPLIT_DRAWS")&&!tuned.ContainsKey("KYTY_SUBMIT_SPLIT_US")&&!tuned.ContainsKey("KYTY_LAZY_SHARED_WRITES_HOLD_MS"),"keep experimental cut timing out of Match");
   var streamCopies=Setup.StreamProfile(tested,accelerated,true);
   Check(streamCopies.CopyWorkers(tested)==2&&!streamCopies.TemporaryUhd&&streamCopies.Env(tested)["KYTY_COPY_THREADS"]=="2","preserve parallel copies for Apollo");
   foreach(string cpu in new[]{"i9-14900KF","Intel Core i9-14900K","i9 14900K"}){tested.Cpu=cpu;Check(accelerated.CopyWorkers(tested)==2,"validated processor family "+cpu);}

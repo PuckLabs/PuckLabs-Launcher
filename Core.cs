@@ -124,7 +124,7 @@ public class Setup {
  public bool Full=true, Auto=true, Exact=false, TemporaryUhd=false, Fifo=false;
  public string Upscale="Nativo",Game="";
  public int ScalePct=0,PrebuildSeconds=60;
- public bool GameScale,SeparateReadback,CareerGameScale;
+ public bool GameScale,SeparateReadback;
  // null follows the hardware profile. Preserve a manual off setting across launches.
  public bool? ParallelCopies;
  public bool CanShareCopies(Card card){return AllowsGameScale()&&OffersReplay4K(card);}
@@ -144,14 +144,12 @@ public class Setup {
  public void SetQuality(int value,bool separateReadback=false){
   if(value<0||value>3||value==3&&!AllowsGameScale())throw new ArgumentOutOfRangeException("value");
   GameScale=value==3;SeparateReadback=GameScale&&separateReadback;
-  if(!SeparateReadback)CareerGameScale=false;
   Quality=GameScale?0:value;ScalePct=0;
  }
- public static Setup MatchProfile(Card card,string game,bool auto,bool career=false){
+ public static Setup MatchProfile(Card card,string game,bool auto){
   var next=IceProfile(card,game,auto,false);
   if(!OffersReplay4K(card)||!next.AllowsGameScale())throw new InvalidOperationException("Profilo non disponibile.");
-  next.SetQuality(3,MatchReadback(card));next.CareerGameScale=career&&next.SeparateReadback;
-  next.DeferLateFlip=true;next.Check(card);
+  next.SetQuality(3,MatchReadback(card));next.DeferLateFlip=true;next.Check(card);
   return next;
  }
  public static Setup StreamProfile(Card card,Setup slot,bool direct){
@@ -201,10 +199,10 @@ public class Setup {
   next.Check(card);
   return next;
  }
- // Track the chosen preset, without inferring the game mode from the driver.
- public bool TrackCareer(){return MatchesCareer()||CareerGameScale&&GameScale;}
- public bool MatchesCareer(){
-  return !GameScale&&CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==0&&(ScalePct==0||ScalePct==CareerLightScale)&&Sharp==0&&!UnlockScenes&&!DeferLateFlip&&PrebuildSeconds==60;
+ // A 1:1 window changes presentation, not the career save check.
+ public bool MatchesCareer(){return Full&&!Exact&&TrackCareer();}
+ public bool TrackCareer(){
+  return !GameScale&&CanUnlock()&&Height==2160&&Quality==0&&(ScalePct==0||ScalePct==CareerLightScale)&&Sharp==0&&!UnlockScenes&&!DeferLateFlip&&PrebuildSeconds==60;
  }
  public bool CanShowUhd60(Card c){
   return c.Known&&c.Hz>=59&&Full&&Height==2160&&((c.W>=3840&&c.H>=2160)||TemporaryUhd);
@@ -214,7 +212,7 @@ public class Setup {
  }
  public bool CanUnlock(){return Upscale=="FSR 2"&&Fps==60&&Fifo&&Gen==0;}
  public bool ReplayUhd(){return Height==2160&&UnlockScenes;}
- public void MatchReplayTiming(){if(ReplayUhd())DeferLateFlip=false;if(!AllowsGameScale())GameScale=SeparateReadback=CareerGameScale=false;}
+ public void MatchReplayTiming(){if(ReplayUhd())DeferLateFlip=false;if(!AllowsGameScale())GameScale=SeparateReadback=false;}
  public void SetFrameTarget(int fps,bool fifo,bool replay){
   Fps=fps;Fifo=fifo;UnlockScenes=replay;
   MatchReplayTiming();
@@ -231,7 +229,7 @@ public class Setup {
  public string UpscaleLabel(){return Upscale=="FSR 2"?"FSR":Upscale;}
  public bool SupportsFifo(){return Upscale=="FSR 2"||Upscale=="XeSS";}
  public void SetUpscale(string value){
-  Upscale=value;if(!AllowsGameScale())GameScale=SeparateReadback=CareerGameScale=false;
+  Upscale=value;if(!AllowsGameScale())GameScale=SeparateReadback=false;
   if(value!="DLSS")Gen=0;
   if(!SupportsFifo())Fifo=false;
   if(!CanUnlock())UnlockScenes=false;
@@ -302,12 +300,6 @@ public class Setup {
   foreach(string key in e.Keys)if(!Regex.IsMatch(key,@"^(KYTY|SDL)_[A-Z0-9_]+$"))throw new Exception("Opzione non riconosciuta.");
   e["KYTY_PIPELINE_PREBUILD_MS"]=(PrebuildSeconds*1000).ToString(CultureInfo.InvariantCulture);
   e["KYTY_READBACK_QUEUE"]=SeparateReadback?"1":"0";
-  // For the 4K career preset, keep fast writes on the ice and through
-  // the cut. In longer 30 Hz scenes let Faceoff wait for GPU writes.
-  if(CareerGameScale&&SeparateReadback&&GameScale){
-   e.Remove("KYTY_LAZY_SHARED_WRITES_RATES");
-   e["KYTY_LAZY_SHARED_WRITES_HOLD_MS"]="1000";
-  }
   int workers=CopyWorkers(c);
   if(workers>0)e["KYTY_COPY_THREADS"]=workers.ToString(CultureInfo.InvariantCulture);
   if(!Duy&&DeferLateFlip)e["KYTY_LATE_FLIP_NOW"]="0";
@@ -777,7 +769,7 @@ public static class Core {
      if(!p.Duy)l.Record(SessionInfo.PresentationLine(p));
      if(p.GameScale)l.Record("Launcher resolution_scale=game");
      if(p.CanShareCopies(c))l.Record("Launcher copy_helpers="+p.CopyWorkers(c));
-     if(p.MatchesCareer())l.Record("Launcher career_scale="+(p.ScalePct==Setup.CareerLightScale?"60":"quality"));
+     if(p.TrackCareer())l.Record("Launcher career_scale="+(p.ScalePct==Setup.CareerLightScale?"60":"quality"));
      pr.Start();pr.BeginOutputReadLine();pr.BeginErrorReadLine();
     }finally{if(hold)mutex.ReleaseMutex();}
    }

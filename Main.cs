@@ -213,18 +213,16 @@ partial class Launcher {
   }
   bool resume=AutoNow;p.Game=next;chosenLog="";changed=true;BeginPlan(resume);Draw();
  }
- void Ice4K(bool trial=false,bool replay=false,bool career=false){
+ void Ice4K(bool trial=false,bool replay=false){
   if(busy||!Setup.OffersReplay4K(c))return;
-  p=trial||replay?Setup.IceProfile(c,trial?Core.Trial:p.Game,p.Auto,replay):Setup.MatchProfile(c,p.Game,p.Auto,career);
+  p=trial||replay?Setup.IceProfile(c,trial?Core.Trial:p.Game,p.Auto,replay):Setup.MatchProfile(c,p.Game,p.Auto);
   selected=-1;changed=true;chosenLog="";Draw();
   if(replay&&p.CanShowUhd60(c))Hint(5);
  }
  void PickCareer(){
   if(busy||!Setup.OffersReplay4K(c))return;
-  var choices=new List<string>{"Qualità   ·   2560 × 1440","Carico ridotto   ·   2304 × 1296   ·   Prova"};
-  if(Setup.MatchReadback(c))choices.Add("Scala del gioco · GPU");
-  Pop(B("Career4K"),choices.ToArray(),i=>{if(i==2)Ice4K(career:true);else Career4K(i==1);},
-      p.MatchesCareer()?(p.ScalePct==Setup.CareerLightScale?1:0):p.MatchesPlayNow()&&p.CareerGameScale&&p.SeparateReadback?2:-1);
+  Pop(B("Career4K"),new[]{"Qualità   ·   2560 × 1440","Carico ridotto   ·   2304 × 1296   ·   Prova"},
+     i=>Career4K(i==1),p.MatchesCareer()?(p.ScalePct==Setup.CareerLightScale?1:0):-1);
  }
  void Career4K(bool lighter=false){
   if(busy||!Setup.OffersReplay4K(c))return;
@@ -235,9 +233,8 @@ partial class Launcher {
   bool available=Setup.OffersReplay4K(c);
   B("Career4K").Visibility=B("Replay4K").Visibility=B("Ice4K").Visibility=available?Visibility.Visible:Visibility.Collapsed;
   bool ready=available&&p.CanShowUhd60(c);
-  Paint(B("Ice4K"),ready&&p.MatchesPlayNow()&&!p.CareerGameScale);
-  Paint(B("Career4K"),ready&&(p.MatchesCareer()||p.CareerGameScale&&p.MatchesPlayNow()));
-  B("Career4K").ToolTip=Setup.MatchReadback(c)?"Scala del gioco · GPU usa la risoluzione di 4K Partita. Dopo un secondo a 30 FPS, attende la GPU prima di scrivere nella memoria condivisa.":"Qualità e Carico ridotto usano FSR in 4K. Panchina e replay mantengono gli FPS originali.";
+  Paint(B("Ice4K"),ready&&p.MatchesPlayNow());
+  Paint(B("Career4K"),ready&&p.MatchesCareer());
   Paint(B("Replay4K"),ready&&p.MatchesIce(true));
  }
  void Alter(){if(rendering)return;changed=true;selected=-1;Draw();}
@@ -729,12 +726,6 @@ partial class Launcher {
         Career4K(true);
         if(!p.MatchesCareer()||p.InternalW!=2304||p.InternalH!=1296||!T("Val3").Text.Contains("60")||AutoNow||!T("Route").Text.Contains("2304"))throw new Exception("UHD Career light "+code);
         Ice4K();
-        if(Setup.MatchReadback(c)){
-         Ice4K(career:true);
-         if(!p.TrackCareer()||!p.GameScale||!p.SeparateReadback)throw new Exception("Adaptive career "+code);
-         Ice4K();
-         if(p.TrackCareer())throw new Exception("Reset career choice "+code);
-        }
         if(!B("CLate").IsEnabled)throw new Exception("Standard late flip selection "+code);
         if(B("CCopies").Visibility!=Visibility.Visible||!B("CCopies").Content.ToString().Contains("Auto"))throw new Exception("Copy mode "+code);
         p.ParallelCopies=true;Draw();
