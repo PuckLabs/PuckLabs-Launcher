@@ -217,7 +217,16 @@ class TestBench{
   var accelerated=Setup.MatchProfile(tested,p.Game,true);
   var tuned=accelerated.Env(tested);
   var dynamicCareer=Setup.MatchProfile(tested,p.Game,true,true);
-  Check(!accelerated.TrackCareer()&&dynamicCareer.TrackCareer()&&!dynamicCareer.MatchesCareer()&&dynamicCareer.Env(tested).OrderBy(k=>k.Key).SequenceEqual(tuned.OrderBy(k=>k.Key)),"track a requested career check without labelling the dynamic scale as fixed");
+  Check(!accelerated.TrackCareer()&&dynamicCareer.TrackCareer()&&!dynamicCareer.MatchesCareer(),"track a career with in-game scaling");
+  var menuSync=dynamicCareer.Env(tested);
+  const string allRates="KYTY_LAZY_SHARED_WRITES_RATES",hold="KYTY_LAZY_SHARED_WRITES_HOLD_MS";
+  Check(tuned[allRates]=="all"&&!tuned.ContainsKey(hold)&&!menuSync.ContainsKey(allRates)&&menuSync[hold]=="1000"&&
+   menuSync["KYTY_LAZY_SHARED_WRITES"]=="1"&&menuSync.Count==tuned.Count&&menuSync.All(k=>k.Key==hold||tuned[k.Key]==k.Value),"wait in long 30 Hz career scenes, preserve GPU settings and the first second of the cut");
+  var normalQueue=dynamicCareer.Copy();normalQueue.SetQuality(3,false);
+  Check(!normalQueue.CareerGameScale&&normalQueue.Env(tested)[allRates]=="all"&&!normalQueue.Env(tested).ContainsKey(hold),"changing queues clears the dedicated career policy");
+  Check(Setup.StreamProfile(tested,dynamicCareer,true).Env(tested)[hold]=="1000","keep career timing for streamed play");
+  var windowed=dynamicCareer.Copy();windowed.Full=false;windowed.TemporaryUhd=false;windowed.Exact=true;
+  Check(windowed.Env(tested)[hold]=="1000"&&windowed.TrackCareer(),"a 1:1 window keeps the selected career policy");
   Check(Setup.StreamProfile(tested,dynamicCareer,true).TrackCareer(),"keep the requested career check in a stream");
   dynamicCareer.SetHeight(1080,tested);
   Check(!dynamicCareer.TrackCareer()&&!dynamicCareer.CareerGameScale,"reset the dynamic career option outside 4K");

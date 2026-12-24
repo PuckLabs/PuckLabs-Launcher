@@ -1103,4 +1103,4 @@ Immagini · Auto (+2 thread)	Image copies · Auto (+2 threads)	Bildkopien · Aut
 Immagini · Auto (standard)	Image copies · Auto (standard)	Bildkopien · Auto (Standard)
 Standard · Un solo thread	Standard · No extra threads	Standard · Ohne Zusatzthreads
 2 thread aggiuntivi	2 extra threads	2 zusätzliche Threads
-In carriera puoi scegliere la stessa scala dinamica di 4K Partita o una delle due risoluzioni interne fisse.	In Career you can use the same dynamic scaling as 4K Match or choose one of two fixed render resolutions.	In der Karriere kannst du wie in 4K Spiel dynamisch skalieren oder eine von zwei festen internen Auflösungen wählen.
+Scala del gioco · GPU usa la risoluzione di 4K Partita. Dopo un secondo a 30 FPS, attende la GPU prima di scrivere nella memoria condivisa.	In-game scaling · GPU uses the 4K Match resolution. After one second at 30 FPS, it waits for the GPU before writing to shared memory.	Die Skalierung im Spiel mit GPU nutzt die Auflösung von 4K Spiel. Nach einer Sekunde bei 30 FPS wartet die Engine vor dem Schreiben in den gemeinsamen Speicher auf die GPU.

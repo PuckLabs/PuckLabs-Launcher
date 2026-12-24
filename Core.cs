@@ -144,13 +144,13 @@ public class Setup {
  public void SetQuality(int value,bool separateReadback=false){
   if(value<0||value>3||value==3&&!AllowsGameScale())throw new ArgumentOutOfRangeException("value");
   GameScale=value==3;SeparateReadback=GameScale&&separateReadback;
-  if(!GameScale)CareerGameScale=false;
+  if(!SeparateReadback)CareerGameScale=false;
   Quality=GameScale?0:value;ScalePct=0;
  }
  public static Setup MatchProfile(Card card,string game,bool auto,bool career=false){
   var next=IceProfile(card,game,auto,false);
   if(!OffersReplay4K(card)||!next.AllowsGameScale())throw new InvalidOperationException("Profilo non disponibile.");
-  next.SetQuality(3,MatchReadback(card));next.CareerGameScale=career;
+  next.SetQuality(3,MatchReadback(card));next.CareerGameScale=career&&next.SeparateReadback;
   next.DeferLateFlip=true;next.Check(card);
   return next;
  }
@@ -302,6 +302,12 @@ public class Setup {
   foreach(string key in e.Keys)if(!Regex.IsMatch(key,@"^(KYTY|SDL)_[A-Z0-9_]+$"))throw new Exception("Opzione non riconosciuta.");
   e["KYTY_PIPELINE_PREBUILD_MS"]=(PrebuildSeconds*1000).ToString(CultureInfo.InvariantCulture);
   e["KYTY_READBACK_QUEUE"]=SeparateReadback?"1":"0";
+  // For the 4K career preset, keep fast writes on the ice and through
+  // the cut. In longer 30 Hz scenes let Faceoff wait for GPU writes.
+  if(CareerGameScale&&SeparateReadback&&GameScale){
+   e.Remove("KYTY_LAZY_SHARED_WRITES_RATES");
+   e["KYTY_LAZY_SHARED_WRITES_HOLD_MS"]="1000";
+  }
   int workers=CopyWorkers(c);
   if(workers>0)e["KYTY_COPY_THREADS"]=workers.ToString(CultureInfo.InvariantCulture);
   if(!Duy&&DeferLateFlip)e["KYTY_LATE_FLIP_NOW"]="0";

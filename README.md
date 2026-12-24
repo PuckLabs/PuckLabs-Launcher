@@ -33,9 +33,11 @@ On supported Radeon systems with at least 15 GiB of VRAM and 22 GiB of detected 
 
 The **FSR** option uses the game’s built-in upscaler. Existing profiles and diagnostic logs retain the `FSR 2` identifier for compatibility.
 
-For Play Now or Be a Pro, select **4K · Match** and **Save**. This profile leaves resolution changes to the game and waits for the next presentation cycle when a frame is late. To set a fixed render scale, choose **Quality** under **Graphics** and adjust the scale under **Custom**.
+For Play Now, select **4K · Match** and **Save**. This profile leaves resolution changes to the game and waits for the next presentation cycle when a frame is late. To set a fixed render scale, choose **Quality** under **Graphics** and adjust the scale under **Custom**.
 
-On the Radeon RX 7900 XT, **4K · Match** uses a separate GPU queue for readbacks. You can also select this profile from **4K · Career → In-game scaling · GPU**. Choose **In-game scaling** in Graphics to return to the original queue.
+On the Radeon RX 7900 XT, **4K · Match** uses a separate GPU queue for readbacks. Choose **In-game scaling** in Graphics to return to the original queue.
+
+For Be a Pro on this card, **4K · Career → In-game scaling · GPU** uses the same resolution and queue as Match. It keeps deferred writes on the ice and for one second after leaving play. In longer 30 FPS scenes, Faceoff waits for the GPU before updating shared memory. After a match, use **Continue** to check the saved result.
 
 **Custom → Image copies** controls how Faceoff loads large images. In Auto, the 4K match profile uses two extra CPU threads on the RX 7900 XT with an Intel Core i9-14900K or KF. Other systems keep the engine default. On supported Radeon systems you can try two extra threads or switch back to Standard. The setting preserves the render resolution and the original frame rates for replays and bench scenes.
 

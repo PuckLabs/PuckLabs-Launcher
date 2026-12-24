@@ -237,7 +237,7 @@ partial class Launcher {
   bool ready=available&&p.CanShowUhd60(c);
   Paint(B("Ice4K"),ready&&p.MatchesPlayNow()&&!p.CareerGameScale);
   Paint(B("Career4K"),ready&&(p.MatchesCareer()||p.CareerGameScale&&p.MatchesPlayNow()));
-  B("Career4K").ToolTip=Setup.MatchReadback(c)?"In carriera puoi scegliere la stessa scala dinamica di 4K Partita o una delle due risoluzioni interne fisse.":"Qualità e Carico ridotto usano FSR in 4K. Panchina e replay mantengono gli FPS originali.";
+  B("Career4K").ToolTip=Setup.MatchReadback(c)?"Scala del gioco · GPU usa la risoluzione di 4K Partita. Dopo un secondo a 30 FPS, attende la GPU prima di scrivere nella memoria condivisa.":"Qualità e Carico ridotto usano FSR in 4K. Panchina e replay mantengono gli FPS originali.";
   Paint(B("Replay4K"),ready&&p.MatchesIce(true));
  }
  void Alter(){if(rendering)return;changed=true;selected=-1;Draw();}
