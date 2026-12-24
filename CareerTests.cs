@@ -44,10 +44,12 @@ namespace Rink {
     check(!missing.Reliable&&missing.Count==0&&!Directory.Exists(run),"missing career is read only");
     string root=Directory.CreateDirectory(Path.Combine(run,"_SaveData","PPSA34063")).FullName;
     MakeSlot(root,"Profile0");MakeSlot(root,"BeAGM0");MakeSlot(root,"BeAPro1-old");
-    check(capture().Count==0,"ignore unrelated and backup saves");
+    var empty=capture();
+    check(empty.Count==0,"ignore unrelated and backup saves");
     string slot=MakeSlot(root,"BeAPro12");
     string data=Path.Combine(slot,"DATA"),index=Path.Combine(slot,"INDEX");
     var before=capture();
+    check(SessionInfo.CareerLine(empty,before)=="Launcher career=created"&&SessionInfo.CareerLine(missing,before)=="Launcher career=unknown","separate a new career from unavailable data");
     check(before.Reliable&&before.Count==1,"recognize numbered career");
     MakeSlot(root,"BeAPro14");
     var created=capture();

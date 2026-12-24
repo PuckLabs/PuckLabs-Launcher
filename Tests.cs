@@ -87,6 +87,32 @@ class TestBench{
    Check(other.UHDWindows==0&&other.SmallWindows==1,"exclude altered widescreen format "+invalid);
   }
  }
+ static void FinishTraceTests(string signature){
+  const string header="--- Guest fault context ---";
+  const string known="Firma nota   Engine.Render.Core2.PlatformPs5.prx   0xC0000005   0x27";
+  foreach(var pair in new[]{new[]{"Job0","1420892"},new[]{"Job8","da21fa3"},new[]{"Job12","F034ABC"}}){
+   var s=new SessionInfo();
+   s.Line(header);s.Line("thread: "+pair[0]);s.Line("--- Host writes near guest pointers ---");
+   s.Line("--- Build ---");s.Line("Source build "+pair[1]);s.Line("--- Error ---");
+   Check(!s.FinishFault&&s.FinishDetail==null,"trace alone is not a finish fault");
+   s.Line(signature);s.Line("Launcher exit=0x00000141");
+   Check(s.FinishDetail==known+"   "+pair[0]+"   Source build "+pair[1],"validated finish trace");
+  }
+  foreach(string line in new[]{"thread: Job","thread: Job123","thread: Job９","thread: Job1 extra","thread: Job8\n",
+    "Source build a12def","Source build 12345678","Source build 123g567","Source build da21fa3\n","Source build da21fa3 private"}){
+   var s=new SessionInfo();s.Line(header);s.Line(line);s.Line(signature);
+   Check(s.FinishFault&&s.FinishDetail==known,"ignore malformed finish trace token");
+  }
+  var build=new SessionInfo();build.Line("thread: Job1");build.Line(header);build.Line("--- Build ---");
+  build.Line("thread: Job2");build.Line("Source build da21fa3");build.Line(signature);
+  Check(build.FinishDetail==known+"   Source build da21fa3","ignore jobs outside guest context");
+  var job=new SessionInfo();job.Line(header);job.Line("thread: Job0");job.Line(signature);job.Line("Source build 1420892");
+  Check(job.FinishDetail==known+"   Job0","do not attach later build");
+  var other=new SessionInfo();other.Line(header);other.Line("thread: Job8");other.Line("Source build 1420892");
+  other.Line(signature.Replace("0027","0028"));other.Line("Launcher exit=0x00000141");
+  Check(other.FinishDetail==null,"no module for another fault");
+  other.Line(signature);Check(other.FinishDetail==known,"do not reuse tokens from another fault");
+ }
  static void SceneTelemetryTests(){
   var s=new SessionInfo();
   s.Line("NHL27WHYSUM t=5.00 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
@@ -148,7 +174,7 @@ class TestBench{
   Check(careerInfo.CareerNote=="","legacy log has no career comparison");
   careerInfo.Line("Launcher career=changed malicious");
   Check(careerInfo.CareerNote=="","ignore malformed career signal");
-  foreach(string status in new[]{"changed","unchanged","unknown"}){
+  foreach(string status in new[]{"created","changed","unchanged","unknown"}){
    careerInfo.Line("Launcher career="+status);
    Check(careerInfo.CareerStatus==status&&careerInfo.CareerNote.Contains("Continue")&&careerInfo.SessionSummary.Contains(careerInfo.CareerNote),"qualified career comparison "+status);
   }
@@ -246,7 +272,7 @@ class TestBench{
   Check(saved.Fifo&&saved.Fps==60&&saved.Upscale=="XeSS"&&saved.Height==2160,"XeSS FIFO profile round trip");
   var env=saved.Env(card);
   Check(saved.Args().EndsWith(" --present-mode Fifo")&&env["KYTY_XESS"]=="1"&&env["KYTY_DLSS"]=="0"&&
-        env["KYTY_DLSSG"]=="0"&&env["KYTY_FSR4"]=="0"&&Core.Pack(saved)=="rc15-xess"&&Core.Files(saved).ContainsKey("libxess.dll"),"Faceoff XeSS FIFO launch");
+        env["KYTY_DLSSG"]=="0"&&env["KYTY_FSR4"]=="0"&&Core.Pack(saved)=="rc16-xess"&&Core.Files(saved).ContainsKey("libxess.dll"),"Faceoff XeSS FIFO launch");
   var report=new SessionInfo();
   report.Line(SessionInfo.ProfileLine(saved));
   Check(report.SessionSummary.Contains("Faceoff 2160p XeSS 60 FPS FIFO=True"),"XeSS FIFO diagnostics");
@@ -381,6 +407,25 @@ class TestBench{
    var exit=new SessionInfo();exit.Line("Launcher exit=0xc0000005");
    Check(exit.AccessViolation&&!exit.DeviceLost&&exit.ExitCode=="0xC0000005","exit only");
    const string finishLine="Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027";
+   FinishTraceTests(finishLine);
+   var redacted=new SessionInfo();
+   Check(redacted.CrashJson()==null,"no report from an empty session");
+   redacted.Line("Launcher exit=0x00000000");
+   Check(redacted.CrashJson()==null,"normal exit is not a crash");
+   redacted.Line("Launcher profile=Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0");
+   redacted.Line("Launcher engine=Faceoff 0.70.1");
+   redacted.Line("--- Guest fault context ---");redacted.Line("thread: Job8");
+   redacted.Line("--- Build ---");redacted.Line("Source build 1420892");redacted.Line(finishLine);
+   redacted.Line("Launcher exit=0x00000141");
+   redacted.Provider=redacted.Route=redacted.Issue=redacted.FrameSize="private-value";
+   var jsonText=redacted.CrashJson();
+   var mapReport=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,string>>(jsonText);
+   Check(mapReport.Count==10&&mapReport["kind"]=="render-exit-27"&&mapReport["engine"]=="Faceoff 0.70.1"&&mapReport["exit"]=="0x00000141"&&mapReport["job"]=="Job8"&&mapReport["build"]=="1420892","typed crash fields");
+   Check(!jsonText.Contains("private-value")&&mapReport["image"]=="unknown"&&mapReport["profile"].Contains("FSR 2"),"no free text in exported data");
+   var tampered=new SessionInfo();
+   tampered.Line("Launcher engine=Faceoff 0.70.1 private-value");tampered.Line("Launcher profile=private-value");
+   tampered.Line("thread: Job2 private-value");tampered.Line("Source build private-value");tampered.Line(finishLine);
+   Check(!tampered.CrashJson().Contains("private-value"),"reject untrusted report strings");
    var finishFault=new SessionInfo();finishFault.Line(finishLine);finishFault.Line("Launcher exit=0x00000141");
    Check(finishFault.HasFault&&finishFault.AccessViolation&&finishFault.FinishFault&&!finishFault.RepeatedLoadingFault&&!finishFault.DeviceLost,"Be a Pro finish signature survives launcher exit");
    foreach(string near in new[]{finishLine.Replace("type=1","type=2"),finishLine.Replace("3221225477","0xC0000005"),
@@ -542,7 +587,8 @@ class TestBench{
    Check(UiLanguage.Count>=850,"language coverage");
    Check(UiLanguage.Translate("Grafica","EN")=="Graphics"&&UiLanguage.Translate("Grafica","DE")=="Grafik","navigation");
    Check(UiLanguage.Translate("Importa PKG","EN")=="Import PKG"&&UiLanguage.Translate("Importa PKG","DE")=="PKG importieren","pkg page");
-   Check(UiLanguage.Translate("▶    Gioca","DE").Contains("Spielen"),"play label");
+   Check(!UiLanguage.Translate("1920x1080. Per il 4K remoto verifica il display virtuale e il formato richiesto da Moonlight.","DE").Contains("verifica"),"translated note after dimensions");
+   Check(UiLanguage.Translate("Gioca","DE").Contains("Spielen"),"play label");
    Check(UiLanguage.Translate("Profilo 3    ▾","EN").Contains("Profile 3"),"dynamic label");
    Check(UiLanguage.Translate("IT ▾","IT")=="IT ▾"&&UiLanguage.Translate("Grafica","XX")=="Grafica","language fallback");
    Check(UiLanguage.Translate(@"C:\Grafica\Sistema\Gioca.pkg","DE")==@"C:\Grafica\Sistema\Gioca.pkg","literal path");
@@ -583,7 +629,7 @@ class TestBench{
      Check(native.Upscale=="Nativo"&&native.InternalW==1920&&native.InternalH==1080&&native.Height==1080&&native.Fps==60&&native.Full&&!native.TemporaryUhd&&!native.Fifo&&native.Gen==0,"native FHD presentation");
      Check(native.Game==skeleton&&!native.Auto&&native.Sharp==0&&source1080.Sharp==23&&source1080.Height==1440,"native FHD base preserved");
      var env1080=native.Env(gpu1080);
-     Check(env1080["KYTY_NHL_RES_SCALE"]=="1.0000"&&env1080["KYTY_OUTPUT_1080P"]=="1"&&env1080["KYTY_FSR1"]=="0"&&env1080["KYTY_XESS"]=="0"&&env1080["KYTY_DLSS"]=="0"&&env1080["KYTY_DLSSG"]=="0"&&Core.Pack(native)=="rc15","native FHD env");
+     Check(env1080["KYTY_NHL_RES_SCALE"]=="1.0000"&&env1080["KYTY_OUTPUT_1080P"]=="1"&&env1080["KYTY_FSR1"]=="0"&&env1080["KYTY_XESS"]=="0"&&env1080["KYTY_DLSS"]=="0"&&env1080["KYTY_DLSSG"]=="0"&&Core.Pack(native)=="rc16","native FHD env");
      var stable1080=Scenario(auto1080,native,300).Sample;
      Check(stable1080.Native1080&&stable1080.Strong&&auto1080.Finish(stable1080,0)&&auto1080.State.Native1080&&auto1080.State.Good==0,"native FHD ceiling");
      string saved1080=File.ReadAllText(auto1080.FileName);
@@ -595,7 +641,7 @@ class TestBench{
      var quality1080=auto1080.Target(source1080);
      Check(auto1080.State.Enabled&&!auto1080.State.Native1080&&auto1080.State.Last!=null&&auto1080.State.Last.Native1080&&auto1080.State.Last.Level==5,"native FHD history after restart");
      Check(auto1080.Matches(quality1080)&&!auto1080.Matches(native)&&quality1080.Upscale==(gpu1080.RTX?"DLSS":"FSR 2")&&quality1080.Fifo==gpu1080.Radeon&&quality1080.InternalW==1280&&quality1080.InternalH==720&&quality1080.Height==1080&&quality1080.Quality==0,"native FHD quality fallback");
-     Check(Core.Pack(quality1080)==(gpu1080.RTX?"rc15-dlss":"rc15")&&quality1080.Env(gpu1080)["KYTY_NHL_RES_SCALE"]=="0.6667","native FHD fallback pack and scale");
+     Check(Core.Pack(quality1080)==(gpu1080.RTX?"rc16-dlss":"rc16")&&quality1080.Env(gpu1080)["KYTY_NHL_RES_SCALE"]=="0.6667","native FHD fallback pack and scale");
      Check(!auto1080.Finish(low1080,0),"native FHD stale native sample at level 5");
      var staleQuality=Scenario(auto1080,quality1080,300).Sample;
      Check(!staleQuality.Native1080,"native FHD quality measurement");
@@ -664,6 +710,11 @@ class TestBench{
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.9").Version=="1.0.0-rc.10","RC 10 follows RC 9");
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.10")==null,"same or older RC ignored");
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
+    Check(ReleaseFeed.Current=="1.2.0"&&ReleaseFeed.Display=="1.2","display version");
+    var stableFeed="["+feedRow("1.1.0")+","+feedRow("1.2.0")+"]";
+    foreach(string old in new[]{"1.0.0-rc.3","1.0.0-rc.4","1.0.0-rc.5","1.1.0","1.1.1","1.1.2","1.1.3","1.1.4","1.1.5"})
+     Check(ReleaseFeed.Select(stableFeed,old).Version=="1.2.0","direct update from "+old);
+    Check(ReleaseFeed.Select(stableFeed,"1.2.0")==null,"no update loop");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+"]","1.0.0-rc.5").Version=="1.1.0","first stable upgrade from RC5");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+","+feedRow("1.2.0-rc.1")+"]","1.1.0")==null,"stay stable after upgrade");
     Check(ReleaseFeed.Select("["+feedRow("1.1.1")+"]","1.1.0").Version=="1.1.1","1.1 to maintenance update");
@@ -721,6 +772,7 @@ class TestBench{
     }
    }
    CareerTests.Run(Check);
+   SaveBackupTests.Run(Check,storage);
    SessionLogTests.Run(Check);
    SceneTests.Run(Check,storage);
    Console.WriteLine("OK "+n+" checks");return 0;

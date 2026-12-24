@@ -35,6 +35,9 @@ namespace Rink {
     return attr.InformationalVersion;
    }
   }
+  public static string Display {
+   get{return Current.EndsWith(".0",StringComparison.Ordinal)&&!Current.Contains("-")?Current.Substring(0,Current.Length-2):Current;}
+  }
   static void Require(bool ok,string reason){if(!ok)throw new InvalidDataException(reason);}
   // The fourth component compares RC numbers numerically. A final version
   // follows all RCs with the same major, minor and patch.

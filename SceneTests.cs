@@ -26,6 +26,11 @@ static class SceneTests {
   check(q.InternalW==2560&&q.InternalH==1440&&light.InternalW==2304&&light.InternalH==1296&&
    (long)light.InternalW*light.InternalH*100==(long)q.InternalW*q.InternalH*81,"19 percent fewer input pixels");
   var a=q.Env(card);var b=light.Env(card);
+  check(b["KYTY_LAZY_SHARED_WRITES_RATES"]=="all","keep official Faceoff write policy");
+  var temp=light.Copy();temp.TemporaryUhd=true;
+  check(!temp.ForLaunch(true).TemporaryUhd&&temp.TemporaryUhd&&temp.ForLaunch(false).TemporaryUhd,"one desktop fallback");
+  var trial=Log(4);trial.Line("Launcher save_backup=created");
+  check(trial.SceneReview==true&&trial.BackupState=="created"&&!trial.HasFault,"a verified backup leaves the benchmark unchanged");
   check(q.Args()==light.Args()&&a.Count==b.Count&&b["KYTY_NHL_RES_SCALE"]=="0.9000","identical 4K output");
   foreach(var pair in a)if(pair.Key!="KYTY_NHL_RES_SCALE"&&b[pair.Key]!=pair.Value)throw new Exception("extra career change "+pair.Key);
   check(!b.ContainsKey("KYTY_FORCE_FLIP_RATE")&&!b.ContainsKey("KYTY_LATE_FLIP_NOW")&&b["KYTY_READBACK_QUEUE"]=="0"&&

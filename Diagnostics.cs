@@ -57,9 +57,12 @@ partial class Launcher {
   var a=data??new SessionInfo();
   B("DiagSelect").Content=B("PickLog").Content;B("DiagSelect").IsEnabled=B("PickLog").IsEnabled;
   B("DiagCopy").IsEnabled=usable;
-  string career=a.CareerStatus=="changed"?"Carriera modificata":a.CareerStatus=="unchanged"?"Carriera invariata":a.CareerStatus=="unknown"?"Carriera da verificare":"";
-  T("DTitle").ToolTip=career==""?null:a.CareerNote;
-  T("DTitle").Text="REGISTRO INTERNO"+"    /    "+label+(a.Truncated?"    /    PARTE FINALE":"")+(career==""?"":"    /    "+career);
+  crashJson=usable?a.CrashJson():null;
+  B("CrashPreview").Visibility=crashJson==null?Visibility.Collapsed:Visibility.Visible;
+  string career=a.CareerStatus=="created"?"Nuova carriera":a.CareerStatus=="changed"?"Carriera modificata":a.CareerStatus=="unchanged"?"Carriera invariata":a.CareerStatus=="unknown"?"Carriera da verificare":"";
+  var notes=String.Join("\n",new[]{a.CareerNote,a.BackupNote}.Where(x=>x!=""));
+  T("DTitle").ToolTip=notes==""?null:notes;
+  T("DTitle").Text=label+(a.Truncated?"    /    PARTE FINALE":"")+(career==""?"":"    /    "+career);
   T("DRate").Text=a.Seconds>0?(a.Frames/a.Seconds).ToString("0.00")+" FPS":"—";
   T("DRateHint").Text=a.Seconds>0?a.Seconds.ToString("0.0")+" s    ·    "+(int)a.Frames+" fotogrammi interni":"Nessun tratto di gioco identificato";
   T("DLate").Text=a.Paired>0?a.ActionOver50.ToString():"—";
@@ -140,10 +143,12 @@ partial class Launcher {
     }
     diagDestination=8;
     if(a.FinishFault){
-     heading="Errore già osservato dopo «Finish Game»";
+     heading="Uscita dalla partita    ·    0xC0000005";
      offerCareer=Setup.OffersReplay4K(c)&&!p.Duy&&a.ScenesUnlocked;
-     note=offerCareer?"In Be a Pro verifica il risultato con Continue. Il pulsante prepara il profilo Carriera. L’errore può verificarsi anche a fine partita rapida.":"Lo stesso errore è comparso a fine partita rapida e in Be a Pro. In carriera controlla il risultato con Continue. I replay standard non escludono l’errore.";
-     diagDestination=0;
+     note=offerCareer?"Prova i replay standard. In Be a Pro controlla il risultato con Continue.":
+       "Il gioco si è chiuso tornando al menu. In Be a Pro controlla il risultato con Continue.";
+     if(a.BackupNote!="")note+="\n"+a.BackupNote;
+     diagDestination=offerCareer?0:3;
     }
    }
   }else if(a.Deficits>0){
@@ -170,6 +175,10 @@ partial class Launcher {
    heading="Scatti ripetuti nel passaggio a 30 FPS";
    note="Prova 2304 × 1296 interni con FSR 2 in 4K. Il pulsante prepara le impostazioni. Passa su Cambi > 50 ms per i dettagli.";
   }
+  if(!a.HasFault&&(a.BackupState=="skipped"||a.BackupState=="failed")){
+   heading="Copia dei salvataggi non disponibile";note=a.BackupNote;diagDestination=3;
+   offerLight=offerCareer=false;
+  }
   T("DHeadline").ToolTip=a.TimingSource==""?null:a.TimingSource;
   T("DHeadline").Text=heading;T("DAdvice").Text=note;
   B("DiagLink").Content=offerLight?"Prova al 60%":offerCareer?"Prova 4K Carriera":diagDestination==0?"Apri grafica":diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
@@ -180,7 +189,7 @@ partial class Launcher {
   var check=lastFolder==p.Game&&lastArchive!=null?lastArchive.Summary:"non esaminati";
   string code=System.Text.RegularExpressions.Regex.IsMatch(a.ExitCode??"",@"^0x[0-9A-Fa-f]{8}$")?a.ExitCode:"n.d.";
   diagnosis=String.Join("\r\n",new[]{
-   "PuckLabs "+ReleaseFeed.Current+"   /   NHL 27   /   PPSA34063 01.003.001",
+   "PuckLabs "+ReleaseFeed.Display+"   /   NHL 27   /   PPSA34063 01.003.001",
    "PC attuale   "+c.Cpu+"   "+c.Name+"   "+c.VRAM+" MiB VRAM   "+c.RAM+" MiB RAM   AVX2 "+c.AVX,
    "Desktop attuale   "+c.W+"x"+c.H+" @ "+c.Hz+" Hz",
    "Profilo selezionato adesso   "+p.Engine+"   "+p.Height+"p   "+p.Upscale+"   "+p.Fps+" FPS   FIFO "+p.Fifo,
@@ -188,6 +197,7 @@ partial class Launcher {
    "CAS della copia selezionata   "+check,
    "Registro   "+(label.StartsWith("USB")?"USB precedente":"PuckLabs")+"   Uscita "+code+"   Lettura troncata "+a.Truncated,
    "Access violation "+a.AccessViolation+"   Firma caricamento arena "+a.RepeatedLoadingFault+"   Firma Finish Game "+a.FinishFault+"   Risorsa danneggiata "+a.BrokenResource,
+   a.FinishDetail,
    "Perdita dispositivo Vulkan "+a.DeviceLost+"   Errore fatale "+a.FatalError+"   Eccessi VRAM "+a.Deficits+"   Picco VRAM "+a.MaxVram+" MiB",
    stalls==""?null:stalls.Replace("\n","\r\n")+"\r\n"+stallNote,
    shortMin==""?null:shortLine+"\r\n"+shortHelp,

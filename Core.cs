@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.1.5.0")]
-[assembly: AssemblyFileVersion("1.1.5.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.1.5")]
+[assembly: AssemblyInformationalVersion("1.2.0")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -199,7 +199,7 @@ public class Setup {
   return Preset(c,0);
  }
  public bool Duy {get {return Upscale=="FSR 4";}}
- public string Engine {get{return Duy?"duy64 290":"Faceoff 0.60.1";}}
+ public string Engine {get{return Duy?"duy64 290":"Faceoff 0.70.1";}}
  public int Width {get {return Height*16/9;}}
  public double Ratio {get{
   if(Upscale=="Nativo")return 1;
@@ -223,6 +223,12 @@ public class Setup {
   if(Duy&&!c.Fsr4)throw new Exception("FSR 4 richiede una Radeon supportata e driver compatibili.");
   if(Upscale=="DLSS"&&!c.RTX)throw new Exception("DLSS richiede una scheda RTX.");
   if(Gen<0||Gen>3||Gen>0&&(Upscale!="DLSS"||c.Gen<40||c.Gen<50&&Gen>1))throw new Exception("Generazione DLSS non disponibile con questo profilo.");
+ }
+ // A desktop fallback applies only to the copy used by the current launch.
+ public Setup ForLaunch(bool desktopFallback){
+  var launch=Copy();
+  if(desktopFallback)launch.TemporaryUhd=false;
+  return launch;
  }
  public Dictionary<string,string> Env(Card c) {
   Check(c);
@@ -399,6 +405,9 @@ public static class Core {
   }
   return ProfileSetup(c,i);
  }
+ public static string AutomaticBackups(Setup p){
+  return Path.Combine(User,"Backup","Automatici",TrialGame(p.Game)?"ProvaCAS-Faceoff":"Faceoff");
+ }
  public static string LabDir(Setup p){
   string legacy=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"NHL27PC","USB-1.5","Partite");
   string folder=p.Duy?"ProvaCAS-duy290":"ProvaCAS-Faceoff";
@@ -421,7 +430,7 @@ public static class Core {
   using(var s=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var sr=new StreamReader(s)){
    large=s.Length>12*1024*1024;
    if(large){
-    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher profile=")||line.StartsWith("Launcher career_scale=")||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
+    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher engine=")||line.StartsWith("Launcher profile=")||line.StartsWith("Launcher career_scale=")||line.StartsWith("Launcher save_backup=")||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
     info.Truncated=true;info.FrameSize="";info.WindowSize="";info.SourceSize="";info.Route="";sr.DiscardBufferedData();s.Seek(-12*1024*1024,SeekOrigin.End);sr.ReadLine();
    }
    string row;while((row=sr.ReadLine())!=null)info.Line(row);
@@ -457,16 +466,16 @@ public static class Core {
   var map=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
   foreach(string s in Resource(p.Duy?"duy.tsv":"hashes.tsv").Split('\n')){
    if(String.IsNullOrWhiteSpace(s))continue;
-   var parts=s.Trim().Split('\t');var name=parts[1];if(!p.Duy){if(!name.StartsWith("builds/rc15/"))continue;name=name.Substring("builds/rc15/".Length);}
+   var parts=s.Trim().Split('\t');var name=parts[1];if(!p.Duy){if(!name.StartsWith("builds/rc16/"))continue;name=name.Substring("builds/rc16/".Length);}
    if(Required(p,name)!=null)map.Add(name,parts[0]);
   }
   return map;
  }
- public static string Pack(Setup p){return p.Duy?"duy290":p.Upscale=="XeSS"?"rc15-xess":p.Upscale=="DLSS"?(p.Gen>0?"rc15-dlssg":"rc15-dlss"):"rc15";}
+ public static string Pack(Setup p){return p.Duy?"duy290":p.Upscale=="XeSS"?"rc16-xess":p.Upscale=="DLSS"?(p.Gen>0?"rc16-dlssg":"rc16-dlss"):"rc16";}
  public static string Cache(Setup p){return Path.Combine(User,"Builds",Pack(p));}
  public static string[] Paths(Setup p){
   if(p.Duy)return new[]{EngineDuy,Path.Combine(Output,"KytyPS5 NHL 290"),Cache(p)};
-  const string bundle=@"Faceoff 0.60.1\builds\rc15";
+  const string bundle=@"Faceoff 0.70.1\builds\rc16";
   var list=new List<string>{EngineFaceoff,Path.Combine(Here,bundle),Path.Combine(Output,bundle),Cache(p)};
   if(ValidGame(p.Game)){
    var parent=Directory.GetParent(p.Game);
@@ -483,15 +492,18 @@ public static class Core {
    foreach(var f in Files(p)) {
     string path=Path.Combine(dir,f.Key);
     if(!File.Exists(path))return false;
+    // A configured rc15 directory also contains all the right filenames.
+    // Avoid reporting the old engine as ready. Full checks still hash every file.
+    if(!p.Duy&&f.Key=="kyty_emulator.exe"&&new FileInfo(path).Length!=33505792)return false;
     if(full){string h=Hash(path);if(h!=f.Value&&!(f.Key=="cfgGlobal.json"&&h==(p.Duy?"749c239e3cd92ae90ac254655909e461192a80c6c4cdefb64e61d9a08cdd6878":"d521fbfc1d5a8647bf8fdafdeb771157ccd8017a0a9318e3e880fafb201d7317")))return false;}
    }
    return true;
   }catch{return false;}
  }
  public static string Find(Setup p,bool full){return Paths(p).FirstOrDefault(d=>Good(d,p,full));}
- public static string ZipHash(Setup p){return p.Duy?"ed2f9e2aac3b264066ac24b8b1e4b4aacad3cee95167d6dbc5a610984a0a7ede":"919acc5cd4bcd799b49b8f3fe6bc32912ab5396962ece00858bb7d4c03b0227f";}
- public static long ZipBytes(Setup p){return p.Duy?190810415:127833841;}
- public static string Url(Setup p){return p.Duy?"https://github.com/duy64/KytyPS5-nhl/releases/download/KytyPS5-2026-12-13-main-290/KytyPS5-2026-12-13-main-290-Windows-x64.zip":"https://github.com/MatusRiedl/nhl27-pc-faceoff/releases/download/v0.60.1/Faceoff-v0.60.1.zip";}
+ public static string ZipHash(Setup p){return p.Duy?"ed2f9e2aac3b264066ac24b8b1e4b4aacad3cee95167d6dbc5a610984a0a7ede":"6c9d2319e496f49977b1585689b91132d3ac83f748c0c7502c475c278f3af398";}
+ public static long ZipBytes(Setup p){return p.Duy?190810415:127934391;}
+ public static string Url(Setup p){return p.Duy?"https://github.com/duy64/KytyPS5-nhl/releases/download/KytyPS5-2026-12-13-main-290/KytyPS5-2026-12-13-main-290-Windows-x64.zip":"https://github.com/MatusRiedl/nhl27-pc-faceoff/releases/download/v0.70.1/Faceoff-v0.70.1.zip";}
  public static void Extract(string zip,Setup p,string dest) {
   if(new FileInfo(zip).Length!=ZipBytes(p)||Hash(zip)!=ZipHash(p))throw new Exception("Pacchetto con dimensione o SHA-256 errati. Nessun avvio.");
   Directory.CreateDirectory(dest);
@@ -503,7 +515,7 @@ public static class Core {
    }
    foreach(var f in map) {
     var extra=f.Key.StartsWith("documentazione/");var name=extra?f.Key.Substring("documentazione/".Length):f.Key;
-    var entry=ar.GetEntry(extra||p.Duy?name:"builds/rc15/"+name);
+    var entry=ar.GetEntry(extra||p.Duy?name:"builds/rc16/"+name);
     if(entry==null||entry.Length>100000000)throw new IOException("Elemento assente o non valido: "+name);
     var file=Path.GetFullPath(Path.Combine(dest,extra?"documentazione":"",name));
     if(!file.StartsWith(Path.GetFullPath(dest)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new IOException("Percorso non valido.");
@@ -620,7 +632,7 @@ public static class Core {
   try{
   if(result==null)result=new SessionOutcome();
   result.FileName=name+".log";
-  using(var l=new SessionLog(new StreamWriter(result.FileName,false,new UTF8Encoding(false)),result,observe,fps))
+  using(var l=new SessionLog(new StreamWriter(result.FileName,false,new UTF8Encoding(false)),result,observe,fps,p.Duy?null:state,"In esecuzione  ·  "+p.Engine+"  ·  "+p.Upscale))
   using(var pr=new Process()){pr.StartInfo=si;
    DataReceivedEventHandler record=(sender,args)=>l.Record(args.Data);
    pr.OutputDataReceived+=record;pr.ErrorDataReceived+=record;
@@ -629,15 +641,21 @@ public static class Core {
     bool hold=false;try{
      try{hold=mutex.WaitOne(0);}catch(AbandonedMutexException){hold=true;}
      if(!hold||Busy())throw new Exception("Altra sessione in corso.");
-     if(!p.Duy)before=CareerSnapshot.Capture(run);
+     if(!p.Duy){
+      state("Controllo dei salvataggi…");
+      before=CareerSnapshot.Capture(run);
+      result.Backup=SaveBackup.BeforePlay(run,AutomaticBackups(p));
+      l.Record("Launcher save_backup="+result.Backup);
+     }
      if(p.TemporaryUhd){state("Apertura del desktop 4K temporaneo…");desktop=DesktopMode.Begin(c);}
      var shown=p.TemporaryUhd?Card.Detect():c;l.Record("Launcher desktop="+shown.W+"x"+shown.H+" hz="+shown.Hz);
+     l.Record("Launcher engine="+p.Engine);
      l.Record(SessionInfo.ProfileLine(p));
-    if(p.MatchesCareer())l.Record("Launcher career_scale="+(p.ScalePct==Setup.CareerLightScale?"60":"quality"));
+     if(p.MatchesCareer())l.Record("Launcher career_scale="+(p.ScalePct==Setup.CareerLightScale?"60":"quality"));
      pr.Start();pr.BeginOutputReadLine();pr.BeginErrorReadLine();
     }finally{if(hold)mutex.ReleaseMutex();}
    }
-   state("In esecuzione  ·  "+p.Engine+"  ·  "+p.Upscale);
+   if(p.Duy)state("In esecuzione  ·  "+p.Engine+"  ·  "+p.Upscale);
    pr.WaitForExit();int code=pr.ExitCode;
    if(before!=null){
     var after=CareerSnapshot.Capture(run);

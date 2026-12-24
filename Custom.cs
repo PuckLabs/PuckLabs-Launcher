@@ -24,8 +24,8 @@ partial class Launcher {
   B("CSwap").IsEnabled=ok;B("CClear").IsEnabled=ok;
   B("CHold").Content=ok?"Aggiorna A":"Memorizza A";
   T("CActive").Text=(ok?(heldIsA?"B    ":"A    "):"Ora    ")+Side(p);
-  T("CCompare").Text=ok?(heldIsA?"A    ":"B    ")+Side(held):"Nessuna configurazione di confronto";
-  string help="Memorizza A, cambia i valori e scambia A e B. Solo la configurazione attiva viene salvata con Salva.";
+  T("CCompare").Text=ok?(heldIsA?"A    ":"B    ")+Side(held):"Nessun confronto attivo";
+  string help="Premi «Memorizza A», cambia i valori e usa «Scambia A / B». Puoi salvare solo il profilo attivo.";
   if(ok){
    double changes=(p.InternalW*(double)p.InternalH)/(held.InternalW*(double)held.InternalH)-1;
    var d=new List<string>();
@@ -34,7 +34,7 @@ partial class Launcher {
    if(p.TemporaryUhd!=held.TemporaryUhd||p.Full!=held.Full||p.Exact!=held.Exact)d.Add("schermo");
    if(p.Gen!=held.Gen)d.Add("generazione");
    help="Pixel interni rispetto a "+(heldIsA?"A":"B")+"    "+(changes*100).ToString("+0.#;-0.#;0")+"%";
-   help+=d.Count>0?"\nAltre differenze    "+String.Join(", ",d)+".":"\nIl confronto resta in memoria fino alla chiusura.";
+   help+=d.Count>0?"\nAltre differenze    "+String.Join(", ",d)+".":"\nIl confronto si azzera quando chiudi PuckLabs.";
   }
   T("CChanges").Text=help;
   if(ok)T("CCompare").ToolTip=held.Detail+"    ·    "+held.PrebuildSeconds+" s    ·    "+(held.DeferLateFlip?"Recupero differito":"Recupero standard");
@@ -48,8 +48,8 @@ partial class Launcher {
   Get<Border>("CBar").Width=345*p.Ratio*p.Ratio;
   T("CPixels").Text=Pct(p.Ratio*p.Ratio);
   T("CEngine").Text=p.Engine+"    /    "+p.Upscale+"    /    "+p.Fps+" FPS"+(p.UnlockScenes?" FIFO + Replay":p.Fifo?" FIFO":"");
-  T("CFrame").Text="Tempo obiettivo per fotogramma    "+(1000.0/p.Fps).ToString("0.00")+" ms";
-  T("CNote").Text=p.TemporaryUhd?"Desktop 4K solo in partita. Il client Moonlight mantiene la risoluzione richiesta.":(p.Width>c.W||p.Height>c.H)?"Schermo attuale limitato a "+Fit()+". Controlla la modalità Schermo.":"Valori teorici. Verifica gli FPS misurati in Diagnosi.";
+  T("CFrame").Text="Obiettivo per fotogramma    "+(1000.0/p.Fps).ToString("0.00")+" ms";
+  T("CNote").Text=p.TemporaryUhd?"Desktop in 4K durante la partita. La risoluzione di Moonlight resta invariata.":(p.Width>c.W||p.Height>c.H)?"Il desktop mostra al massimo "+Fit()+". Controlla la voce Schermo.":"Per vedere gli FPS della partita apri Diagnosi.";
   T("Route").Text=p.Detail;T("Budget").Text="Scala interna    "+ratio;
   Get<Border>("VBar").Width=300*p.Ratio;
   T("Val3").Text=p.Upscale=="Nativo"?"100%   ·   Nativo":p.ScalePct>0?"Custom   ·   "+ratio:new[]{"Qualità","Bilanciata","Prestazioni"}[p.Quality]+"   ·   "+ratio;
@@ -79,7 +79,7 @@ partial class Launcher {
   bool native=p.Upscale=="Nativo";
   var s=Get<Slider>("CScale");s.Maximum=p.MaxPct;s.Value=Math.Round(p.Ratio*100);
   s.IsEnabled=!native&&!p.Duy;
-  T("CScaleHelp").Text=native?"Per regolare la scala scegli un upscaler, per esempio FSR 2.":p.Duy?"Per FSR 4 scegli uno dei tre livelli in Grafica.":p.Height==2160?"50–66,7% dell’uscita 4K. Il motore arriva a 2560 × 1440 interni.":"50–100% dell’uscita. Una scala più alta aumenta i pixel da calcolare.";
+  T("CScaleHelp").Text=native?"Per cambiare la scala, attiva un upscaler come FSR 2.":p.Duy?"Con FSR 4 scegli la qualità in Grafica.":p.Height==2160?"In 4K la scala va dal 50 al 66,7%, fino a 2560 × 1440 interni.":"Dal 50 al 100%. Più dettaglio richiede più lavoro alla GPU.";
   Get<Slider>("CSharp").Value=p.Sharp;
   B("CResolution").Content=p.Size+"    ▾";
   B("CUpscale").Content=p.Upscale+"    ▾";
@@ -88,7 +88,7 @@ partial class Launcher {
   B("CPre").IsEnabled=!p.Duy;B("CLate").IsEnabled=!p.Duy&&!p.ReplayUhd();
   B("CPre").Content=p.Duy?"Default duy64":"Fino a "+p.PrebuildSeconds+" secondi    ▾";
   B("CLate").Content=p.Duy?"Default duy64":p.DeferLateFlip?"Attendi il ciclo    ▾":"Appena pronti    ▾";
-  T("CTip").Text=p.ReplayUhd()?"In 4K Replay uso il recupero standard. Attendere il ciclo può rallentare molto il gioco.":p.Duy?"La build sperimentale usa la preparazione standard.":p.DeferLateFlip?"Il recupero differito è sperimentale. Controlla le pause nella stessa arena.":p.PrebuildSeconds<60?"Una preparazione più breve può spostare alcune pause in partita.":"La preparazione finisce appena la cache è pronta. Il limite è di 60 secondi.";
+  T("CTip").Text=p.ReplayUhd()?"In 4K Replay i fotogrammi in ritardo compaiono appena pronti.":p.Duy?"duy64 usa i tempi di preparazione predefiniti.":p.DeferLateFlip?"«Attendi il ciclo» è sperimentale. Se il gioco rallenta, scegli «Appena pronti».":p.PrebuildSeconds<60?"Se il gioco scatta all’ingresso sul ghiaccio, prova 60 secondi.":"La preparazione termina appena la cache è pronta, entro 60 secondi.";
   SliderLabels();
  }
  void BindCustom(){

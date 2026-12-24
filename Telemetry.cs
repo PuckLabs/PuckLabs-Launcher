@@ -55,8 +55,51 @@ public class SessionInfo {
  public bool FatalError {get;private set;}
  public bool HasFault {get{return DeviceLost||FatalError||BrokenResource||AccessViolation||Issue!=""||(ExitCode!=""&&ExitCode!="0x00000000");}}
  const string FinishSignature="Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027";
+ public static bool IsFinishFault(string line){return line==FinishSignature;}
  bool seenLoadingSite,seenLoadingSize,seenFinishSite;
  public bool FinishFault { get {return AccessViolation&&seenFinishSite;} }
+ // Faceoff writes the guest context and build before the host exception.
+ // Keep only the two validated tokens belonging to that exception.
+ static readonly Regex JobRx=new Regex(@"\Athread: (Job[0-9]{1,2})\z");
+ static readonly Regex BuildRx=new Regex(@"\ASource build ([0-9a-fA-F]{7})\z");
+ bool inGuestContext;
+ string traceJob,traceBuild,finishSuffix,finishJob,finishBuild;
+ string capturedEngine;
+ // Explicit allowlist. Never serialize SessionInfo, raw log text, paths or machine identifiers.
+ public string CrashJson(){
+  if(!HasFault)return null;
+  string kind=FinishFault?"render-exit-27":DeviceLost?"vulkan-device-lost":RepeatedLoadingFault?"arena-load":
+    AccessViolation?"access-violation":BrokenResource?"resource":FatalError?"fatal":"exit";
+  var fields=new Dictionary<string,string>{
+   {"schema","1"},{"reporter",ReleaseFeed.Current},{"kind",kind},
+   {"exit",Regex.IsMatch(ExitCode??"",@"\A0x[0-9a-fA-F]{8}\z")?"0x"+ExitCode.Substring(2).ToUpperInvariant():"unknown"},
+   {"engine",capturedEngine??"unknown"},{"profile",ProfileUsed??"unknown"},
+   {"image",Regex.IsMatch(FrameSize??"",@"\A[0-9]{3,5}x[0-9]{3,5}\z")?FrameSize:"unknown"},
+   {"partial",Truncated?"yes":"no"},{"job",FinishFault&&finishJob!=null?finishJob:"unknown"},
+   {"build",FinishFault&&finishBuild!=null?finishBuild.ToLowerInvariant():"unknown"}
+  };
+  return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(fields)
+    .Replace("{","{\r\n  ").Replace(",",",\r\n  ").Replace(":",": ").Replace("}","\r\n}");
+ }
+ public string FinishDetail {get{return FinishFault?
+  "Firma nota   Engine.Render.Core2.PlatformPs5.prx   0xC0000005   0x27"+finishSuffix:null;}}
+ void ReadTrace(string line,bool host){
+  if(host){
+   if(finishSuffix==null&&IsFinishFault(line)){
+    finishJob=traceJob;finishBuild=traceBuild;
+    finishSuffix=(traceJob==null?"":"   "+traceJob)+(traceBuild==null?"":"   Source build "+traceBuild);
+   }
+   inGuestContext=false;traceJob=traceBuild=null;
+  }else if(line.StartsWith("---",StringComparison.Ordinal)){
+   inGuestContext=line=="--- Guest fault context ---";
+   if(inGuestContext)traceJob=null;
+   if(line=="--- Build ---")traceBuild=null;
+  }else if(inGuestContext&&line.StartsWith("thread:",StringComparison.Ordinal)){
+   var m=JobRx.Match(line);traceJob=m.Success?m.Groups[1].Value:null;
+  }else if(line.StartsWith("Source build ",StringComparison.Ordinal)){
+   var m=BuildRx.Match(line);traceBuild=m.Success?m.Groups[1].Value:null;
+  }
+ }
  public bool RepeatedLoadingFault { get {return AccessViolation&&!FinishFault&&seenLoadingSite&&seenLoadingSize;} }
  public double Applied=-1,RCAS=-1;
  public string Filters{get{
@@ -71,12 +114,26 @@ public class SessionInfo {
  static readonly Regex ProfileRx=new Regex(@"\ALauncher profile=(Faceoff|duy64) (1080|1440|2160)p (Nativo|FSR 2|FSR 4|DLSS|XeSS) (60|120|144) FPS FIFO=(True|False) FG=([0-3])\z");
  public string ProfileUsed {get;private set;}
  public string CareerStatus {get;private set;}
+ public string BackupState {get;private set;}
+ public string BackupNote {get{
+  switch(BackupState){
+   case "created":return "Copia dei salvataggi creata prima della partita.";
+   case "current":return "Copia dei salvataggi già aggiornata e verificata.";
+   case "empty":return "Nessun salvataggio prima della partita.";
+   case "skipped":return "Limite delle copie automatiche raggiunto. Crea una copia in Sessioni.";
+   case "failed":return "Copia automatica non riuscita. Controlla i salvataggi in Sessioni.";
+   default:return "";
+  }
+ }}
  public static string CareerLine(CareerSnapshot before,CareerSnapshot after){
   // A new autosave slot during loading cannot confirm the match result.
+  if(before!=null&&after!=null&&before.Reliable&&after.Reliable&&before.Count==0&&after.Count>0)
+   return "Launcher career=created";
   string state=after==null||!after.Covers(before)?"unknown":after.ChangedSince(before).Length>0?"changed":"unchanged";
   return "Launcher career="+state;
  }
  public string CareerNote {get{
+  if(CareerStatus=="created")return "Nuova carriera rilevata. Verifica il risultato con Continue.";
   if(CareerStatus=="changed")return "Una carriera esistente è cambiata. Verifica il risultato con Continue.";
   if(CareerStatus=="unchanged")return "Nessuna modifica alle carriere già presenti. Controlla il risultato con Continue.";
   if(CareerStatus=="unknown")return "Confronto della carriera non disponibile. Controlla con Continue.";
@@ -90,6 +147,7 @@ public class SessionInfo {
   string mode=Mode=="Fifo"||Mode=="FifoRelaxed"||Mode=="FifoLatestReady"||Mode=="Mailbox"||Mode=="Immediate"?Mode:"—";
   return "Profilo all’avvio   "+(ProfileUsed??"n.d.")+
    "\r\nDesktop all’avvio   "+SizeLabel(Desktop)+" @ "+DesktopHz+" Hz   Sorgente "+SizeLabel(SourceSize)+"   Immagine "+SizeLabel(FrameSize)+"   Finestra "+SizeLabel(WindowSize)+"   "+mode+
+   (BackupNote==""?"":"\r\n"+BackupNote)+
    (CareerScale==null?"":"\r\nBe a Pro   ·   Scala richiesta   "+CareerScale)+
    (CareerNote==""?"":"\r\nBe a Pro   "+CareerNote)+
    (SceneSummary==""?"":"\r\n"+SceneSummary)+
@@ -326,7 +384,8 @@ public class SessionInfo {
    session.FatalError|=fatal;
    session.BrokenResource|=broken;
    session.AccessViolation|=access;
-   if(access&&host&&line==FinishSignature)session.seenFinishSite=true;
+   if(access&&host&&IsFinishFault(line))session.seenFinishSite=true;
+   if(host||line[0]=='-'||line[0]=='t'||line[0]=='S')session.ReadTrace(line,host);
    if(access&&host&&line.IndexOf("pc=0x00000009200042cb access=1 address=0x00000010241d0000",ci)>=0)session.seenLoadingSite=true;
    if(lost)session.Issue="Vulkan ha perso il dispositivo.";
    else if(access&&!session.DeviceLost)session.Issue="Accesso alla memoria non valido    ·    0xC0000005";
@@ -341,10 +400,14 @@ public class SessionInfo {
  public void Line(string line){
   if(String.IsNullOrEmpty(line))return;
   ReadFault(line,this);
-  if(line=="Launcher career=changed"||line=="Launcher career=unchanged"||line=="Launcher career=unknown")
+  if(line=="Launcher save_backup=created"||line=="Launcher save_backup=current"||line=="Launcher save_backup=empty"||
+     line=="Launcher save_backup=skipped"||line=="Launcher save_backup=failed")BackupState=line.Substring("Launcher save_backup=".Length);
+  if(line=="Launcher career=created"||line=="Launcher career=changed"||line=="Launcher career=unchanged"||line=="Launcher career=unknown")
    CareerStatus=line.Substring("Launcher career=".Length);
   if(line=="Launcher career_scale=60")CareerScale="60%";
   if(line=="Launcher career_scale=quality")CareerScale="66.7%";
+  if(capturedEngine==null&&(line=="Launcher engine=Faceoff 0.70.1"||line=="Launcher engine=Faceoff 0.60.1"||line=="Launcher engine=duy64 290"))
+   capturedEngine=line.Substring("Launcher engine=".Length);
   if(ProfileUsed==null&&ProfileRx.IsMatch(line))ProfileUsed=line.Substring("Launcher profile=".Length);
   if(line.IndexOf("000000000020d044",StringComparison.OrdinalIgnoreCase)>=0)seenLoadingSize=true;
   Match m;

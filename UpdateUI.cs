@@ -60,10 +60,10 @@ namespace Rink {
    startupUpdateHandled=true;
    string[] args=Environment.GetCommandLineArgs();
    if(args.Length==2&&args[1]=="--updated"){
-    Tell("PuckLabs aggiornato."+"    ·    "+ReleaseFeed.Current);return;
+    Tell("PuckLabs aggiornato."+"    ·    "+ReleaseFeed.Display);return;
    }
    if(args.Length==2&&args[1]=="--update-failed"){
-    Tell("Aggiornamento non riuscito. Riprova da Sistema.",true);return;
+    Tell("Aggiornamento non riuscito. Riprova dal pulsante in basso a sinistra.",true);return;
    }
    if(args.Length==1&&Get<CheckBox>("AutoUpdate").IsChecked==true)CheckUpdates(true);
   }
@@ -99,7 +99,7 @@ namespace Rink {
     var release=await Task.Run(()=>ReleaseFeed.Latest());
     if(ticket!=generation||(automatic&&preference!=updatePreferenceVersion)||!CanUpdate(automatic))return;
     if(release==null){
-     if(!automatic)Tell("PuckLabs è già aggiornato."+"    ·    "+ReleaseFeed.Current);
+     if(!automatic)Tell("PuckLabs è già aggiornato."+"    ·    "+ReleaseFeed.Display);
      return;
     }
     installing=true;
@@ -110,7 +110,7 @@ namespace Rink {
     await Task.Run(()=>Updater.Launch(release));
    }catch(Exception){
     if(UpdateWindowOpen()&&ticket==generation){
-     if(installing)Tell("Aggiornamento non avviato. Riprova da Sistema.",true);
+     if(installing)Tell("Aggiornamento non avviato. Riprova dal pulsante in basso a sinistra.",true);
      else if(!automatic&&!busy&&!running)Tell("Controllo non riuscito. Riprova più tardi.",true);
     }
     return;
@@ -122,7 +122,7 @@ namespace Rink {
       Get<StackPanel>("Menu").IsEnabled=true;
       Lock(false);
      }
-     B("UpdateCheck").IsEnabled=true;
+     B("UpdateCheck").IsEnabled=!busy;
     }
    }
    // The updater waits for this process to exit. Release the closing guard first.

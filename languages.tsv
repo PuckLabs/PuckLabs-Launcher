@@ -6,14 +6,14 @@ Benchmark	Benchmark	Benchmark
 Custom	Custom	Tuning
 Integrità	Integrity	Prüfung
 Sistema	System	System
-Comandi	Keys	Tasten
+Comandi	Controls	Steuerung
 Sessioni	Sessions	Sitzungen
 Streaming	Stream	Stream
 Diagnosi	Diagnostics	Diagnose
 IT ▾	EN ▾	DE ▾
 Lingua / Language / Sprache	Language / Sprache / Lingua	Sprache / Lingua / Language
 Profilo 1 ▾	Profile 1 ▾	Profil 1 ▾
-Scegli uno dei tre profili memorizzati su questo PC	Choose one of the three profiles saved on this PC.	Wähle eines der drei auf diesem PC gespeicherten Profile aus.
+Scegli uno dei tre profili del PC.	Choose one of the three profiles on this PC.	Wähle eines der drei Profile auf diesem PC.
 Salva	Save	Speichern
 PUCKLABS / INTEGRITÀ	PUCKLABS / INTEGRITY	PUCKLABS / PRÜFUNG
 Archivi di gioco	Game archives	Spielarchive
@@ -21,7 +21,7 @@ Importa PKG	Import PKG	PKG importieren
 Copia esito	Copy results	Ergebnis kopieren
 Confronta copia	Compare copy	Kopie vergleichen
 Verifica CAS	Check CAS	CAS prüfen
-Controllo mirato dei soli 62 intervalli noti. Nessun file verrà modificato.	Checks only the 62 known ranges. All files remain unchanged.	Prüft nur die 62 bekannten Bereiche. Alle Dateien bleiben unverändert.
+Controlla solo le 62 sezioni note degli archivi. I file restano invariati.	Check 62 sections of the archives without changing any files.	Prüft 62 Archivbereiche, ohne Dateien zu ändern.
 ARCHIVI LETTI	ARCHIVES READ	GELESENE ARCHIVE
 RISORSE CONFERMATE	VERIFIED ASSETS	BESTÄTIGTE RESSOURCEN
 DATI DA VERIFICARE	UNVERIFIED DATA	UNBESTÄTIGTE DATEN
@@ -37,7 +37,7 @@ Recupera ▾	Recover ▾	Wiederherstellen ▾
 BENCHMARK IN PARTITA	IN-GAME BENCHMARK	BENCHMARK IM SPIEL
 Obiettivo 60 FPS	60 FPS target	Zielwert 60 FPS
 Ricalibra	Recalibrate	Neu kalibrieren
-Riparti dalla qualità iniziale su questo PC. La prossima partita sarà misurata.	Reset to the initial quality setting for this PC. The next match will be measured.	Setzt die Qualität auf den Startwert für diesen PC zurück. Die nächste Partie wird gemessen.
+Torna al profilo consigliato e ripeti il test nella prossima partita.	Restore the recommended profile and test it in the next match.	Setzt das empfohlene Profil zurück und testet es im nächsten Spiel.
 Automatico	Automatic	Automatisch
 MEDIA IN AZIONE	GAMEPLAY AVERAGE	Ø IM SPIEL
 —	—	—
@@ -47,27 +47,27 @@ FOTOGRAMMI OLTRE 50 MS	FRAMES OVER 50 MS	FRAMES ÜBER 50 MS
 45	45	45
 30	30	30
 In attesa della prima partita	Waiting for the first match	Warte auf die erste Partie
-Un campione ogni 5 secondi di azione · Fino a 36 campioni · FPS interni	One sample per 5 seconds of play · Up to 36 samples · Internal FPS	Alle 5 Spielsekunden · Bis zu 36 Messwerte · Interne FPS
+FPS interni · Ogni barra copre circa 5 secondi sul ghiaccio	In-game FPS · Each bar covers about 5 seconds on the ice	Interne FPS · Jeder Balken zeigt etwa 5 Sekunden auf dem Eis
 ● 58 o più	● 58 or more	● Ab 58
 ● Sotto 58	● Below 58	● Unter 58
 Vedi impostazioni	View settings	Einstellungen
-CUSTOM / PROFILO GRAFICO	CUSTOM / GRAPHICS PROFILE	TUNING / GRAFIKPROFIL
+CUSTOM / GRAFICA	CUSTOM / GRAPHICS	CUSTOM / GRAFIK
 Regolazioni avanzate	Advanced settings	Erweiterte Einstellungen
 Dettaglio dell’immagine	Image detail	Bilddetails
 Ripristina filtri	Reset filters	Filter zurücksetzen
-Torna al livello Qualità, senza nitidezza aggiuntiva. Ripristina la preparazione e il recupero dei fotogrammi.	Restores Quality mode with no extra sharpening. Resets pipeline preparation and late frame handling.	Aktiviert den Qualitätsmodus ohne Nachschärfen. Setzt die Pipeline-Vorbereitung und den Umgang mit verspäteten Frames zurück.
+Ripristina Qualità, nitidezza a zero, replay e tempi di caricamento standard.	Restore Quality mode, zero sharpening, standard replays and default loading settings.	Stellt Qualität, Schärfe 0, normale Wiederholungen und die Standard-Ladeeinstellungen wieder her.
 Scala interna	Render scale	Renderskalierung
 Scala interna in percentuale	Internal render scale as a percentage	Interne Renderskalierung in Prozent
 Nitidezza RCAS	RCAS sharpening	RCAS-Schärfe
 Nitidezza in percentuale	Sharpening as a percentage	Schärfe in Prozent
-Confronta le linee del ghiaccio. Riduci il filtro se compaiono aloni.	Compare the lines on the ice. Reduce sharpening if you see halos.	Achte auf die Eislinien. Bei hellen Rändern reduziere die Schärfe.
+Se vedi aloni sulle linee del ghiaccio, riduci la nitidezza.	If you see halos around the lines on the ice, lower the sharpening.	Reduziere die Schärfe, falls die Linien auf dem Eis helle Ränder haben.
 Fluidità e caricamento	Smoothness and loading	Spielfluss und Ladezeiten
 Obiettivo e sincronizzazione	FPS target and sync	FPS-Ziel und Synchronisierung
 Fotogrammi in ritardo	Late frames	Verspätete Frames
-Faceoff può mostrare un fotogramma in ritardo appena pronto oppure attendere la cadenza normale.	Faceoff can display a late frame as soon as it’s ready or wait for the next scheduled frame.	Faceoff kann verspätete Frames sofort anzeigen oder bis zum nächsten regulären Bildwechsel warten.
+Se un fotogramma è in ritardo, puoi mostrarlo subito o aspettare il ciclo successivo dello schermo.	Show late frames as soon as they are ready or wait for the next screen refresh.	Verspätete Bilder sofort oder erst bei der nächsten Bildschirmaktualisierung anzeigen.
 Preparazione delle pipeline	Pipeline preparation	Pipeline-Vorbereitung
-Durata massima per preparare le pipeline in cache. Il caricamento può finire prima del limite.	Maximum time to prepare cached pipelines. Loading may finish sooner.	Maximale Vorbereitungszeit für zwischengespeicherte Pipelines. Das Laden kann früher enden.
-RENDERING STIMATO → USCITA	ESTIMATED RENDER SIZE → OUTPUT	RENDERAUFLÖSUNG (CA.) → AUSGABE
+Tempo massimo per preparare le pipeline già in cache all’avvio.	Maximum startup time spent preparing cached pipelines.	Maximale Vorbereitungszeit für gespeicherte Pipelines beim Start.
+RISOLUZIONE INTERNA STIMATA → USCITA	ESTIMATED INTERNAL RESOLUTION → OUTPUT	INTERNE AUFLÖSUNG (CA.) → AUSGABE
 Pixel interni rispetto all’uscita	Internal vs. output pixels	Interne Pixel je Ausgabepixel
 Confronto A/B	A/B comparison	A/B-Vergleich
 Azzera	Clear	Löschen
@@ -87,8 +87,9 @@ QHD	QHD	QHD
 3840 × 2160	3840 × 2160	3840 × 2160
 Immagine e fluidità	Image and performance	Bild und Leistung
 4K · 60 FPS FIFO	4K · 60 FPS FIFO	4K · 60 FPS FIFO
-FSR 2 Qualità, FIFO a 60 FPS e schermo intero. Con almeno 15 GB di VRAM applica RCAS al 15%. Se necessario, propone il desktop 4K temporaneo.	FSR 2 Quality, 60 FPS FIFO and full screen. Uses 15% RCAS with at least 15 GB of VRAM. Offers a temporary 4K desktop if needed.	FSR 2 Qualität, 60 FPS mit FIFO und Vollbild. Ab 15 GB VRAM wird RCAS auf 15 % gesetzt. Bei Bedarf wird ein temporärer 4K-Desktop angeboten.
+FSR 2 Qualità a schermo intero. Obiettivo 60 FPS con FIFO e nitidezza al 15%.	Full-screen FSR 2 Quality. Targets 60 FPS with FIFO and 15% sharpening.	FSR 2 Qualität im Vollbild. Ziel sind 60 FPS mit FIFO und 15 % Schärfe.
 Ripristina profilo	Reset profile	Profil zurücksetzen
+Ricarica il profilo e scarta le modifiche non salvate.	Reload the profile and discard unsaved changes.	Profil neu laden und ungespeicherte Änderungen verwerfen.
 Risoluzione	Resolution	Auflösung
 Upscaling	Upscaling	Upscaling
 Qualità di rendering	Rendering quality	Renderqualität
@@ -97,15 +98,14 @@ Generazione fotogrammi	Frame generation	Frame-Generierung
 Schermo	Display	Bildschirm
 ‹	‹	‹
 ›	›	›
-RENDERING STIMATO / USCITA	ESTIMATED RENDER SIZE / OUTPUT	RENDERAUFLÖSUNG (CA.) / AUSGABE
 Consiglio	Tip	Tipp
 Controlla il sistema	Check system	System prüfen
 CONFIGURAZIONE	SETUP	EINRICHTUNG
 Il tuo PC	Your PC	Dein PC
 Controlla aggiornamenti	Check for updates	Nach Updates suchen
-Cerca su GitHub e installa la nuova versione, se disponibile. PuckLabs si riavvierà.	Check GitHub and install a new version if available. PuckLabs will restart.	Auf GitHub nach Updates suchen und eine verfügbare neue Version installieren. PuckLabs startet dann neu.
+Se c’è un aggiornamento su GitHub, PuckLabs lo installa e si riavvia.	If an update is available on GitHub, PuckLabs installs it and restarts.	Ist ein Update auf GitHub verfügbar, installiert PuckLabs es und startet neu.
 Aggiorna automaticamente all’avvio	Update automatically at startup	Beim Start automatisch aktualisieren
-All’avvio PuckLabs scarica e installa gli aggiornamenti del launcher da GitHub e si riavvia.	At startup, PuckLabs downloads and installs launcher updates from GitHub and restarts.	Beim Start lädt PuckLabs verfügbare Launcher-Updates von GitHub herunter, installiert sie und startet neu.
+All’apertura, PuckLabs controlla GitHub e si riavvia se installa un aggiornamento.	PuckLabs checks GitHub at startup and restarts after installing an update.	PuckLabs sucht beim Start auf GitHub nach Updates und startet nach der Installation neu.
 Aggiornamenti automatici attivi.	Automatic updates are on.	Automatische Updates sind aktiviert.
 Aggiornamenti automatici disattivati.	Automatic updates are off.	Automatische Updates sind deaktiviert.
 Impossibile salvare la preferenza di aggiornamento.	Could not save your update preference.	Die Update-Einstellung konnte nicht gespeichert werden.
@@ -126,12 +126,12 @@ Componenti del profilo	Profile components	Profilkomponenten
 Verifica e prepara	Check and prepare	Prüfen und vorbereiten
 Visual C++	Visual C++	Visual C++
 Copia di gioco ▾	Game copy ▾	Spielkopie ▾
-Scegli fra la copia locale principale e la prova con salvataggi separati.	Choose the main local copy or the test copy with separate saves.	Wähle die lokale Hauptkopie oder die Testkopie mit eigenen Spielständen.
+Passa dalla copia principale a quella di prova. I salvataggi restano separati.	Switch between the main and test copies. Each uses separate saves.	Wechsle zwischen Haupt- und Testkopie. Die Spielstände bleiben getrennt.
 Integrità e recupero	Integrity and recovery	Prüfen und reparieren
-Controlla i CAS o crea copie corrette senza toccare gli originali.	Check CAS files or create repaired copies. The originals stay intact.	Prüft die CAS-Dateien oder erstellt reparierte Kopien. Die Originale bleiben unverändert.
+Controlla gli archivi CAS. Le riparazioni avvengono su una copia.	Check the CAS archives. Repairs are made on a copy.	Prüfe die CAS-Archive. Reparaturen erfolgen an einer Kopie.
 Cartella di gioco	Game folder	Spielordner
 Scarica da GitHub il motore e il lettore PKG se necessari	Download the engine and PKG reader from GitHub if needed	Engine und PKG-Leser bei Bedarf von GitHub laden
-Verifica SHA-256 prima dell’estrazione. Il download comprende l’archivio della release. Il launcher estrae solo i file previsti per questo profilo. Gioco e driver restano separati.	The launcher checks the SHA-256 hash before extraction. It downloads the release archive and extracts only the files for this profile. Game files and drivers are separate.	Der Launcher lädt das Release-Archiv, prüft vor dem Entpacken den SHA-256-Hash und entpackt nur die Dateien für dieses Profil. Spiel und Treiber bleiben getrennt.
+PuckLabs verifica l’impronta SHA-256 ed estrae solo i componenti del profilo. Installa gioco e driver a parte.	PuckLabs checks the package’s SHA-256 hash and extracts only the components your profile needs. Install the game and drivers separately.	PuckLabs prüft den SHA-256-Wert des Pakets und entpackt nur die benötigten Komponenten. Installiere Spiel und Treiber separat.
 TASTIERA	KEYBOARD	TASTATUR
 Gioca senza controller	Play without a controller	Ohne Controller spielen
 W A S D	W A S D	W A S D
@@ -151,8 +151,8 @@ L1 e R1	L1 and R1	L1 und R1
 Invio	Enter	Eingabe
 Opzioni e pausa	Options and pause	Optionen und Pause
 Comandi predefiniti di Faceoff	Default Faceoff controls	Faceoff-Standardbelegung
-Per il gioco completo servono anche levetta destra e grilletti. Le combinazioni qui sopra coprono i comandi base di Faceoff. Le assegnazioni di duy64 possono differire. Il controller virtuale di collaudo rimane separato dalla partita normale.	The controls above cover the basics in Faceoff. Full control also requires the right stick and triggers. Key bindings in duy64 may differ. The virtual test controller stays separate from regular play.	Die Tasten oben decken die Grundfunktionen in Faceoff ab. Für alle Aktionen brauchst du auch den rechten Stick und die Trigger. Die Belegung in duy64 kann abweichen. Der virtuelle Testcontroller bleibt vom normalen Spiel getrennt.
-Per Moonlight, collega il controller al dispositivo client prima di aprire il gioco. Il limite di frame scelto nel launcher riguarda il gioco sul PC. La frequenza e il bitrate dello streaming si impostano nel client.	For Moonlight, connect your controller to the client device before starting the game. The launcher’s FPS limit applies to the game on the PC. Set the stream’s frame rate and bitrate in the client.	Verbinde den Controller vor dem Spielstart mit dem Moonlight-Clientgerät. Das FPS-Limit im Launcher gilt für das Spiel auf dem PC. Bildrate und Bitrate des Streams stellst du im Client ein.
+La tastiera copre i comandi di base. Per usare anche la levetta destra e i grilletti, collega un controller. In duy64 i tasti possono cambiare.	The keyboard covers the basics. Connect a controller for the right stick and triggers. Key bindings may differ in duy64.	Die Tastatur bietet die Grundfunktionen. Für den rechten Stick und die Trigger brauchst du einen Controller. Die Tasten in duy64 können abweichen.
+Se usi Moonlight, collega il controller al dispositivo su cui giochi prima di avviare NHL. Imposta gli FPS dello streaming e il bitrate in Moonlight.	If you use Moonlight, connect your controller to the streaming device before starting NHL. Set the stream’s frame rate and bitrate in Moonlight.	Verbinde den Controller vor dem Spielstart mit dem Gerät, auf dem du Moonlight nutzt. Stelle Bildrate und Bitrate des Streams in Moonlight ein.
 Diagnosi della partita	Game diagnostics	Spieldiagnose
 Aggiorna	Refresh	Aktualisieren
 Test 1080p	Test 1080p	1080p testen
@@ -166,11 +166,11 @@ Cache e pipeline grafiche	Graphics cache and pipelines	Grafikcache und Pipelines
 APOLLO / MOONLIGHT	APOLLO / MOONLIGHT	APOLLO / MOONLIGHT
 Dal PC allo schermo remoto	From PC to remote display	Vom PC zum Zielbildschirm
 Aggiorna dati	Refresh data	Daten aktualisieren
-I fotogrammi ricevuti, gli scarti di rete e la latenza si misurano nelle statistiche di Moonlight.	Moonlight’s statistics show received frames, frames lost over the network and latency.	Die Moonlight-Statistik zeigt empfangene Frames, Bildverluste im Netzwerk und die Latenz.
+Apri le statistiche di Moonlight per vedere FPS ricevuti, fotogrammi persi e latenza.	Open Moonlight’s statistics to see received FPS, dropped frames and latency.	Die Moonlight-Statistik zeigt empfangene FPS, verlorene Bilder und Latenz.
 Come ottenere il 4K a 60 FPS	How to get 4K at 60 FPS	So erreichst du 4K mit 60 FPS
-1 Prima della connessione, scegli 3840 × 2160 e 60 FPS su Moonlight. Regola il bitrate in base alla rete.	1 Before connecting, select 3840 × 2160 and 60 FPS in Moonlight. Adjust the bitrate to suit your network.	1 Wähle vor dem Verbinden in Moonlight 3840 × 2160 und 60 FPS. Passe die Bitrate an dein Netzwerk an.
-2 Usa il display virtuale di Apollo. Se il client richiede 1080p o 30 FPS, il profilo grafico non può aumentare quel limite.	2 Use Apollo’s virtual display. If the client requests 1080p or 30 FPS, the graphics profile can’t raise that limit.	2 Nutze den virtuellen Bildschirm von Apollo. Fordert der Client 1080p oder 30 FPS an, bleibt dieses Limit auch mit einem höheren Grafikprofil bestehen.
-3 Seleziona 4K UHD e schermo intero. Dopo la partita, in Sessioni verifica che l’immagine sia 3840 × 2160.	3 Select 4K UHD and full screen. After the game, check Sessions to confirm the image is 3840 × 2160.	3 Wähle 4K UHD und Vollbild. Prüfe nach dem Spiel unter „Sitzungen“, ob das Bild 3840 × 2160 Pixel hat.
+1 Prima di connetterti scegli 3840 × 2160 a 60 FPS in Moonlight. Adatta il bitrate alla rete.	1 Before connecting, set Moonlight to 3840 × 2160 at 60 FPS. Adjust the bitrate for your network.	1 Wähle vor der Verbindung in Moonlight 3840 × 2160 bei 60 FPS. Passe die Bitrate an dein Netzwerk an.
+2 Attiva lo schermo virtuale di Apollo. La risoluzione e gli FPS dello streaming dipendono da Moonlight.	2 Enable Apollo’s virtual display. Moonlight sets the stream resolution and frame rate.	2 Aktiviere den virtuellen Bildschirm von Apollo. Moonlight legt Auflösung und Bildrate des Streams fest.
+3 In Grafica scegli 4K UHD e schermo intero. A fine partita verifica la risoluzione in Sessioni.	3 Under Graphics, select 4K UHD and full screen. After the match, check the resolution in Sessions.	3 Wähle unter Grafik 4K UHD und Vollbild. Prüfe nach dem Spiel die Auflösung in Sitzungen.
 Imposta 4K e 60 FPS	Set 4K at 60 FPS	4K mit 60 FPS
 Adatta al display	Fit to display	An Bildschirm anpassen
 Rileva di nuovo lo schermo e la GPU. Usa il profilo più adatto all’area 16:9, fino al 4K. Il formato di Moonlight resta invariato.	Checks the display and GPU again. Selects the best profile for the 16:9 area, up to 4K. Moonlight’s settings stay unchanged.	Erkennt Bildschirm und GPU erneut und wählt das passende Profil für die 16:9-Fläche bis 4K. Das Moonlight-Format bleibt unverändert.
@@ -184,11 +184,11 @@ Ultima sessione ▾	Last session ▾	Letzte Sitzung ▾
 0	0	0
 Nessun campione disponibile	No samples available	Keine Messwerte verfügbar
 Salvataggi del profilo	Profile saves	Spielstände im Profil
-Faceoff e duy64 hanno salvataggi separati. Azione mostra il gioco sul ghiaccio. Scegli Tutto per includere menu, panchina e replay.	Faceoff and duy64 use separate saves. Gameplay shows time on the ice. Choose All to include menus, bench time and replays.	Faceoff und duy64 speichern getrennt. Spiel zeigt die Zeit auf dem Eis. Alle umfasst auch Menüs, Bank und Wiederholungen.
+Faceoff e duy64 usano salvataggi separati. Per vedere menu, panchina e replay nel grafico, scegli Tutto.	Faceoff and duy64 use separate saves. Select All to include menus, bench time and replays.	Faceoff und duy64 nutzen getrennte Spielstände. Mit Alle siehst du auch Menüs, Bank und Wiederholungen.
 Apri cartella sessioni	Open sessions folder	Sitzungsordner öffnen
 Apri salvataggi	Open saves	Spielstände öffnen
-Crea copia dei salvataggi	Back up saves	Spielstände sichern
-▶ Gioca	▶ Play	▶ Spielen
+Crea copia	Create backup	Sicherung erstellen
+Gioca	Play	Spielen
 Preparazione…	Preparing…	Vorbereitung läuft…
 PUCKLABS / IMPORTAZIONE PKG	PUCKLABS / PKG IMPORT	PUCKLABS / PKG-IMPORT
 Controllo del pacchetto	Checking package	Paket wird geprüft
@@ -288,18 +288,18 @@ non supportato	unsupported	nicht unterstützt
 rilevamento…	detecting…	Erkennung läuft…
 stato non disponibile	status unavailable	Status unbekannt
 FIFO e AFMF	FIFO and AFMF	FIFO und AFMF
-Stai usando FIFO a 60 FPS. Per provare AFMF imposta 60 FPS standard e verifica l’indicatore in Adrenalin. Lo stato globale del driver non conferma l’attivazione in partita.	FIFO is active at 60 FPS. To try AFMF, select standard 60 FPS and check the Adrenalin indicator. A global setting alone cannot confirm AFMF in game.	FIFO mit 60 FPS ist aktiv. Wähle zum Testen von AFMF normale 60 FPS und prüfe die Anzeige in Adrenalin. Der globale Status bestätigt AFMF im Spiel nicht.
-. Per NHL scegli schermo intero e VSync disattivato. In Adrenalin controlla il profilo di kyty_emulator.exe. Lo stato globale non garantisce frame generati in partita.	. For NHL, use full screen and disable VSync. Check the kyty_emulator.exe profile in Adrenalin. Global status alone cannot confirm in-game frame generation.	. Wähle für NHL Vollbild ohne VSync. Prüfe in Adrenalin das Profil für kyty_emulator.exe. Der globale Status bestätigt keine Zwischenbilder im Spiel.
-Richiede DLSS e una RTX 40 o 50. Per 3× e 4× serve la serie 50. Richiede la pianificazione GPU con accelerazione hardware (HAGS). Il driver decide quali modalità sono utilizzabili.	Requires DLSS, an RTX 40 or 50 and hardware-accelerated GPU scheduling (HAGS). 3× and 4× require an RTX 50. The driver determines available modes.	Erfordert DLSS, eine RTX 40 oder 50 und hardwarebeschleunigte GPU-Planung (HAGS). 3× und 4× benötigen eine RTX 50. Der Treiber bestimmt die verfügbaren Modi.
-Il filtro agisce sull’immagine finale, quando il percorso di presentazione lo supporta. Parti da 10–20%. Un valore alto può creare aloni sulle linee della pista.	Sharpens the final image on supported output paths. Start at 10–20%. High settings can cause halos around rink markings.	Schärft das fertige Bild bei unterstützter Ausgabe. Beginne mit 10–20 %. Hohe Werte können Säume an den Eislinien erzeugen.
+Per provare AFMF, scegli 60 FPS senza FIFO e verifica l’indicatore in Adrenalin durante la partita.	For AFMF, choose 60 FPS without FIFO and check the Adrenalin indicator during play.	Für AFMF 60 FPS ohne FIFO wählen und die Anzeige beim Spielen in Adrenalin prüfen.
+. Usa schermo intero senza VSync. Verifica AFMF nel profilo di kyty_emulator.exe in Adrenalin.	. Use fullscreen with VSync off. Check AFMF in the kyty_emulator.exe profile in Adrenalin.	. Vollbild ohne VSync verwenden. AFMF in Adrenalin im Profil für kyty_emulator.exe prüfen.
+Servono DLSS, una RTX 40 o 50 e la pianificazione GPU di Windows (HAGS). Le modalità 3× e 4× richiedono una RTX 50.	Requires DLSS, an RTX 40 or 50 and Windows GPU scheduling (HAGS). 3× and 4× require an RTX 50.	Erfordert DLSS, eine RTX 40 oder 50 und Windows-GPU-Planung (HAGS). 3× und 4× erfordern eine RTX 50.
+Parti dal 10%. Se vedi aloni sulle linee della pista, riduci la nitidezza. Il filtro richiede un’uscita compatibile.	Start at 10%. Reduce sharpening if you see halos along the rink markings. Requires a compatible output mode.	Starte bei 10 %. Reduziere bei hellen Rändern an den Eislinien die Schärfe. Erfordert eine kompatible Ausgabe.
 Sincronizzazione FIFO	FIFO sync	FIFO-Synchronisierung
-I fotogrammi attendono il ciclo del display. La latenza dei comandi può cambiare. Per disattivare FIFO scegli 60 FPS in Obiettivo in partita.	Frames wait for the display refresh. Input latency may change. To turn FIFO off, choose 60 FPS under Gameplay target.	Bilder warten auf die Bildschirmaktualisierung. Die Eingabelatenz kann sich ändern. Wähle 60 FPS als Spielziel, um FIFO auszuschalten.
+FIFO sincronizza i fotogrammi con lo schermo. Se i comandi rispondono in ritardo, prova 60 FPS senza FIFO.	FIFO synchronizes frames with the display. If controls feel delayed, try 60 FPS without FIFO.	FIFO synchronisiert Bilder mit dem Bildschirm. Bei verzögerter Eingabe 60 FPS ohne FIFO testen.
 Ritmo dei fotogrammi	Frame pacing	Bildabstände
-Inizia con 60 FPS. Le opzioni 120 e 144 chiedono una frequenza più alta all’emulatore e possono rendere il ritmo meno uniforme. Il menu può restare a 30 FPS.	Start at 60 FPS. Asking the emulator for 120 or 144 FPS can make frame timing less consistent. Menus may stay at 30 FPS.	Beginne mit 60 FPS. Bei 120 oder 144 FPS kann der Emulator Bilder ungleichmäßig ausgeben. Menüs können bei 30 FPS bleiben.
+Per una cadenza regolare parti da 60 FPS. I menu possono restare a 30 FPS anche con un obiettivo più alto.	Start at 60 FPS for consistent pacing. Menus can stay at 30 FPS even with a higher target.	Starte mit 60 FPS für gleichmäßige Bildzeiten. Menüs können auch bei höherem Ziel bei 30 FPS bleiben.
 Desktop 4K temporaneo	Temporary 4K desktop	Temporärer 4K-Desktop
 Durante la partita Windows passa a 3840 × 2160 conservando gli Hz attuali. Alla chiusura il launcher ripristina lo schermo. Il client Moonlight mantiene la sua risoluzione.	Windows switches to 3840 × 2160 at the current refresh rate while you play. The launcher restores the display when you exit. Moonlight keeps its resolution.	Windows wechselt im Spiel bei gleicher Frequenz zu 3840 × 2160. Danach stellt der Launcher den Bildschirm zurück. Moonlight behält seine Auflösung.
 Dimensioni della finestra	Window size	Fenstergröße
-Intero segue il display. Finestra si adatta al desktop. Finestra 1:1 mantiene la dimensione richiesta e può uscire dai bordi dello schermo. Premi F11 per tornare a schermo intero.	Full screen follows the display. Windowed fits the desktop. A 1:1 window keeps the requested size and may extend off screen. Press F11 to return to full screen.	Vollbild richtet sich nach dem Bildschirm. Fenster passen sich dem Desktop an. Ein 1:1-Fenster kann über den Rand hinausragen. F11 wechselt zurück ins Vollbild.
+Finestra si adatta al desktop. In modalità 1:1 i bordi possono uscire dallo schermo. F11 passa a schermo intero.	Windowed mode fits the desktop. In 1:1 mode the edges may be off-screen. Press F11 for fullscreen.	Der Fenstermodus passt zum Desktop. Bei 1:1 können Ränder außerhalb liegen. F11 wechselt zum Vollbild.
 FSR 4 · Sperimentale	FSR 4 · Experimental	FSR 4 · Experimentell
 Usa il motore duy64 e le sue librerie AMD. Il driver sceglie la versione disponibile. Verifica l’attivazione nel log. Con questa build cambia anche la cartella dei salvataggi.	Uses duy64 and its AMD libraries. The driver selects the available version. Check the log for activation. This build uses its own save folder.	Verwendet duy64 und dessen AMD-Bibliotheken. Der Treiber wählt die Version. Prüfe die Aktivierung im Protokoll. Diese Version hat eigene Spielstände.
 Scelta dell’upscaler	Choose an upscaler	Upscaler wählen
@@ -320,7 +320,7 @@ Dettaglio sul ghiaccio	On-ice detail	Details auf dem Eis
 Il profilo usa	Profile uses	Profil nutzt
 p interni. Per ridurre i cali prova Fluidità. La prima visita a un’arena può avere pause mentre si preparano gli shader.	p internally. Try Smoothness to reduce drops. Shaders may cause stutters the first time you enter an arena.	p intern. Teste Flüssig bei Einbrüchen. Beim ersten Arenabesuch kann die Shader-Vorbereitung kurz ruckeln.
 Qualità o prestazioni	Quality or performance	Qualität oder Leistung
-La modalità Qualità conserva più dettaglio sulle maglie. Se il tempo dei fotogrammi è irregolare passa a Bilanciata. Confronta la stessa arena dopo il primo caricamento.	Quality preserves more jersey detail. If frame timing is uneven, switch to Balanced. Compare the same arena after the first load.	Qualität erhält mehr Trikotdetails. Bei unruhigem Bild wähle Ausgewogen. Vergleiche dieselbe Arena nach dem ersten Laden.
+Qualità mantiene i dettagli delle maglie. Se il gioco scatta, prova Bilanciata nella stessa arena dopo il primo caricamento.	Quality preserves jersey detail. If the game stutters, try Balanced in the same arena after the first load.	Qualität erhält Trikotdetails. Bei Rucklern nach dem ersten Laden in derselben Arena Ausgewogen testen.
 100% · Nativo	100% · Native	100 % · Nativ
 Qualità · 67%	Quality · 67%	Qualität · 67 %
 Bilanciata · 59%	Balanced · 59%	Ausgewogen · 59 %
@@ -353,7 +353,7 @@ Seleziona la tua cartella	Select your folder	Ordner wählen
 Principale ▾	Main ▾	Hauptkopie ▾
 Copie locali ▾	Local copies ▾	Lokale Kopien ▾
 Prova CAS 06 + 35 · Tre risorse recuperate e cinque intestazioni ricostruite. Dati incompleti e salvataggi separati.	CAS 06 + 35 test · Three assets recovered and five headers rebuilt. Incomplete data and separate saves.	CAS 06 + 35 · Drei Ressourcen wiederhergestellt, fünf Header rekonstruiert. Daten unvollständig, eigene Spielstände.
-PPSA34063 · 01.003.001 · Installazione locale. Verifica gli archivi nella scheda Integrità.	PPSA34063 · 01.003.001 · Local installation. Check the archives under Integrity.	PPSA34063 · 01.003.001 · Lokale Installation. Archive unter Integrität prüfen.
+PPSA34063 · 01.003.001 · Installazione locale. Verifica gli archivi nella scheda Integrità.	PPSA34063 · 01.003.001 · Local installation. Check the archives under Integrity.	PPSA34063 · 01.003.001 · Lokale Installation. Archive unter Prüfung prüfen.
 PPSA34063 · 01.003.001 · File di avvio presenti. Verifica parziale degli archivi.	PPSA34063 · 01.003.001 · Startup files present. Partial archive check.	PPSA34063 · 01.003.001 · Startdateien vorhanden. Archive teilweise geprüft.
 Scegli o trascina la cartella, eboot.bin o il PKG principale in chiaro.	Select or drop the folder, eboot.bin or the unencrypted main PKG.	Ordner, eboot.bin oder unverschlüsseltes Haupt-PKG wählen oder hierher ziehen.
 / Uscita richiesta	/ Requested output	/ Gewünschte Ausgabe
@@ -367,7 +367,7 @@ Memoria di sistema ridotta	Low system memory	Wenig Arbeitsspeicher
 Profilo impegnativo per la memoria video	High VRAM usage expected	Profil benötigt viel Grafikspeicher
 Profilo sperimentale · Salvataggi separati	Experimental profile · Separate saves	Experimentelles Profil · Eigene Spielstände
 Prova CAS 06 + 35 · Salvataggi separati	CAS 06 + 35 test · Separate saves	CAS 06 + 35 · Eigene Spielstände
-Archivi da verificare · Vedi Integrità	Archives need checking · See Integrity	Archive prüfen · Siehe Integrität
+Archivi da verificare · Vedi Integrità	Archives need checking · See Integrity	Archive prüfen · Siehe Prüfung
 Controllo mirato completato	Targeted check complete	Gezielte Prüfung abgeschlossen
 Pronto per l’avvio · Archivi da verificare	Ready to launch · Check archives	Startbereit · Archive prüfen
 Adrenalin non trovato. Controlla il driver AMD.	Adrenalin not found. Check the AMD driver.	Adrenalin fehlt. Prüfe den AMD-Treiber.
@@ -438,14 +438,14 @@ Attendi il completamento dell’operazione.	Wait for the operation to finish.	Wa
 Chiudere senza salvare le modifiche al profilo?	Close without saving profile changes?	Profiländerungen verwerfen und schließen?
 Aggiorna A	Update A	A aktualisieren
 Ora	Now	Aktuell
-Nessuna configurazione di confronto	No comparison profile	Kein Vergleichsprofil
-Memorizza A, cambia i valori e scambia A e B. Solo la configurazione attiva viene salvata con Salva.	Save A, change the settings, then swap A and B. Save only keeps the active profile.	A merken, Werte ändern und A und B tauschen. „Speichern“ sichert nur das aktive Profil.
+Nessun confronto attivo	No comparison yet	Kein Vergleich aktiv
+Premi «Memorizza A», cambia i valori e usa «Scambia A / B». Puoi salvare solo il profilo attivo.	Select Store A, change the settings, then use Swap A / B to compare. Save keeps only the active version.	Wähle A merken, ändere die Werte und vergleiche mit A / B tauschen. Speichern behält nur die aktive Variante.
 ritardi	delays	Verzögerungen
 schermo	display	Bildschirm
 generazione	generation	Generierung
 Pixel interni rispetto a	Internal pixels compared with	Interne Pixel im Vergleich zu
 Altre differenze	Other differences	Weitere Unterschiede
-Il confronto resta in memoria fino alla chiusura.	Comparison data stays in memory until you close the launcher.	Der Vergleich bleibt bis zum Schließen im Speicher.
+Il confronto si azzera quando chiudi PuckLabs.	The comparison resets when you close PuckLabs.	Beim Schließen von PuckLabs endet der Vergleich.
 Recupero differito	Deferred recovery	Verzögerte Wiederherstellung
 Recupero standard	Standard recovery	Standardwiederherstellung
 · Custom	· Custom	· Eigene Werte
@@ -453,29 +453,29 @@ Recupero standard	Standard recovery	Standardwiederherstellung
 · Qualità	· Quality	· Qualität
 · Bilanciata	· Balanced	· Ausgewogen
 · Prestazioni	· Performance	· Leistung
-Tempo obiettivo per fotogramma	Target frame time	Zielzeit pro Frame
-Desktop 4K solo in partita. Il client Moonlight mantiene la risoluzione richiesta.	4K desktop only during play. Moonlight keeps the requested resolution.	4K-Desktop nur im Spiel. Moonlight behält die angeforderte Auflösung bei.
-Schermo attuale limitato a	Current display limited to	Aktueller Bildschirm begrenzt auf
-. Controlla la modalità Schermo.	. Check the Display setting.	. Prüfe den Bildschirmmodus.
-Valori teorici. Verifica gli FPS misurati in Diagnosi.	Estimates only. Check actual FPS in Diagnostics.	Schätzwerte. Tatsächliche FPS findest du unter „Diagnose“.
+Obiettivo per fotogramma	Target frame time	Zielzeit pro Bild
+Desktop in 4K durante la partita. La risoluzione di Moonlight resta invariata.	The desktop switches to 4K during play. Moonlight keeps its current resolution.	Der Desktop wechselt nur im Spiel zu 4K. Die Moonlight-Auflösung bleibt gleich.
+Il desktop mostra al massimo	The desktop can display up to	Der Desktop zeigt maximal
+. Controlla la voce Schermo.	. Check the Display setting.	. Prüfe die Einstellung Bildschirm.
+Per vedere gli FPS della partita apri Diagnosi.	Open Diagnostics to see the in-game frame rate.	Die FPS im Spiel findest du unter Diagnose.
 Custom ·	Custom ·	Eigene Werte ·
 Qualità	Quality	Qualität
 Bilanciata	Balanced	Ausgewogen
 Prestazioni	Performance	Leistung
 Modifiche non salvate	Unsaved changes	Ungespeicherte Änderungen
-Per regolare la scala scegli un upscaler, per esempio FSR 2.	To adjust the scale, choose an upscaler such as FSR 2.	Wähle zum Skalieren einen Upscaler wie FSR 2.
-Per FSR 4 scegli uno dei tre livelli in Grafica.	For FSR 4, choose one of the three levels in Graphics.	Wähle für FSR 4 eine der drei Stufen unter „Grafik“.
-50–66,7% dell’uscita 4K. Il motore arriva a 2560 × 1440 interni.	50–66.7% of 4K output. The engine supports up to 2560 × 1440 internally.	50–66,7 % der 4K-Ausgabe. Die Engine unterstützt intern bis zu 2560 × 1440.
-50–100% dell’uscita. Una scala più alta aumenta i pixel da calcolare.	50–100% of output. Higher scales require more pixels to render.	50–100 % der Ausgabe. Bei höherer Skalierung sind mehr Pixel zu berechnen.
+Per cambiare la scala, attiva un upscaler come FSR 2.	Enable an upscaler such as FSR 2 to adjust the scale.	Aktiviere einen Upscaler wie FSR 2, um die Skalierung zu ändern.
+Con FSR 4 scegli la qualità in Grafica.	For FSR 4, choose a quality level in Graphics.	Wähle die Qualität für FSR 4 unter Grafik.
+In 4K la scala va dal 50 al 66,7%, fino a 2560 × 1440 interni.	At 4K, adjust the scale from 50% to 66.7%, up to 2560 × 1440 internally.	In 4K sind 50 bis 66,7 % möglich, intern bis zu 2560 × 1440.
+Dal 50 al 100%. Più dettaglio richiede più lavoro alla GPU.	From 50% to 100%. A higher scale increases detail and GPU load.	Von 50 bis 100 %. Höhere Werte erhöhen Details und GPU-Last.
 Default duy64	duy64 default	duy64-Standard
 Fino a	Up to	Bis zu
 secondi ▾	seconds ▾	Sekunden ▾
 Attendi il ciclo ▾	Wait for cycle ▾	Zyklus abwarten ▾
 Appena pronti ▾	As soon as ready ▾	Sobald bereit ▾
-La build sperimentale usa la preparazione standard.	The experimental build uses standard preparation.	Die experimentelle Version nutzt die Standardvorbereitung.
-Il recupero differito è sperimentale. Controlla le pause nella stessa arena.	Deferred recovery is experimental. Check for pauses in the same arena.	Die verzögerte Wiederherstellung ist experimentell. Prüfe auf Aussetzer in derselben Arena.
-Una preparazione più breve può spostare alcune pause in partita.	Shorter preparation may shift some pauses into gameplay.	Kürzere Vorbereitung kann zu Aussetzern im Spiel führen.
-La preparazione finisce appena la cache è pronta. Il limite è di 60 secondi.	Preparation ends as soon as the cache is ready, after 60 seconds at most.	Die Vorbereitung endet, sobald der Cache bereit ist, spätestens nach 60 Sekunden.
+duy64 usa i tempi di preparazione predefiniti.	duy64 uses its default preparation times.	duy64 verwendet die voreingestellten Vorbereitungszeiten.
+«Attendi il ciclo» è sperimentale. Se il gioco rallenta, scegli «Appena pronti».	“Wait for cycle” is experimental. If the game slows down, select “As soon as ready”.	„Zyklus abwarten“ ist experimentell. Bei Rucklern wähle „Sobald bereit“.
+Se il gioco scatta all’ingresso sul ghiaccio, prova 60 secondi.	If the game stutters when players take the ice, try 60 seconds.	Ruckelt das Spiel beim Einlauf, teste 60 Sekunden.
+La preparazione termina appena la cache è pronta, entro 60 secondi.	If the cache is ready in under 60 seconds, the game continues right away.	Ist der Cache vor Ablauf der 60 Sekunden bereit, geht es sofort weiter.
 15 secondi	15 seconds	15 Sekunden
 30 secondi	30 seconds	30 Sekunden
 60 secondi · Standard	60 seconds · Default	60 Sekunden · Standard
@@ -493,51 +493,51 @@ byte nelle aree sospette	bytes in suspect regions	Byte in auffälligen Bereichen
 · Lettura incompleta	· Incomplete read	· Unvollständig gelesen
 byte	bytes	Byte
 · Copia esito per i dettagli	· Copy results for details	· Für Details Ergebnis kopieren
-Applicare il profilo automatico al posto delle modifiche grafiche non salvate?	Replace unsaved graphics changes with the automatic profile?	Ungespeicherte Grafikänderungen durch das automatische Profil ersetzen?
-Il benchmark usa Faceoff 0.60.1 con salvataggi separati da duy64. Passare a Faceoff?	The benchmark uses Faceoff 0.60.1 with separate saves from duy64. Switch to Faceoff?	Der Benchmark nutzt Faceoff 0.60.1 mit eigenen, von duy64 getrennten Spielständen. Zu Faceoff wechseln?
-Benchmark attivo dal prossimo avvio · Gioca una partita	Benchmark starts next launch · Play a match	Benchmark ab nächstem Start · Spiele eine Partie
-Modalità manuale · Nessuna modifica automatica	Manual mode · No automatic changes	Manueller Modus · Keine automatischen Änderungen
-Cali ripetuti. Ho ridotto il carico per il prossimo avvio. Il nuovo profilo verrà misurato in partita.	Repeated drops. Load reduced for the next launch. The new profile will be measured in play.	Wiederholte Einbrüche. Beim nächsten Start sinkt die Last. Das neue Profil wird im Spiel gemessen.
-Due sessioni stabili. Al prossimo avvio provo un livello di qualità superiore.	Two stable sessions. A higher quality level will be tested next launch.	Zwei stabile Sitzungen. Beim nächsten Start wird eine höhere Qualität getestet.
-Il profilo minimo fatica a raggiungere 60 FPS. Controlla la scheda Diagnosi e chiudi le altre applicazioni pesanti.	Even the lowest profile struggles to reach 60 FPS. Check Diagnostics and close other demanding apps.	Selbst das niedrigste Profil erreicht kaum 60 FPS. Prüfe die Diagnose und schließe andere rechenintensive Apps.
-Cali sporadici. Mantengo il profilo per un’altra misurazione.	Occasional drops. Keeping the profile for another measurement.	Gelegentliche Einbrüche. Das Profil bleibt für eine weitere Messung aktiv.
-Primo test stabile. Con altri 90 secondi stabili nella prossima partita potrò aumentare la qualità.	First test stable. Another 90 stable seconds next match will allow a quality increase.	Erster Test stabil. Nach weiteren 90 stabilen Sekunden in der nächsten Partie kann die Qualität steigen.
-Mantengo il profilo. Gli scatti isolati non fanno scendere la qualità.	Keeping the profile. Isolated stutters won't reduce quality.	Profil bleibt aktiv. Einzelne Ruckler senken die Qualität nicht.
+Scartare le modifiche non salvate e passare al profilo automatico?	Discard unsaved changes and switch to the automatic profile?	Ungespeicherte Änderungen verwerfen und zum automatischen Profil wechseln?
+Il benchmark usa Faceoff 0.70.1 con salvataggi separati da duy64. Passare a Faceoff?	The benchmark uses Faceoff 0.70.1 with separate saves from duy64. Switch to Faceoff?	Der Benchmark nutzt Faceoff 0.70.1 mit eigenen, von duy64 getrennten Spielständen. Zu Faceoff wechseln?
+Il benchmark partirà con la prossima partita.	The benchmark will start with your next match.	Der Benchmark startet mit dem nächsten Spiel.
+Modalità manuale attiva	Manual mode on	Manueller Modus aktiv
+Gli FPS sono calati più volte. La prossima partita userà un profilo più leggero.	FPS dropped several times. The next match will use a lighter profile.	Die FPS sind mehrfach gefallen. Beim nächsten Spiel sinkt die Grafiklast.
+Due sessioni stabili. La qualità salirà di un livello al prossimo avvio.	Two stable sessions. Quality will increase by one level next launch.	Zwei stabile Sitzungen. Beim nächsten Start steigt die Qualität um eine Stufe.
+Anche al minimo gli FPS calano. Controlla Diagnosi e chiudi le altre app pesanti.	FPS still drop at the lowest setting. Check Diagnostics and close demanding apps.	Die FPS sinken selbst auf niedrigster Stufe. Prüfe die Diagnose und schließe aufwendige Apps.
+Cali occasionali. Il profilo resta invariato.	Occasional dips. Profile unchanged.	Vereinzelte Einbrüche. Das Profil bleibt gleich.
+Primo test stabile. Per aumentare la qualità serve una seconda prova stabile di almeno 90 secondi.	First test stable. Higher quality requires another 90 stable seconds next match.	Erster Test stabil. Für mehr Qualität sind im nächsten Spiel weitere 90 stabile Sekunden nötig.
+Qualità invariata. Un singolo scatto non basta per abbassarla.	Quality unchanged. A single stutter won’t lower it.	Qualität unverändert. Ein einzelner Ruckler senkt sie nicht.
 Gioca normalmente. Dopo circa 15 s di riscaldamento misuro almeno 60 s sul ghiaccio. Escludo i menu e i replay riconosciuti. Regolo la qualità al prossimo avvio.	Play as usual. After about 15 s of warm-up, the benchmark measures at least 60 s on the ice. Detected menus and replays are excluded. Quality adjusts next launch.	Spiele wie gewohnt. Nach etwa 15 s Aufwärmzeit misst der Benchmark mindestens 60 s auf dem Eis. Erkannte Menüs und Wiederholungen zählen nicht. Die Qualität wird beim nächsten Start angepasst.
-PROFILO GRAFICO / BENCHMARK AUTO 60 FPS	GRAPHICS PROFILE / AUTO 60 FPS BENCHMARK	GRAFIKPROFIL / AUTO-BENCHMARK 60 FPS
-PROFILO GRAFICO / MANUALE	GRAPHICS PROFILE / MANUAL	GRAFIKPROFIL / MANUELL
+AUTOMATICO · OBIETTIVO 60 FPS	AUTO · 60 FPS TARGET	AUTOMATISCH · ZIEL 60 FPS
+PROFILO MANUALE	MANUAL PROFILE	MANUELLES PROFIL
 Passa a manuale	Switch to manual	Manuell einstellen
 Riprendi automatico	Resume auto mode	Automatik fortsetzen
 Attiva automatico	Enable auto mode	Automatik aktivieren
-IN PARTITA / MISURAZIONE	IN GAME / MEASURING	IM SPIEL / MESSUNG
-AUTOMATICO / PROSSIMO AVVIO	AUTOMATIC / NEXT LAUNCH	AUTOMATISCH / NÄCHSTER START
-MANUALE / BENCHMARK SOSPESO	MANUAL / BENCHMARK PAUSED	MANUELL / BENCHMARK PAUSIERT
+TEST IN CORSO	TEST IN PROGRESS	TEST LÄUFT
+PROFILO AL PROSSIMO AVVIO	PROFILE FOR NEXT LAUNCH	PROFIL BEIM NÄCHSTEN START
+BENCHMARK IN PAUSA	BENCHMARK PAUSED	BENCHMARK PAUSIERT
 Impostazioni personalizzate	Custom settings	Eigene Einstellungen
 fotogrammi	frames	Frames
 Minimo 60 s di azione	At least 60 s of play	Mindestens 60 s Spielzeit
 Peggior campione	Worst sample	Schlechtester Messwert
-Finestre da circa 5 secondi	Roughly 5-second intervals	Intervalle von etwa 5 Sekunden
+Circa 5 secondi per campione	About 5 seconds per sample	Etwa 5 Sekunden pro Messwert
 Picco	Peak	Spitze
 campioni	samples	Messwerte
-Dati dei tempi in attesa	Waiting for timing data	Warte auf Zeitmessung
+In attesa dei tempi dei fotogrammi	Waiting for frame times	Noch keine Bildzeiten
 Misura in corso	Measuring	Messung läuft
 Ultima misura	Last measurement	Letzte Messung
 Misura parziale	Partial measurement	Teilmessung
 Andamento sul ghiaccio	Performance on ice	Leistung auf dem Eis
 Sessione attuale	Current session	Aktuelle Sitzung
-Le tue scelte restano attive. Attiva l’automatico per misurare il gioco e regolare la qualità. I profili manuali vengono conservati.	Your settings remain active. Enable auto mode to measure gameplay and adjust quality. Manual profiles are preserved.	Deine Einstellungen bleiben aktiv. Aktiviere die Automatik, um die Leistung im Spiel zu messen und die Qualität anzupassen. Manuelle Profile bleiben erhalten.
-Aspetto una fase di gioco alla risoluzione richiesta. Menu, replay e cambi di scena sono esclusi.	Waiting for gameplay at the requested resolution. Menus, replays and scene changes are excluded.	Warte auf Spielzeit in der gewählten Auflösung. Menüs, Wiederholungen und Szenenwechsel zählen nicht.
-Sessione non valida. Il profilo rimane invariato.	Invalid session. Profile unchanged.	Ungültige Sitzung. Profil unverändert.
+Attiva il profilo automatico per regolare la qualità in base agli FPS. I profili salvati restano disponibili.	Enable automatic mode to adjust quality based on FPS. Your saved manual profile is kept.	Die Automatik passt die Qualität an die FPS an. Das gespeicherte manuelle Profil bleibt erhalten.
+La misura inizia sul ghiaccio alla risoluzione scelta. Menu e replay non contano per la media.	Measurement starts on the ice at the selected resolution. Menus and replays are excluded from the average.	Die Messung beginnt auf dem Eis mit der gewählten Auflösung. Menüs und Wiederholungen zählen nicht zum Mittelwert.
+Test non valido. Profilo invariato.	Test invalid. Profile unchanged.	Test ungültig. Profil unverändert.
 Riscaldamento	Warm-up	Aufwärmphase
-/ 3 campioni. Questi dati non incidono sul risultato.	/ 3 samples. These do not affect the result.	/ 3 Messwerten. Diese Daten beeinflussen das Ergebnis nicht.
-Raccolta dati in corso. Gioca almeno un minuto effettivo dopo il riscaldamento.	Collecting data. Play for at least one full minute after warm-up.	Messung läuft. Spiele nach der Aufwärmphase mindestens eine Minute aktiv.
-Campione sufficiente. Continuo fino alla chiusura del gioco e applico il risultato all’avvio successivo.	Enough data collected. Measurement continues until the game closes. Results apply next launch.	Genug Daten erfasst. Die Messung läuft bis zum Spielende. Das Ergebnis gilt ab dem nächsten Start.
-Aspetto i campioni di gioco	Waiting for gameplay samples	Warte auf Messwerte im Spiel
-In attesa della prima misurazione	Waiting for the first measurement	Warte auf die erste Messung
+/ 3 campioni esclusi dalla media.	/ 3 samples excluded from the average.	/ 3 Messwerte außerhalb des Durchschnitts.
+Continua a giocare fino a completare un minuto sul ghiaccio.	Keep playing until you have a minute of ice time.	Spiele weiter, bis du eine Minute Eiszeit hast.
+Dati sufficienti. Il test termina quando chiudi il gioco. Le modifiche valgono dal prossimo avvio.	Enough data collected. Testing continues until you exit the game. Changes apply next launch.	Genug Daten erfasst. Der Test läuft bis zum Spielende. Änderungen gelten ab dem nächsten Start.
+In attesa dell’azione sul ghiaccio	Waiting for on-ice play	Warten auf das Spiel auf dem Eis
+Nessuna misura disponibile	No measurements yet	Noch keine Messwerte
 Campione	Sample	Messwert
-Sessione interrotta o dati non affidabili. Il profilo resta invariato.	Session interrupted or data unreliable. Profile unchanged.	Sitzung unterbrochen oder Daten unzuverlässig. Profil unverändert.
-Nessun tratto di gioco nel formato richiesto. Verifica risoluzione e schermo in Diagnosi.	No gameplay at the requested settings. Check resolution and display in Diagnostics.	Keine Spielzeit im gewählten Format. Prüfe Auflösung und Bildschirm unter „Diagnose“.
-Campione troppo breve. Alla prossima partita misuro di nuovo, senza modificare il profilo.	Sample too short. The benchmark will run again next match with the same profile.	Messung zu kurz. In der nächsten Partie wird erneut mit demselben Profil gemessen.
+Test interrotto o dati incompleti. Profilo invariato.	Test interrupted or data incomplete. Profile unchanged.	Test abgebrochen oder Daten unvollständig. Profil unverändert.
+Nessun dato alla risoluzione scelta. Controlla lo schermo in Diagnosi.	No data at the selected resolution. Check the display in Diagnostics.	Keine Daten zur gewählten Auflösung. Prüfe den Bildschirm unter Diagnose.
+Troppo poco tempo sul ghiaccio. Il test si ripete alla prossima partita con lo stesso profilo.	Not enough ice time. The test will repeat next match with the same profile.	Zu wenig Eiszeit. Der Test läuft im nächsten Spiel mit demselben Profil erneut.
 4K · Qualità	4K · Quality	4K · Qualität
 4K · Bilanciata	4K · Balanced	4K · Ausgewogen
 4K · Prestazioni	4K · Performance	4K · Leistung
@@ -556,7 +556,7 @@ Controllo mirato dei CAS · La barra più lunga indica il residuo maggiore. Gli 
 PPSA34063 / 01.003.001 · Nessun dato di gioco viene inviato online.	PPSA34063 / 01.003.001 · No game data is sent online.	PPSA34063 / 01.003.001 · Es werden keine Spieldaten ins Internet übertragen.
 Verifica i file di questa installazione	Verify files in this installation	Dateien dieser Installation prüfen
 Scegli una copia del gioco	Choose a game copy	Spielkopie wählen
-Premi Verifica CAS per esaminare le 62 zone note in sola lettura.	Select Verify CAS to check the 62 known regions in read-only mode.	Wähle „CAS prüfen“, um die 62 bekannten Bereiche schreibgeschützt zu prüfen.
+Premi Verifica CAS per esaminare le 62 zone note in sola lettura.	Select Check CAS to check the 62 known regions in read-only mode.	Wähle „CAS prüfen“, um die 62 bekannten Bereiche schreibgeschützt zu prüfen.
 Trascina il PKG principale in chiaro, la cartella estratta oppure eboot.bin.	Drop the unencrypted main PKG, extracted folder or eboot.bin here.	Ziehe das unverschlüsselte Haupt-PKG, den entpackten Ordner oder eboot.bin hierher.
 Apri i risultati per il rapporto. La copia attiva è rimasta invariata.	Open results to view the report. The active copy is unchanged.	Öffne die Ergebnisse, um den Bericht zu lesen. Die aktive Kopie blieb unverändert.
 Usa i dati locali o una seconda installazione. Salvo solo i CAS modificati con risorse verificate. Gli originali rimangono intatti.	Use local data or a second installation. Only modified CAS files with verified resources are saved. Originals remain intact.	Nutze lokale Daten oder eine zweite Installation. Nur geänderte CAS-Dateien mit geprüften Ressourcen werden gespeichert. Die Originale bleiben erhalten.
@@ -637,10 +637,10 @@ Scegli una sessione o avvia NHL. I dati compaiono quando il motore registra i pr
 Uscita con codice	Exit code	Exitcode
 Conserva il registro della sessione e confronta l’orario con gli eventi di Windows. Il codice da solo non identifica la causa.	Keep the session log and compare the time with Windows events. The code alone cannot identify the cause.	Bewahre das Sitzungsprotokoll auf und vergleiche die Uhrzeit mit den Windows-Ereignissen. Der Code allein verrät die Ursache nicht.
 Accesso alla memoria non valido · 0xC0000005	Invalid memory access · 0xC0000005	Ungültiger Speicherzugriff · 0xC0000005
-Il registro segnala dati danneggiati in una risorsa non identificata. Controlla gli archivi CAS in Integrità e riprova la stessa arena.	The log reports corrupt data in an unidentified resource. Check CAS archives under Integrity and retry the same arena.	Das Protokoll meldet beschädigte Daten in einer unbekannten Ressource. Prüfe die CAS-Archive unter „Integrität“ und teste dieselbe Arena erneut.
+Il registro segnala dati danneggiati in una risorsa non identificata. Controlla gli archivi CAS in Integrità e riprova la stessa arena.	The log reports corrupt data in an unidentified resource. Check CAS archives under Integrity and retry the same arena.	Das Protokoll meldet beschädigte Daten in einer unbekannten Ressource. Prüfe die CAS-Archive unter „Prüfung“ und teste dieselbe Arena erneut.
 Il gioco si è chiuso con un errore di accesso alla memoria. Verifica gli archivi CAS e riprova la stessa scena. Questo errore da solo non dimostra un guasto della GPU.	The game closed after a memory access error. Check the CAS archives and retry the same scene. This error alone does not prove a GPU fault.	Das Spiel wurde nach einem Speicherzugriffsfehler beendet. Prüfe die CAS-Archive und teste dieselbe Szene erneut. Dieser Fehler allein belegt keinen GPU-Defekt.
 Errore già osservato al caricamento dell’arena	Recurring error when loading the arena	Wiederholter Fehler beim Laden der Arena
-Accesso alla memoria non valido (0xC0000005). Controlla gli archivi in Integrità. La causa esatta è da confermare.	Invalid memory access (0xC0000005). Check the archives under Integrity. The exact cause is still unknown.	Ungültiger Speicherzugriff (0xC0000005). Prüfe die Archive unter „Integrität“. Die genaue Ursache ist noch ungeklärt.
+Accesso alla memoria non valido (0xC0000005). Controlla gli archivi in Integrità. La causa esatta è da confermare.	Invalid memory access (0xC0000005). Check the archives under Integrity. The exact cause is still unknown.	Ungültiger Speicherzugriff (0xC0000005). Prüfe die Archive unter „Prüfung“. Die genaue Ursache ist noch ungeklärt.
 Il budget video risulta ancora superato	VRAM usage still over budget	VRAM-Budget weiterhin überschritten
 La memoria video è tornata entro il budget	VRAM usage back within budget	VRAM-Belegung wieder im Budget
 Prima di riprovare il 4K, chiudi gli altri giochi. Se il problema si ripete con NHL da solo, confronta il profilo 1440p. Un superamento isolato non dimostra un guasto della scheda video.	Close other games before trying 4K again. If it recurs with only NHL running, compare with the 1440p profile. A single overrun does not prove a graphics card fault.	Schließe andere Spiele vor dem nächsten 4K-Test. Tritt das Problem auch mit NHL allein auf, vergleiche mit dem 1440p-Profil. Eine einzelne Überschreitung belegt keinen Grafikkartendefekt.
@@ -657,7 +657,7 @@ Oltre 50 ms	Over 50 ms	Über 50 ms
 · Picco	· Peak	· Spitze
 · Fotogrammi scartati	· Dropped frames	· Verworfene Frames
 Misura locale più lunga associata al registro. Le statistiche del client si leggono in Moonlight.	Longest local measurement linked to this log. See Moonlight for client statistics.	Längste lokale Messung zu diesem Protokoll. Die Clientstatistik findest du in Moonlight.
-Apri integrità	Open Integrity	Integrität öffnen
+Apri integrità	Open Integrity	Prüfung öffnen
 Apri streaming	Open Streaming	Streaming öffnen
 Apri sistema	Open System	System öffnen
 Media interna dopo il primo menu. Esclude avvio, menu e transizioni. Gli FPS ricevuti sul client vanno misurati in Moonlight.	Internal average after the first menu. Excludes startup, menus and transitions. Measure FPS received by the client in Moonlight.	Interner Durchschnitt nach dem ersten Menü. Start, Menüs und Übergänge zählen nicht. Miss die vom Client empfangenen FPS in Moonlight.
@@ -819,7 +819,7 @@ Il display non mantiene il formato 4K. Controlla il profilo di Apollo.	The displ
 4K alla frequenza attuale non disponibile. Scegli Intero senza bordi o Adatta al display.	4K unavailable at the current refresh rate. Select Borderless full screen or Fit to display.	4K ist bei der aktuellen Bildwiederholrate nicht verfügbar. Wähle „Randloses Vollbild“ oder „An Bildschirm anpassen“.
 Controlla il ripristino dello schermo in Windows. Formato iniziale	Check in Windows that the display was restored. Original format	Prüfe in Windows, ob die Anzeige wiederhergestellt wurde. Ursprüngliches Format
 Scarico duy64 290 per	Downloading duy64 290 for	Download von duy64 290 für
-Scarico Faceoff 0.60.1 per	Downloading Faceoff 0.60.1 for	Download von Faceoff 0.60.1 für
+Scarico Faceoff 0.70.1 per	Downloading Faceoff 0.70.1 for	Download von Faceoff 0.70.1 für
 GB su	GB of	GB von
 La cartella degli strumenti non ammette collegamenti o giunzioni.	The tools folder cannot contain links or junctions.	Der Werkzeugordner darf keine Verknüpfungen oder Verzeichnisverbindungen enthalten.
 File o cartella inattesi nella cache del lettore PKG.	Unexpected file or folder in the PKG reader cache.	Unerwartete Datei oder unerwarteter Ordner im Cache des PKG-Lesers.
@@ -903,7 +903,7 @@ Avvio interrotto. Verifica la cartella di gioco.	Launch stopped. Check the game 
 CAS 35 riconosciuto. Disponibile una prova separata.	CAS 35 recognized. You can try a separate copy.	CAS 35 erkannt. Du kannst eine separate Kopie testen.
 Moduli e dimensioni dei CAS verificati.	Modules and CAS sizes checked.	Module und CAS-Größen geprüft.
 Questo CAS 35 contiene cinque intestazioni vuote. Potrebbe causare un arresto durante il caricamento dell’arena.	This CAS 35 has five blank headers. The game may crash while loading the arena.	Dieses CAS 35 enthält fünf leere Kopfzeilen. Beim Laden der Arena kann das Spiel abstürzen.
-Sì per preparare una copia di prova. No per giocare con i file attuali. Annulla per tornare a Integrità.	Choose Yes to prepare a test copy, No to play with the current files, or Cancel to return to Integrity.	Ja erstellt eine Testkopie. Nein startet mit den aktuellen Dateien. Abbrechen führt zurück zu Integrität.
+Sì per preparare una copia di prova. No per giocare con i file attuali. Annulla per tornare a Integrità.	Choose Yes to prepare a test copy, No to play with the current files, or Cancel to return to Integrity.	Ja erstellt eine Testkopie. Nein startet mit den aktuellen Dateien. Abbrechen führt zurück zur Prüfung.
 Prova CAS 35 nella nuova copia. Ricostruisco cinque intestazioni. Il contenuto mancante resta irrecuperato.	CAS 35 test in the new copy. Five headers will be rebuilt. Missing content will remain missing.	CAS-35-Test in der neuen Kopie. Fünf Kopfzeilen werden rekonstruiert. Die fehlenden Inhalte bleiben unvollständig.
 CAS 35 sperimentale	Experimental CAS 35	Experimentelles CAS 35
 Controllo CAS 35 non riuscito. La copia originale resta invariata.	CAS 35 check failed. The original copy is unchanged.	CAS-35-Prüfung fehlgeschlagen. Das Original bleibt unverändert.
@@ -911,7 +911,7 @@ CAS 35 non riconosciuto. Ripeti la verifica.	CAS 35 not recognized. Run the chec
 Registro incompleto. Verifica lo spazio libero.	Incomplete log. Check free disk space.	Protokoll unvollständig. Prüfe den freien Speicherplatz.
 Errore nel registro del motore.	The engine reported an error.	Die Engine hat einen Fehler gemeldet.
 Errore fatale del motore.	Fatal engine error.	Schwerwiegender Engine-Fehler.
-Verifica gli archivi in Integrità e riprova la stessa arena.	Check the archives under Integrity and try the same arena again.	Prüfe die Archive unter Integrität und versuche es erneut in derselben Arena.
+Verifica gli archivi in Integrità e riprova la stessa arena.	Check the archives under Integrity and try the same arena again.	Prüfe die Archive unter Prüfung und versuche es erneut in derselben Arena.
 Profilo all’avvio	Profile at launch	Profil beim Start
 Spazio insufficiente per la copia di prova.	Not enough space for the test copy.	Nicht genug Speicherplatz für die Testkopie.
 Il gioco occupa 3840 × 2160 al centro del desktop 7680 × 2160. Windows ripristina il formato iniziale dopo la partita. La risoluzione di Moonlight resta separata.	The 3840 × 2160 game image is centered on a 7680 × 2160 desktop. Windows restores the original mode when you exit. Moonlight keeps its own resolution.	Das Spiel wird mit 3840 × 2160 mittig auf dem Desktop mit 7680 × 2160 angezeigt. Nach dem Spiel wird das ursprüngliche Format wiederhergestellt. Moonlight behält seine eigene Auflösung.
@@ -935,7 +935,7 @@ Replay e panchina	Replays and bench	Wiederholungen und Bank
 Menu, panchina e replay	Menus, bench and replays	Menüs, Bank und Wiederholungen
 Le scene sbloccate richiedono FSR 2 e FIFO a 60 FPS.	Unlocked scenes require FSR 2 and 60 FPS FIFO.	Für freigeschaltete Szenen sind FSR 2 und FIFO mit 60 FPS nötig.
 4K · Replay	4K · Replay	4K · Replay
-FSR 2 Bilanciata, RCAS al 15% e FIFO. Punta a 60 FPS anche nei replay. Cambia il ritmo anche in panchina e nei menu.	FSR 2 Balanced, 15% RCAS and FIFO. Targets 60 FPS in replays. Also changes the pace on the bench and in menus.	FSR 2 Ausgewogen, 15 % RCAS und FIFO. Zielt auf 60 FPS bei Wiederholungen. Ändert auch die Bildrate auf der Bank und im Menü.
+Prova i 60 FPS anche nei replay, in panchina e nei menu. Usa FSR 2 Bilanciata e FIFO.	Try 60 FPS in replays, on the bench and in menus with FSR 2 Balanced and FIFO.	Teste 60 FPS bei Wiederholungen, auf der Bank und in Menüs mit FSR 2 Ausgewogen und FIFO.
 Min. scene 5 s	Scene min. 5 s	Szenen-Min. 5 s
 Cambi > 50 ms	Cuts > 50 ms	Wechsel > 50 ms
 Minimo interno su finestre di circa 5 s dopo la prima fase di gioco. Include panchina, replay e menu a 30 FPS richiesti. Esclude i cambi di frequenza.	Lowest internal average over roughly 5 s after the first gameplay segment. Includes the bench, replays and menus requesting 30 FPS. Excludes rate changes.	Niedrigster interner Schnitt über etwa 5 s nach der ersten Spielphase. Umfasst Bank, Wiederholungen und Menüs mit 30 angeforderten FPS. Ohne Bildratenwechsel.
@@ -946,10 +946,10 @@ Il desktop attuale non permette di visualizzare il 4K a 60 FPS. Formato disponib
 Hz. Avviare comunque con questo formato?	Hz. Start with this format anyway?	Hz. Trotzdem mit diesem Format starten?
 Min. 1 s	Min. 1 s	Min. 1 s
 Campioni interni di circa 1 s dopo la prima fase di gioco, inclusi cambi, menu e replay. Il minimo su un secondo mobile sullo schermo può essere più basso.	Internal samples of about 1 s after the first gameplay segment, including cuts, menus and replays. The on-screen minimum over a rolling second may be lower.	Interne Messwerte von etwa 1 s nach der ersten Spielphase, einschließlich Wechseln, Menüs und Wiederholungen. Das Minimum über eine gleitende Sekunde auf dem Bildschirm kann niedriger sein.
-In 4K Replay uso il recupero standard. Attendere il ciclo può rallentare molto il gioco.	4K Replay uses standard frame recovery. Waiting for the next cycle can slow down the game considerably.	4K Replay verwendet die Standardausgabe. Das Warten auf den nächsten Zyklus kann das Spiel stark verlangsamen.
-Prova fino a 60 FPS anche nei replay, in panchina e nei menu. In Be a Pro il gioco si è chiuso dopo «Finish Game». Prima di provare, crea una copia dei salvataggi in Sessioni.	Try up to 60 FPS in replays, on the bench and in menus. Be a Pro crashed after “Finish Game” during testing. Back up your saves in Sessions first.	Teste bis zu 60 FPS bei Wiederholungen, auf der Bank und im Menü. Im Test stürzte Be a Pro nach „Finish Game“ ab. Sichere deine Spielstände vorher unter Sitzungen.
+In 4K Replay i fotogrammi in ritardo compaiono appena pronti.	In 4K Replay, late frames appear as soon as they are ready.	Bei 4K Replay erscheinen verspätete Bilder, sobald sie bereit sind.
+I replay a 60 FPS sono sperimentali. Il gioco può chiudersi a fine partita. Salva una copia in Sessioni prima della prova.	60 FPS replays are experimental. The game may close at the end of a match. Back up your saves in Sessions first.	Wiederholungen mit 60 FPS sind experimentell. Das Spiel kann am Ende abstürzen. Sichere vorher die Spielstände unter Sitzungen.
 Replay sperimentale. In Be a Pro il gioco si è chiuso dopo «Finish Game» senza salvare il risultato.	Experimental replay mode. In testing, Be a Pro crashed after “Finish Game” without saving the result.	Experimentelle Wiederholungen. Im Test stürzte Be a Pro nach „Finish Game“ ab, ohne das Ergebnis zu speichern.
-Per creare prima una copia della carriera scegli No e poi «Crea copia dei salvataggi».	To back up your career first, choose No and then “Back up saves”.	Wähle zum Sichern der Karriere zuerst Nein und dann „Spielstände sichern“.
+Per creare prima una copia della carriera scegli No e poi «Crea copia».	To back up your career first, choose No and then “Create backup”.	Wähle zum Sichern der Karriere zuerst Nein und dann „Sicherung erstellen“.
 Avviare comunque con i replay sbloccati?	Start with unlocked replays anyway?	Trotzdem mit freigeschalteten Wiederholungen starten?
 Errore già osservato dopo «Finish Game»	Error previously seen after “Finish Game”	Bereits nach „Finish Game“ beobachteter Fehler
 Il risultato potrebbe non essere stato salvato. Controlla la carriera. Per riprovare, scegli 60 FPS con FIFO senza Replay in Grafica.	The result may not have been saved. Check your career. To try again, choose 60 FPS FIFO without Replay in Graphics.	Das Ergebnis wurde eventuell nicht gespeichert. Prüfe deine Karriere. Wähle zum erneuten Versuch unter Grafik 60 FPS FIFO ohne Replay.
@@ -967,9 +967,9 @@ Confronto della carriera non disponibile. Controlla con Continue.	Career compari
 Controlla il risultato con Continue. Il pulsante prepara il profilo Carriera senza avviare il gioco o salvare le impostazioni.	Check the result using Continue. The button prepares the Career profile without starting the game or saving your settings.	Prüfe das Ergebnis über Continue. Die Schaltfläche wählt das Karriereprofil, ohne das Spiel zu starten oder die Einstellungen zu speichern.
 Prova 4K Carriera	Try 4K Career	4K Karriere testen
 Sì avvia con Replay. No prepara 4K Carriera senza avviare o salvare le impostazioni. Annulla torna al launcher.	Yes starts with Replay. No selects 4K Career without starting or saving your settings. Cancel returns to the launcher.	Ja startet mit Wiederholungen. Nein wählt 4K Karriere, ohne das Spiel zu starten oder die Einstellungen zu speichern. Abbrechen führt zurück zum Launcher.
-Per fare una copia prima di giocare, scegli Annulla e poi «Crea copia dei salvataggi».	To back up your saves first, select Cancel and then “Back up saves”.	Zum Sichern der Spielstände wähle Abbrechen und dann „Spielstände sichern“.
+Per fare una copia prima di giocare, scegli Annulla e poi «Crea copia».	To back up your saves first, select Cancel and then “Create backup”.	Zum Sichern der Spielstände wähle Abbrechen und dann „Sicherung erstellen“.
 4K · Carriera ▾	4K · Career ▾	4K · Karriere ▾
-Scegli Qualità o la prova al 60%. Entrambe mantengono FSR 2 in 4K e la cadenza originale delle scene.	Choose Quality or try 60% scale. Both use 4K FSR 2 and preserve the original scene frame rates.	Wähle Qualität oder teste 60 % Skalierung. Beide nutzen FSR 2 in 4K und die ursprünglichen Bildraten.
+Qualità e Carico ridotto usano FSR 2 in 4K. Panchina e replay mantengono gli FPS originali.	Choose Quality or Lower GPU load. Both use FSR 2 in 4K and keep the original bench and replay frame rates.	Wähle Qualität oder Weniger GPU-Last. Beide nutzen FSR 2 in 4K und lassen die Bildrate auf der Bank und bei Wiederholungen unverändert.
 Qualità · 2560 × 1440	Quality · 2560 × 1440	Qualität · 2560 × 1440
 Carico ridotto · 2304 × 1296 · Prova	Lower GPU load · 2304 × 1296 · Trial	Weniger GPU-Last · 2304 × 1296 · Test
 Carico ridotto in 4K	Lower GPU load in 4K	Weniger GPU-Last in 4K
@@ -977,13 +977,13 @@ FSR 2 al 60%. Il motore elabora il 19% di pixel in meno rispetto a Qualità. Con
 Scatti ripetuti nel passaggio a 30 FPS	Repeated stutters when switching to 30 FPS	Wiederholte Ruckler beim Wechsel auf 30 FPS
 Prova 2304 × 1296 interni con FSR 2 in 4K. Il pulsante prepara le impostazioni. Passa su Cambi > 50 ms per i dettagli.	Try 2304 × 1296 with FSR 2 in 4K. The button prepares the settings. Hover over Cuts > 50 ms for details.	Teste 2304 × 1296 mit FSR 2 in 4K. Die Schaltfläche übernimmt die Werte. Details unter Wechsel > 50 ms.
 Prova al 60%	Try 60% scale	60 % testen
-Scatti ripetuti nel passaggio a 30 FPS. Provo il 64% in 4K al prossimo avvio.	Repeated stutters when switching to 30 FPS. Next launch will try 64% scale in 4K.	Wiederholte Ruckler beim Wechsel auf 30 FPS. Beim nächsten Start teste ich 64 % Skalierung in 4K.
-Restano scatti nel passaggio a 30 FPS. Mantengo il 64% in 4K.	Stutters remain when switching to 30 FPS. Keeping 64% scale in 4K.	Beim Wechsel auf 30 FPS treten noch Ruckler auf. Die Skalierung bleibt bei 64 % in 4K.
-Misuro almeno 60 s sul ghiaccio dopo il riscaldamento. In 4K su Radeon controllo a parte gli scatti nel passaggio a 30 FPS.	After warm-up, I measure at least 60 seconds on the ice. In 4K on Radeon, I also check for stutters when switching to 30 FPS.	Nach dem Aufwärmen messe ich mindestens 60 Sekunden auf dem Eis. In 4K auf Radeon prüfe ich zusätzlich Ruckler beim Wechsel auf 30 FPS.
+Il gioco scatta quando passa a 30 FPS. Al prossimo avvio la scala in 4K scende al 64%.	Repeated stutters when switching to 30 FPS. Next launch will use 64% scale at 4K.	Wiederholte Ruckler beim Wechsel auf 30 FPS. Beim nächsten Start sinkt die Skalierung in 4K auf 64 %.
+Il passaggio a 30 FPS scatta ancora. La scala resta al 64% in 4K.	Stutters persist when switching to 30 FPS. The scale stays at 64% in 4K.	Der Wechsel auf 30 FPS ruckelt weiter. Die Skalierung bleibt bei 64 % in 4K.
+Gioca almeno un minuto dopo il riscaldamento. Su Radeon in 4K il test valuta anche i passaggi a 30 FPS.	Play for at least a minute after warm-up. In 4K on Radeon, the test also checks transitions to 30 FPS.	Spiele nach dem Aufwärmen mindestens eine Minute. In 4K auf Radeon prüft der Test auch Wechsel auf 30 FPS.
 Scala richiesta	Requested scale	Angeforderte Skalierung
 Sostituire le modifiche non salvate con il profilo Carriera?	Replace unsaved changes with the Career preset?	Ungespeicherte Änderungen durch das Karriereprofil ersetzen?
-Pochi cambi di scena misurati. Resto al 64% in attesa di un confronto.	Too few timed scene changes. Keeping 64% until another comparison is available.	Zu wenige gemessene Szenenwechsel. Bis zum nächsten Vergleich bleibt die Skalierung bei 64 %.
-Pause ≥ 1 s a 30 FPS richiesti	Stalls ≥ 1 s at a 30 FPS target	Pausen ≥ 1 s bei 30 FPS Ziel
+Pochi cambi di scena per un confronto. La scala resta al 64%.	Too few scene changes to compare. The scale stays at 64%.	Zu wenige Szenenwechsel für einen Vergleich. Die Skalierung bleibt bei 64 %.
+Pause ≥ 1 s a 30 FPS richiesti	Stalls ≥ 1 s at a 30 FPS target	Pausen ≥ 1 s bei 30 Ziel-FPS
 Prima del primo tratto di azione	Before the first gameplay interval	Vor dem ersten Spielabschnitt
 Pipeline durante il picco	Pipeline time during the longest stall	Pipeline-Zeit beim längsten Stillstand
 Pause con almeno 1 s di pipeline	Stalls with at least 1 s of pipeline time	Pausen mit mindestens 1 s Pipeline-Zeit
@@ -992,3 +992,46 @@ Le pause possono includere menu e filmati. Il registro non identifica la scena. 
 Conserva la cache e confronta la stessa introduzione al prossimo avvio.	Keep the cache and compare the same intro on the next launch.	Behalte den Cache und vergleiche beim nächsten Start denselben Einlauf.
 In Be a Pro verifica il risultato con Continue. Il pulsante prepara il profilo Carriera. L’errore può verificarsi anche a fine partita rapida.	In Be a Pro, check the result with Continue. The button prepares the Career preset. The error can also occur after a quick match.	Prüfe in Be a Pro das Ergebnis über Continue. Die Schaltfläche wählt das Karriereprofil. Der Fehler kann auch nach einem schnellen Spiel auftreten.
 Lo stesso errore è comparso a fine partita rapida e in Be a Pro. In carriera controlla il risultato con Continue. I replay standard non escludono l’errore.	The same error occurred after a quick match and in Be a Pro. In Career, check the result with Continue. It can happen with standard replays too.	Derselbe Fehler trat nach einem schnellen Spiel und in Be a Pro auf. Prüfe in der Karriere das Ergebnis über Continue. Auch mit normalen Wiederholungen kann der Fehler auftreten.
+Prova a 1080p e 60 FPS. Ripristina profilo per tornare indietro.	Testing at 1080p and 60 FPS. Select Reset to restore your profile.	Test mit 1080p und 60 FPS. Mit „Zurücksetzen“ stellst du dein Profil wieder her.
+Errore di memoria già osservato a fine partita (0xC0000005). La firma non identifica la modalità.	Known end-of-game memory error (0xC0000005). The error signature does not identify the game mode.	Bekannter Speicherfehler am Spielende (0xC0000005). Die Fehlersignatur lässt keinen Rückschluss auf den Spielmodus zu.
+Prova i replay standard. In Be a Pro controlla il risultato con Continue.	Try standard replays. In Be a Pro, check the result with Continue.	Teste normale Wiederholungen. Prüfe in Be a Pro das Ergebnis mit Continue.
+Nuova carriera	New career	Neue Karriere
+Nuova carriera rilevata. Verifica il risultato con Continue.	New career detected. Check the result with Continue.	Neue Karriere erkannt. Prüfe das Ergebnis mit Continue.
+PuckLabs copia i salvataggi di Faceoff prima di giocare se sono cambiati. I salvataggi di duy64 restano separati.	PuckLabs backs up changed Faceoff saves before you play. duy64 uses separate saves.	PuckLabs sichert geänderte Faceoff-Spielstände vor dem Spielstart. Die Spielstände von duy64 bleiben getrennt.
+Cartella sessioni	Session folder	Sitzungsordner
+Apri copie	Open backups	Sicherungen öffnen
+Controllo dei salvataggi…	Checking saves…	Spielstände werden geprüft…
+Nessuna copia disponibile.	No backups available.	Keine Sicherungen vorhanden.
+Copia dei salvataggi creata prima della partita.	Saves backed up before the match.	Spielstände vor der Partie gesichert.
+Copia dei salvataggi già aggiornata e verificata.	Existing backup verified and up to date.	Vorhandene Sicherung geprüft und aktuell.
+Nessun salvataggio prima della partita.	No saves found before the match.	Vor der Partie waren keine Spielstände vorhanden.
+Limite delle copie automatiche raggiunto. Crea una copia in Sessioni.	Automatic backup limit reached. Create a backup in Sessions.	Limit für automatische Sicherungen erreicht. Erstelle unter Sitzungen eine Sicherung.
+Copia automatica non riuscita. Controlla i salvataggi in Sessioni.	Automatic backup failed. Check your saves in Sessions.	Automatische Sicherung fehlgeschlagen. Prüfe deine Spielstände unter Sitzungen.
+Copia automatica non disponibile. Controlla i salvataggi in Sessioni.	Automatic backup unavailable. Check your saves in Sessions.	Automatische Sicherung nicht verfügbar. Prüfe deine Spielstände unter Sitzungen.
+Copia dei salvataggi non disponibile	Save backup unavailable	Keine Sicherung der Spielstände verfügbar
+Aggiornamento non riuscito. Riprova dal pulsante in basso a sinistra.	Update failed. Try the button at the bottom left.	Update fehlgeschlagen. Unten links erneut versuchen.
+Aggiornamento non avviato. Riprova dal pulsante in basso a sinistra.	Update could not start. Try the button at the bottom left.	Update wurde nicht gestartet. Unten links erneut versuchen.
+Levetta destra	Right stick	Rechter Stick
+Tastiera	Keyboard	Tastatur
+Shift sx	Left Shift	Umschalt links
+Ctrl sx	Left Ctrl	Strg links
+Backspace / Tab	Backspace / Tab	Rücktaste / Tab
+Preparazione shader…	Compiling shaders…	Shader werden kompiliert…
+Shader pronti	Shaders ready	Shader bereit
+Preparazione pipeline…	Preparing pipelines…	Pipelines werden vorbereitet…
+Pipeline pronte	Pipelines ready	Pipelines bereit
+Comando	Control	Steuerung
+Uscita dalla partita · 0xC0000005	Leaving the match · 0xC0000005	Spiel verlassen · 0xC0000005
+Il gioco si è chiuso tornando al menu. In Be a Pro controlla il risultato con Continue.	The game closed while returning to the menu. In Be a Pro, check the result with Continue.	Das Spiel wurde bei der Rückkehr ins Menü beendet. Prüfe das Ergebnis in Be a Pro unter Continue.
+Errore di memoria all’uscita dalla partita.	Memory error while leaving the match.	Speicherfehler beim Verlassen des Spiels.
+STRUMENTI	TOOLS	WERKZEUGE
+ULTIMA PARTITA	LAST MATCH	LETZTES SPIEL
+Impostazioni grafiche	Graphics settings	Grafikeinstellungen
+Ultima partita con dati di gioco. Media degli FPS interni sul ghiaccio e picco di memoria video. Ogni barra copre circa cinque secondi.	Last match with gameplay data. Average internal FPS on ice and peak VRAM use. Each bar covers about five seconds.	Letzte Partie mit Spieldaten. Mittlere interne FPS auf dem Eis und maximale VRAM-Belegung. Jeder Balken umfasst rund fünf Sekunden.
+Report crash	Crash report	Absturzbericht
+Solo i dati visibili qui sotto. Nessun invio automatico.	Only the data below is included. Nothing is sent automatically.	Nur die angezeigten Daten sind enthalten. Es wird nichts automatisch gesendet.
+Copia report	Copy report	Bericht kopieren
+Salva JSON	Save JSON	JSON speichern
+Report copiato.	Report copied.	Bericht kopiert.
+Report salvato.	Report saved.	Bericht gespeichert.
+Impossibile salvare o copiare il report.	Could not save or copy the report.	Bericht konnte nicht gespeichert oder kopiert werden.

@@ -137,7 +137,7 @@ public sealed class BenchPlan {
   return c.VRAM<6000?6:5;
  }
  public static string Identity(Card c,Setup p,int slot){
-  var s=String.Join("|",new[]{Core.Here,c.Cpu,c.Name,c.Key,c.Hz.ToString(),(c.RAM/1024).ToString(),(c.VRAM/512).ToString(),slot.ToString(),"Faceoff 0.60.1",
+  var s=String.Join("|",new[]{Core.Here,c.Cpu,c.Name,c.Key,c.Hz.ToString(),(c.RAM/1024).ToString(),(c.VRAM/512).ToString(),slot.ToString(),"Faceoff 0.70.1",
    (p.Game??"").TrimEnd('\\').ToUpperInvariant()});
   using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(s))).Replace("-","").Substring(0,32);
  }

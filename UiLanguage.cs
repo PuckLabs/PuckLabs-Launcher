@@ -28,7 +28,8 @@ namespace Rink {
    }
    var parts=words.Keys.Where(k=>k.Length>=2&&k.Any(Char.IsLetter))
       .OrderByDescending(k=>k.Length).Select(k=>Regex.Escape(k).Replace(@"\ ",@"[ \t]+"));
-   phrases=new Regex(@"(?<![\p{L}\p{N}_])(?:"+String.Join("|",parts)+@")(?![\p{L}\p{N}_])",RegexOptions.CultureInvariant);
+   // An explanation after a number, e.g. "1080. Per il 4K ...", may start with a period.
+   phrases=new Regex(@"(?:(?<![\p{L}\p{N}_])|(?=\. ))(?:"+String.Join("|",parts)+@")(?![\p{L}\p{N}_])",RegexOptions.CultureInvariant);
   }
   public static string Tr(string it){return Translate(it,Current);}
   public static string Translate(string it,string code){
@@ -120,7 +121,7 @@ namespace Rink {
    UiLanguage.Select(code,save);
    foreach(var part in captions)part.Apply();
    if(page==8)ShowHealth();
-   w.InvalidateMeasure();
+   w.InvalidateMeasure();RefreshLastGame();
   }
   void BindLanguage(){
    UiLanguage.Load();

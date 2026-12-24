@@ -1,10 +1,14 @@
 ﻿using System;
 using System.IO;
+using System.Diagnostics;
+using System.Text.RegularExpressions;
 
 namespace Rink {
  public sealed class SessionOutcome {
   public string FileName="";
-  public bool LogIncomplete,EngineFault;
+  public bool LogIncomplete,EngineFault,FinishFault;
+  public string Backup="";
+  public bool BackupWarning{get{return Backup=="skipped"||Backup=="failed";}}
   public bool Failed {get{return LogIncomplete||EngineFault;}}
  }
  // Serialize both output streams. A write failure must not stop pipe draining
@@ -15,7 +19,13 @@ namespace Rink {
   readonly Action<string> observe,fps;
   readonly object gate=new object();
   string last="";
-  public SessionLog(TextWriter writer,SessionOutcome result,Action<string> observe=null,Action<string> fps=null){
+  Action<string> startup;
+  readonly string running;
+  long begun;
+  bool warming,reported;
+  string ready="";
+  public SessionLog(TextWriter writer,SessionOutcome result,Action<string> observe=null,Action<string> fps=null,Action<string> startup=null,string running="In esecuzione"){
+   this.startup=startup;this.running=running;
    this.writer=writer;this.result=result;this.observe=observe;this.fps=fps;
   }
   public void Record(string line){
@@ -24,6 +34,7 @@ namespace Rink {
     bool tick=line.StartsWith("NHL27FPS t=",StringComparison.Ordinal);
     bool fault=SessionInfo.FaultLine(line);
     if(fault)result.EngineFault=true;
+    if(fault&&SessionInfo.IsFinishFault(line))result.FinishFault=true;
     if(!result.LogIncomplete){
      try{
       writer.WriteLine(line);
@@ -32,8 +43,39 @@ namespace Rink {
       catch(UnauthorizedAccessException){result.LogIncomplete=true;}
       catch(ObjectDisposedException){result.LogIncomplete=true;}
     }
+    if(startup!=null){
+     if(fault||line.StartsWith("Launcher exit=",StringComparison.Ordinal))startup=null;
+     else StartupLine(line,tick);
+    }
     if(observe!=null)observe(line);
     if(tick&&fps!=null)PublishFps(line);
+   }
+  }
+  // Faceoff emits milestones, not incremental totals. A shader program
+  // is not a pipeline. Use only the counts in each completed phase.
+  void StartupLine(string line,bool tick){
+   if(tick||line.StartsWith("NHL27STARTTIME shader start-up end t=",StringComparison.Ordinal)||
+      line.StartsWith("NHL27STARTTIME game load end, shaders ready t=",StringComparison.Ordinal)||
+      line.StartsWith("NHL27STARTTIME first flip of the game t=",StringComparison.Ordinal)){
+    var publish=startup;startup=null;
+    publish(running+ready);
+    return;
+   }
+   if(!warming&&line.StartsWith("NHL27STARTTIME shader start-up begin t=",StringComparison.Ordinal)){
+    warming=true;begun=Stopwatch.GetTimestamp();
+    startup("Preparazione shader…");
+   }else if(!reported&&warming&&ready==""&&line.StartsWith("Shader warm-up: ",StringComparison.Ordinal)&&line.Length<192){
+    var m=Regex.Match(line,@"^Shader warm-up: ([0-9]{1,8}) programs, [0-9]{1,8} graphics and [0-9]{1,8} compute pipelines in [0-9.]{1,12}s$");
+    if(m.Success&&Stopwatch.GetTimestamp()-begun>=Stopwatch.Frequency){
+     reported=true;
+     startup("Shader pronti  ·  "+m.Groups[1].Value+"  ·  Preparazione pipeline…");
+    }
+   }else if(ready==""&&line.StartsWith("Pipeline store: ",StringComparison.Ordinal)&&line.Length<320){
+    var m=Regex.Match(line,@"^Pipeline store: ([0-9]{1,8}) stored; built ([0-9]{1,8}) in [0-9.]{1,12}s after [0-9.]{1,12}s for the programs(?: \(not all compiled\))?; ([0-9]{1,8}) were built already, ([0-9]{1,8}) without their programs, ([0-9]{1,8}) failed, ([0-9]{1,8}) past the time limit, [0-9]{1,5} threads$");
+    if(!m.Success)return;
+    int total=int.Parse(m.Groups[1].Value),done=int.Parse(m.Groups[2].Value)+int.Parse(m.Groups[3].Value);
+    int left=int.Parse(m.Groups[4].Value)+int.Parse(m.Groups[5].Value)+int.Parse(m.Groups[6].Value);
+    if(total>0&&done+left==total)ready="  ·  Pipeline pronte  ·  "+done+" / "+total;
    }
   }
   // Match the first fps=([0-9.]+) exactly as before. Most ticks repeat
