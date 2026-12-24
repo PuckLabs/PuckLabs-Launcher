@@ -63,7 +63,7 @@ For the known `0x27` read error, **Diagnostics → Try 1080p** opens a temporary
 <summary>Performance and backups</summary>
 
 - The automatic benchmark targets 60 FPS on the ice. It skips warm-up, measures at least one minute of action and applies changes on the next launch. Saving **4K · Match** selects manual settings.
-- **Diagnostics** counts each affected frame rate change once. Hover over the count to see how many frame intervals exceeded 50 and 100 ms in the first second after each change, along with the longest interval. Hover over the pipeline counts for image copy times when available.
+- **Diagnostics** counts each affected frame rate change once. Hover over the count to see how many frame intervals exceeded 50 and 100 ms in the first second after each change, along with the longest interval. Hover over the pipeline counts to see image copy times and intervals with more than 100 ms of pipeline work. The startup count includes the introduction up to the first full gameplay interval.
 - Faceoff can pause when it first builds shaders for a new arena. Keeping the local pipeline cache lets the engine prepare previously used pipelines at startup.
 - **Sessions** groups internal FPS into intervals of about five seconds. Gameplay excludes mixed intervals. The full view includes menus, bench scenes and replays.
 - **Temporary 4K** uses a display mode available at the current refresh rate. Some ultrawide desktops show a centered 3840 × 2160 image with bars on either side.

@@ -141,6 +141,20 @@ class TestBench{
   other.Line(signature);Check(other.FinishDetail==known,"do not reuse tokens from another fault");
  }
  static void SceneTelemetryTests(){
+  var pipelines=new SessionInfo();
+  pipelines.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1 at 2 s (flips at rate 1)");
+  pipelines.Line("NHL27HITCHWHY t=2.50 dt=220ms rate=1 d_pipe=100");
+  pipelines.Line("NHL27HITCHWHY t=2.70 dt=150ms rate=1 d_pipe=127");
+  pipelines.Line("NHL27HITCHWHY t=2.70 dt=150ms rate=1 d_pipe=127");
+  pipelines.Line("NHL27HITCHWHY t=4.10 dt=1200ms rate=0 d_pipe=1111");
+  Check(pipelines.PipelineSummary==""&&pipelines.EarlyPipelinePauses==2,"no total until gameplay and no duplicates at the same timestamp");
+  pipelines.Line("NHL27WHYSUM t=15 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+  pipelines.Line("NHL27HITCHWHY t=16 dt=150ms rate=0 d_pipe=100+1+1/4/12");
+  pipelines.Line("NHL27HITCHWHY t=17 dt=180ms rate=1 d_pipe=100x");
+  Check(pipelines.PipelinePauses==3&&pipelines.EarlyPipelinePauses==2&&pipelines.PipelinePauseMs==1340&&
+   pipelines.PipelineSummary.Contains("1340 ms"),"pipeline pauses above 100 ms by session and before first play");
+  pipelines.Truncated=true;
+  Check(pipelines.PipelineSummary=="","no misleading totals for partial logs");
   var transfers=new SessionInfo();
   transfers.Line("NHL27COPY: helpers=0 alone n=24 MiB=128.0 ms=16.0 shared n=1 MiB=4.0 ms=1.0");
   transfers.Line("NHL27COPY: helpers=2 alone n=32 MiB=128.0 ms=16.0 shared n=11 MiB=64.0 ms=4.0");

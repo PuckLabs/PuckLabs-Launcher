@@ -125,7 +125,10 @@ partial class Launcher {
    detail+="\n\n"+stalls+"\n"+stallNote;
    if(a.Stalls.LongPipeline>0)detail+="\nConserva la cache e confronta la stessa introduzione al prossimo avvio.";
   }
-  string cacheTip=String.Join("\n\n",new[]{copies,stalls==""?"":detail}.Where(s=>s!=""));
+  string pipeline=a.PipelineSummary;
+  if(a.EarlyPipelinePauses>0&&pipeline!=""&&a.Stalls.LongPipeline==0)
+   pipeline+="\nConserva la cache e confronta la stessa introduzione al prossimo avvio.";
+  string cacheTip=String.Join("\n\n",new[]{pipeline,copies,stalls==""?"":detail}.Where(s=>s!=""));
   T("DCache").ToolTip=cacheTip==""?null:cacheTip;
   T("DHitch").Text=stalls==""?(hitches==""?detail:hitches):
    "Pause ≥ 1 s a 30 FPS richiesti    "+a.Stalls.Count+"\nPicco    "+Ms(a.Stalls.Peak)+"    ·    Pipeline    "+a.Stalls.PeakPipelineText;
@@ -215,6 +218,7 @@ partial class Launcher {
    stalls==""?null:stalls.Replace("\n","\r\n")+"\r\n"+stallNote,
    shortMin==""?null:shortLine+"\r\n"+shortHelp,
    lowest==""?null:minDetail.Replace("\n","\r\n"),
+   pipeline==""?null:pipeline.Replace("\n","\r\n"),
    copies==""?null:copies.Replace("\n","\r\n"),
    changes==""?null:changes+"   /   "+timing+"\r\n"+changeHelp,
    "Cambi di frequenza   "+a.TransitionPairs+"   > 50 ms   "+a.TransitionOver50+"   Max   "+Ms(a.TransitionPeak),

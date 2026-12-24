@@ -770,6 +770,7 @@ partial class Launcher {
        chart.Line("NHL27COPY: helpers=2 alone n=9 MiB=128.0 ms=16.0 shared n=11 MiB=128.0 ms=8.0");
        ShowDiagnosis(chart,"QA");
        var copyTip=Convert.ToString(T("DCache").ToolTip);
+       if(!copyTip.Contains("100 ms")||!diagnosis.Contains("100 ms"))throw new Exception("Pipeline summary "+code);
        if(!copyTip.Contains("ms/GiB")||!copyTip.Contains("128")||!copyTip.Contains("64"))throw new Exception("Image copy timings "+code);
        chart.Line("NHL27HITCHWHY t=28 dt=4900ms rate=1 d_pipe=4447");
        chart.Line("NHL27PIPESTORE prebuilt=1492 used=1007 rebuilt=0 first_use=223 stored=223");

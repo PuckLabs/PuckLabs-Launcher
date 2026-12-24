@@ -331,6 +331,18 @@ public class SessionInfo {
   }
  }
  public readonly SceneStalls Stalls=new SceneStalls();
+ // Include brief compilation stalls and both requested frame rates. These
+ // are overlapping timings reported by the renderer, not elapsed play time.
+ public int PipelinePauses {get;private set;}
+ public int EarlyPipelinePauses {get;private set;}
+ public double PipelinePauseMs {get;private set;}
+ double lastPipelinePause=-1;
+ bool timedHitch;
+ public string PipelineSummary {get{
+  if(!timedHitch||Truncated||firstPlayEnd<0)return "";
+  return "Intervalli con pipeline oltre 100 ms   "+PipelinePauses+
+   (PipelinePauses==0?"":"   ·   "+PipelinePauseMs.ToString("0.#")+" ms\nPrima del primo tratto di azione   "+EarlyPipelinePauses);
+ }}
  public int CachedThisRun=-1;
  static readonly Regex StoreProgress=new Regex(@"^NHL27PIPESTORE prebuilt=\d{1,8} used=\d{1,8} rebuilt=\d{1,8} first_use=(\d{1,8}) stored=(\d{1,8})(?:\s|$)");
  public string StallSummary { get {
@@ -404,6 +416,13 @@ public class SessionInfo {
   var counts=rate=="1"?SceneHitches:rate=="0"&&seenMenu?PlayHitches:null;
   if(counts==null)return;
   double end=Number(header.Groups[1]);
+  if(seenMenu&&end*1000+11>=dt){
+   timedHitch=true;
+   if(dt>100&&pipe>100&&end>lastPipelinePause){
+    lastPipelinePause=end;PipelinePauses++;PipelinePauseMs+=pipe;
+    if(firstPlayEnd<0)EarlyPipelinePauses++;
+   }
+  }
   if(rate=="1"&&seenMenu)Stalls.Add(end,dt,hasPipe?pipe:-1,firstPlayEnd<0);
   if(rate=="0")gaps.Add(end,dt);
   // chg is the age in ms of the last requested-rate change at the
