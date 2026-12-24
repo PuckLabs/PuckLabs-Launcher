@@ -29,6 +29,8 @@ The **FSR** option uses the game’s built-in upscaler. Existing profiles and di
 
 For Play Now, select **4K · Match** and **Save**. This profile leaves resolution changes to the game and waits for the next presentation cycle when a frame is late. To set a fixed render scale, choose **Quality** under **Graphics** and adjust the scale under **Custom**.
 
+On the Radeon RX 7900 XT, **4K · Match** uses a separate GPU queue for readbacks. To keep the same graphics settings with the original queue, select **Graphics → In-game scaling** instead of **In-game scaling · GPU**.
+
 **Diagnostics** shows how long the engine produced a 3840 × 2160 image during play. It checks both the source and the final image rectangle. The monitor and stream may show a lower resolution.
 
 For 4K streaming, request 3840 × 2160 at 60 FPS in Moonlight and enable Apollo’s virtual display. With that display active, save **4K · Match** in profile 3. **Stream** compares the client request with the Windows desktop. Check Moonlight’s statistics for the frame rate received by the client.

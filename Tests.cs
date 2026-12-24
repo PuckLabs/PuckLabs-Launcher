@@ -192,12 +192,20 @@ class TestBench{
   Check(match.MatchesPlayNow()&&!match.MatchesCareer()&&!match.MatchesIce(true)&&!match.MatchesIce(false)&&!plan.Matches(match),"match scale isolated from fixed presets");
   Check(match.Height==2160&&match.Upscale=="FSR 2"&&match.Fifo&&match.Fps==60&&match.Full&&match.Sharp==15&&match.Gen==0&&match.Auto&&match.Game==p.Game,"4K match output");
   Check(!matchEnv.ContainsKey("KYTY_NHL_RES_SCALE")&&!matchEnv.ContainsKey("KYTY_FORCE_FLIP_RATE")&&matchEnv["KYTY_LATE_FLIP_NOW"]=="0"&&matchEnv["KYTY_OUTPUT_1080P"]=="0","no scale polling or replay override");
-  Check(standard.Env(c).All(k=>k.Key=="KYTY_NHL_RES_SCALE"||matchEnv[k.Key]==k.Value)&&standard.Env(c).Count==matchEnv.Count,"preserve the rest of the 4K preset");
+  Check(standard.Env(c).All(k=>k.Key=="KYTY_NHL_RES_SCALE"||k.Key=="KYTY_READBACK_QUEUE"||matchEnv[k.Key]==k.Value)&&standard.Env(c).Count==matchEnv.Count,"preserve the rest of the 4K preset");
+  Check(match.SeparateReadback&&matchEnv["KYTY_READBACK_QUEUE"]=="1"&&matchEnv["KYTY_FSR2_CAPTURE"]=="0"&&matchEnv["KYTY_FSR3_CAPTURE"]=="0","use the alternate queue without active shader probes");
+  var compatible=match.Copy();compatible.SetQuality(3);
+  var compatibleEnv=compatible.Env(c);
+  Check(!compatible.SeparateReadback&&compatible.GameScale&&compatibleEnv["KYTY_READBACK_QUEUE"]=="0"&&compatibleEnv.Count==matchEnv.Count&&matchEnv.All(k=>k.Key=="KYTY_READBACK_QUEUE"||compatibleEnv[k.Key]==k.Value),"one switch restores the first two 4K match runs");
+  foreach(string model in new[]{"7900 XTX","7900 GRE","9070 XT"}){
+   var other=GPU("AMD Radeon RX "+model+"|1002|20420|744c");
+   Check(!Setup.MatchReadback(other)&&Setup.MatchProfile(other,p.Game,true).Env(other)["KYTY_READBACK_QUEUE"]=="0","retain standard queue on "+model);
+  }
   var serialized=new System.Web.Script.Serialization.JavaScriptSerializer();
   var saved=serialized.Deserialize<Setup>(serialized.Serialize(match));
-  Check(saved.MatchesPlayNow()&&!saved.Env(c).ContainsKey("KYTY_NHL_RES_SCALE")&&saved.Detail.Contains("3840")&&!saved.Detail.Contains("2560"),"persist game scaling without fixed dimensions");
+  Check(saved.MatchesPlayNow()&&saved.SeparateReadback&&!saved.Env(c).ContainsKey("KYTY_NHL_RES_SCALE")&&saved.Detail.Contains("3840")&&!saved.Detail.Contains("2560"),"persist game scaling without fixed dimensions");
   saved.SetQuality(1);
-  Check(!saved.GameScale&&saved.Env(c)["KYTY_NHL_RES_SCALE"]=="0.8824","manual scaling restored");
+  Check(!saved.GameScale&&!saved.SeparateReadback&&saved.Env(c)["KYTY_READBACK_QUEUE"]=="0"&&saved.Env(c)["KYTY_NHL_RES_SCALE"]=="0.8824","manual scaling restored");
   saved=match.Copy();saved.SetHeight(1440,c);
   Check(!saved.GameScale&&saved.Env(c).ContainsKey("KYTY_NHL_RES_SCALE"),"clear game scaling outside 4K");
   saved=match.Copy();saved.SetFrameTarget(120,false,false);
@@ -281,7 +289,7 @@ class TestBench{
   unsupported.Full=false;unsupported.Exact=true;
   Check(!unsupported.NeedsDisplayWarning(display)&&!unsupported.CanShowUhd60(display),"exact test window not a confirmed UHD desktop");
   var stream=Setup.StreamProfile(c,unsupported,true);
-  Check(stream.MatchesPlayNow()&&!stream.Env(c).ContainsKey("KYTY_NHL_RES_SCALE")&&stream.Full&&!stream.Exact&&!stream.TemporaryUhd&&!stream.Auto&&stream.Game==match.Game&&unsupported.Exact&&unsupported.Auto,"direct Apollo launch preserves game scaling without altering the local slot");
+  Check(stream.MatchesPlayNow()&&stream.SeparateReadback&&!stream.Env(c).ContainsKey("KYTY_NHL_RES_SCALE")&&stream.Full&&!stream.Exact&&!stream.TemporaryUhd&&!stream.Auto&&stream.Game==match.Game&&unsupported.Exact&&unsupported.Auto,"direct Apollo launch preserves game scaling without altering the local slot");
   Check(Setup.StreamProfile(c,match,false).Auto&&!Setup.StreamProfile(c,standard,false).Fifo&&Setup.StreamProfile(c,standard,true).Fifo,"keep existing stream settings for fixed profiles");
   var checkScreen=replay.Copy();checkScreen.TemporaryUhd=false;
   Check(!checkScreen.CanShowUhd60(display),"do not mark downsampled output as UHD");

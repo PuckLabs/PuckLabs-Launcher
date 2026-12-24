@@ -124,17 +124,23 @@ public class Setup {
  public bool Full=true, Auto=true, Exact=false, TemporaryUhd=false, Fifo=false;
  public string Upscale="Nativo",Game="";
  public int ScalePct=0,PrebuildSeconds=60;
- public bool GameScale;
+ public bool GameScale,SeparateReadback;
+ // Keep the new queue selection local to the tested Radeon model.
+ // Cards without a validated run retain the original presentation policy.
+ public static bool MatchReadback(Card c){
+  return OffersReplay4K(c)&&Regex.IsMatch(c.Name??"", @"\bRX\s*7900\s*XT\b", RegexOptions.IgnoreCase);
+ }
+ public string GameScaleLabel(){return SeparateReadback?"Scala del gioco · GPU":"Scala del gioco";}
  public bool AllowsGameScale(){return Height==2160&&CanUnlock()&&!UnlockScenes;}
- public void SetQuality(int value){
+ public void SetQuality(int value,bool separateReadback=false){
   if(value<0||value>3||value==3&&!AllowsGameScale())throw new ArgumentOutOfRangeException("value");
-  GameScale=value==3;
+  GameScale=value==3;SeparateReadback=GameScale&&separateReadback;
   Quality=GameScale?0:value;ScalePct=0;
  }
  public static Setup MatchProfile(Card card,string game,bool auto){
   var next=IceProfile(card,game,auto,false);
   if(!OffersReplay4K(card)||!next.AllowsGameScale())throw new InvalidOperationException("Profilo non disponibile.");
-  next.SetQuality(3);next.DeferLateFlip=true;next.Check(card);
+  next.SetQuality(3,MatchReadback(card));next.DeferLateFlip=true;next.Check(card);
   return next;
  }
  public static Setup StreamProfile(Card card,Setup slot,bool direct){
@@ -195,7 +201,7 @@ public class Setup {
  }
  public bool CanUnlock(){return Upscale=="FSR 2"&&Fps==60&&Fifo&&Gen==0;}
  public bool ReplayUhd(){return Height==2160&&UnlockScenes;}
- public void MatchReplayTiming(){if(ReplayUhd())DeferLateFlip=false;if(!AllowsGameScale())GameScale=false;}
+ public void MatchReplayTiming(){if(ReplayUhd())DeferLateFlip=false;if(!AllowsGameScale())GameScale=SeparateReadback=false;}
  public void SetFrameTarget(int fps,bool fifo,bool replay){
   Fps=fps;Fifo=fifo;UnlockScenes=replay;
   MatchReplayTiming();
@@ -212,7 +218,7 @@ public class Setup {
  public string UpscaleLabel(){return Upscale=="FSR 2"?"FSR":Upscale;}
  public bool SupportsFifo(){return Upscale=="FSR 2"||Upscale=="XeSS";}
  public void SetUpscale(string value){
-  Upscale=value;if(!AllowsGameScale())GameScale=false;
+  Upscale=value;if(!AllowsGameScale())GameScale=SeparateReadback=false;
   if(value!="DLSS")Gen=0;
   if(!SupportsFifo())Fifo=false;
   if(!CanUnlock())UnlockScenes=false;
@@ -257,6 +263,7 @@ public class Setup {
  public void Check(Card c) {
   if(!new[]{1080,1440,2160}.Contains(Height)||!new[]{60,120,144}.Contains(Fps)||Quality<0||Quality>2||Sharp<0||Sharp>100)throw new Exception("Profilo non valido. Scegli Consigliato.");
   if(!new[]{"Nativo","FSR 2","FSR 4","XeSS","DLSS"}.Contains(Upscale))throw new Exception("Tecnologia non disponibile.");
+  if(SeparateReadback&&(!GameScale||!MatchReadback(c)))throw new Exception("Coda GPU non disponibile con questo profilo.");
   if(GameScale&&(!AllowsGameScale()||ScalePct!=0||Quality!=0))throw new Exception("Scala del gioco non disponibile con questo profilo.");
   if(ScalePct!=0&&(ScalePct<50||ScalePct>MaxPct||Upscale=="Nativo"||Duy))throw new Exception("Scala personalizzata fuori intervallo.");
   if((ReplayUhd()&&DeferLateFlip)||!new[]{15,30,60}.Contains(PrebuildSeconds)||Duy&&(PrebuildSeconds!=60||DeferLateFlip))throw new Exception("Opzioni di presentazione non valide per questa build.");
@@ -280,7 +287,8 @@ public class Setup {
   var cfg=js.Deserialize<Config>(Core.Resource(Duy?"duy.json":"official.json"));
   var e=cfg.emu.env;
   foreach(string key in e.Keys)if(!Regex.IsMatch(key,@"^(KYTY|SDL)_[A-Z0-9_]+$"))throw new Exception("Opzione non riconosciuta.");
-  e["KYTY_PIPELINE_PREBUILD_MS"]=(PrebuildSeconds*1000).ToString(CultureInfo.InvariantCulture);e["KYTY_READBACK_QUEUE"]="0";
+  e["KYTY_PIPELINE_PREBUILD_MS"]=(PrebuildSeconds*1000).ToString(CultureInfo.InvariantCulture);
+  e["KYTY_READBACK_QUEUE"]=SeparateReadback?"1":"0";
   if(!Duy&&DeferLateFlip)e["KYTY_LATE_FLIP_NOW"]="0";
   // This key is also in official.json. Unset it to leave scene transitions
   // to the game. A numeric scale, even 1.0, starts Faceoff's override.

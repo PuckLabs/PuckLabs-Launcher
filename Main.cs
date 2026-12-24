@@ -305,8 +305,11 @@ partial class Launcher {
   }
   if(n==3){
    var options=new List<string>{"Qualità   ·   67%","Bilanciata   ·   59%","Prestazioni   ·   50%"};
-   if(p.AllowsGameScale())options.Add("Scala del gioco");
-   Pop(b,options.ToArray(),i=>{p.SetQuality(i);Alter();},p.GameScale?3:p.ScalePct>0?-1:p.Quality);
+   if(p.AllowsGameScale()){
+    options.Add("Scala del gioco");
+    if(Setup.MatchReadback(c))options.Add("Scala del gioco · GPU");
+   }
+   Pop(b,options.ToArray(),i=>{p.SetQuality(Math.Min(i,3),i==4);Alter();},p.SeparateReadback?4:p.GameScale?3:p.ScalePct>0?-1:p.Quality);
   }
   if(n==5){
    var targets=new List<string>{"60 FPS","120 FPS   ·   Sperimentale","144 FPS   ·   Sperimentale"};
@@ -670,6 +673,7 @@ partial class Launcher {
         if(!p.MatchesCareer()||p.InternalW!=2304||p.InternalH!=1296||!T("Val3").Text.Contains("60")||AutoNow||!T("Route").Text.Contains("2304"))throw new Exception("UHD Career light "+code);
         Ice4K();
         if(!B("CLate").IsEnabled)throw new Exception("Standard late flip selection "+code);
+        if(p.SeparateReadback!=(c.Arch=="RDNA 3")||p.SeparateReadback!=T("Val3").Text.Contains("GPU"))throw new Exception("Match queue "+code);
         if(T("Val2").Text!="FSR"||!p.MatchesPlayNow()||p.Env(c).ContainsKey("KYTY_NHL_RES_SCALE")||AutoNow||T("Route").Text.Contains("2560")||T("Val3").Text.Contains("%")||Get<Slider>("CScale").IsEnabled)
          throw new Exception("Match profile "+code);
         p.SetQuality(0);Draw();

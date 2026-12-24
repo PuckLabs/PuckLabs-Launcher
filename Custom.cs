@@ -16,7 +16,7 @@ partial class Launcher {
  bool sliders;
  static string Pct(double x){return (100*x).ToString("0.#")+"%";}
  static string Side(Setup s){
-  return s.Height+"p · "+s.UpscaleLabel()+" · "+(s.GameScale?"Auto":Pct(s.Ratio))+" · "+s.Fps+(s.UnlockScenes?" FIFO + Replay":s.Fifo?" FIFO":" FPS")+" · RCAS "+s.Sharp+"%";
+  return s.Height+"p · "+s.UpscaleLabel()+" · "+(s.GameScale?(s.SeparateReadback?"Auto GPU":"Auto"):Pct(s.Ratio))+" · "+s.Fps+(s.UnlockScenes?" FIFO + Replay":s.Fifo?" FIFO":" FPS")+" · RCAS "+s.Sharp+"%";
  }
  void CompareView(){
   bool ok=held!=null&&heldDevice==c.Key;
@@ -43,7 +43,7 @@ partial class Launcher {
  }
  void SliderLabels(){
   string ratio=p.GameScale?"Auto":Pct(p.Ratio);
-  T("CScaleVal").Text=p.GameScale?"Scala del gioco":ratio+(p.ScalePct>0?"   ·   Custom":p.Upscale=="Nativo"?"   ·   Nativo":p.Quality==0?"   ·   Qualità":p.Quality==1?"   ·   Bilanciata":"   ·   Prestazioni");
+  T("CScaleVal").Text=p.GameScale?p.GameScaleLabel():ratio+(p.ScalePct>0?"   ·   Custom":p.Upscale=="Nativo"?"   ·   Nativo":p.Quality==0?"   ·   Qualità":p.Quality==1?"   ·   Bilanciata":"   ·   Prestazioni");
   T("CSharpVal").Text=p.Sharp==0?"Off":p.Sharp+"%";
   T("CRoute").Text=p.Detail;
   Get<Border>("CBar").Width=345*p.Ratio*p.Ratio;
@@ -53,7 +53,7 @@ partial class Launcher {
   T("CNote").Text=p.TemporaryUhd?"Desktop in 4K durante la partita. La risoluzione di Moonlight resta invariata.":(p.Width>c.W||p.Height>c.H)?"Il desktop mostra al massimo "+Fit()+". Controlla la voce Schermo.":"Per vedere gli FPS della partita apri Diagnosi.";
   T("Route").Text=p.Detail;T("Budget").Text="Scala interna    "+ratio;
   Get<Border>("VBar").Width=300*p.Ratio;
-  T("Val3").Text=p.GameScale?"Scala del gioco":p.Upscale=="Nativo"?"100%   ·   Nativo":p.ScalePct>0?"Custom   ·   "+ratio:new[]{"Qualità","Bilanciata","Prestazioni"}[p.Quality]+"   ·   "+ratio;
+  T("Val3").Text=p.GameScale?p.GameScaleLabel():p.Upscale=="Nativo"?"100%   ·   Nativo":p.ScalePct>0?"Custom   ·   "+ratio:new[]{"Qualità","Bilanciata","Prestazioni"}[p.Quality]+"   ·   "+ratio;
   T("SharpVal").Text=T("CSharpVal").Text;
   B("Profile").Content="Profilo "+profile+(changed?"   •":"")+"    ▾";
   CompareView();
@@ -89,7 +89,7 @@ partial class Launcher {
   B("CPre").IsEnabled=!p.Duy;B("CLate").IsEnabled=!p.Duy&&!p.ReplayUhd();
   B("CPre").Content=p.Duy?"Default duy64":"Fino a "+p.PrebuildSeconds+" secondi    ▾";
   B("CLate").Content=p.Duy?"Default duy64":p.DeferLateFlip?"Attendi il ciclo    ▾":"Appena pronti    ▾";
-  T("CTip").Text=p.ReplayUhd()?"In 4K Replay i fotogrammi in ritardo compaiono appena pronti.":p.Duy?"duy64 usa i tempi di preparazione predefiniti.":p.DeferLateFlip?"«Attendi il ciclo» è sperimentale. Se il gioco rallenta, scegli «Appena pronti».":p.PrebuildSeconds<60?"Se il gioco scatta all’ingresso sul ghiaccio, prova 60 secondi.":"La preparazione termina appena la cache è pronta, entro 60 secondi.";
+  T("CTip").Text=p.SeparateReadback?"Coda GPU separata. Per disattivarla, scegli Scala del gioco in Grafica.":p.ReplayUhd()?"In 4K Replay i fotogrammi in ritardo compaiono appena pronti.":p.Duy?"duy64 usa i tempi di preparazione predefiniti.":p.DeferLateFlip?"«Attendi il ciclo» è sperimentale. Se il gioco rallenta, scegli «Appena pronti».":p.PrebuildSeconds<60?"Se il gioco scatta all’ingresso sul ghiaccio, prova 60 secondi.":"La preparazione termina appena la cache è pronta, entro 60 secondi.";
   SliderLabels();
  }
  void BindCustom(){

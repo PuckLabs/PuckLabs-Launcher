@@ -1080,3 +1080,6 @@ Mappa delle risorse CAS incompleta.	The CAS resource map is incomplete.	Die CAS-
 Voce CAS incoerente in	Inconsistent CAS entry in	Widersprüchlicher CAS-Eintrag in
 Mappa CAS incompatibile con gli intervalli.	The CAS map does not match the ranges.	Die CAS-Zuordnung stimmt nicht mit den Bereichen überein.
 Ripartizione CAS non valida.	The CAS byte counts do not add up.	Die Byteanzahlen der CAS-Bereiche ergeben nicht die Gesamtsumme.
+Scala del gioco · GPU	In-game scaling · GPU	Spielskalierung · GPU
+Coda GPU non disponibile con questo profilo.	The separate GPU queue is unavailable for this profile.	Für dieses Profil ist keine separate GPU-Warteschlange verfügbar.
+Coda GPU separata. Per disattivarla, scegli Scala del gioco in Grafica.	Separate GPU queue enabled. Select In-game scaling in Graphics to turn it off.	Separate GPU-Warteschlange aktiv. Zum Abschalten unter Grafik die Option Skalierung im Spiel wählen.
