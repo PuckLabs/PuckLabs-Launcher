@@ -193,7 +193,12 @@ class TestBench{
   faultTrial.Line("Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027");
   Check(!faultTrial.CanTryDeferred(standard),"no timing recommendation for unconfirmed timing");
   faultTrial.Line("NHL27LATEFLIP: n=31");
-  Check(faultTrial.CanTryDeferred(standard)&&!faultTrial.CanTryDeferred(otherTiming)&&!faultTrial.CanTryDeferred(replay),"single opt-in change for standard timing only");
+  Check(faultTrial.CanTryDeferred(standard)&&faultTrial.CanTryDeferred(otherTiming)&&!faultTrial.CanTryDeferred(replay),"offer native trial only for non-replay profiles");
+  var safeFinish=Setup.FinishTrial(c,otherTiming);
+  Check(safeFinish.Height==1080&&safeFinish.Upscale=="Nativo"&&safeFinish.Fps==60&&safeFinish.DeferLateFlip&&!safeFinish.Full&&!safeFinish.Fifo&&safeFinish.Sharp==0&&!safeFinish.TemporaryUhd&&!safeFinish.UnlockScenes,"use the exact windowed profile that returned to Play Now");
+  Check(safeFinish.Game==otherTiming.Game&&safeFinish.Auto==otherTiming.Auto&&otherTiming.Height==2160&&otherTiming.Fifo&&otherTiming.Full,"finish trial preserves saved profile and location");
+  faultTrial.Line("Launcher presentation=deferred");
+  Check(faultTrial.CanTryDeferred(otherTiming),"UHD failure with deferred timing still offers native trial");
   var baseEnv=standard.Env(c);var trialEnv=otherTiming.Env(c);
   Check(trialEnv.Count==baseEnv.Count+1&&baseEnv.All(v=>trialEnv[v.Key]==v.Value),"preserve the rest of the profile");
   var nativeTrial=Setup.Preset(c,1);
@@ -554,7 +559,7 @@ class TestBench{
    string legacyHome=Path.Combine(storage,"previous"),copyRoot=Path.Combine(multi,"Gioco");
    string oldDir=Path.Combine(legacyHome,"Profili","0123456789ABCDEF");Directory.CreateDirectory(oldDir);
    File.WriteAllText(Path.Combine(oldDir,"1002-744c-1920x1080-1.json"),"{\"Game\":\""+skeleton.Replace("\\","\\\\")+"\"}");
-   Check(GameFolder.Recall(legacyHome)==skeleton&&!File.Exists(Path.Combine(legacyHome,"ultimo-gioco.txt")),"read-only RC3 migration");
+   Check(GameFolder.Recall(legacyHome)==skeleton&&!File.Exists(Path.Combine(legacyHome,"ultimo-gioco.txt")),"read-only legacy migration");
    File.WriteAllText(Path.Combine(oldDir,"1002-744c-3840x2160-3.json"),"{\"Game\":\""+copyRoot.Replace("\\","\\\\")+"\"}");
    Check(GameFolder.Recall(legacyHome)=="","no guessing between two games");
    GameFolder.Remember(copyRoot,home);
@@ -572,7 +577,7 @@ class TestBench{
    File.WriteAllBytes(empty22,new byte[256]);
    var donor=Cas22Repair.Find(new[]{copyRoot},null,null,System.Threading.CancellationToken.None);
    Check(!donor.HasBase&&!donor.Ready&&donor.Known==0&&donor.Examined==1,"truncated donor not usable as base");
-   Check(UiLanguage.Translate("CAS 35 sperimentale","EN")=="Experimental CAS 35"&&UiLanguage.Translate("Errore fatale del motore.","DE")=="Schwerwiegender Engine-Fehler.","RC4 translations");
+   Check(UiLanguage.Translate("CAS 35 sperimentale","EN")=="Experimental CAS 35"&&UiLanguage.Translate("Errore fatale del motore.","DE")=="Schwerwiegender Engine-Fehler.","diagnostics translations");
    string invalid=Path.Combine(multi,"app0");File.WriteAllText(Path.Combine(invalid,@"sce_sys\param.json"),"{}");
    Check(Core.ResolveGame(invalid,out why)==""&&why.Contains("versione"),"mismatched version");
    var pkgRoot=Path.Combine(storage,"pkg");Directory.CreateDirectory(pkgRoot);
@@ -744,12 +749,16 @@ class TestBench{
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
     Check(ReleaseFeed.Current=="1.2.0"&&ReleaseFeed.Display=="1.2","display version");
     var stableFeed="["+feedRow("1.1.0")+","+feedRow("1.2.0")+"]";
-    foreach(string old in new[]{"1.0.0-rc.3","1.0.0-rc.4","1.0.0-rc.5","1.1.0","1.1.1","1.1.2","1.1.3","1.1.4","1.1.5"})
+    // Older clients must upgrade directly using only the two supported stable releases.
+    var previewClients=Enumerable.Range(1,10).Select(sequence=>"1.0.0-rc."+sequence);
+    var maintenanceClients=Enumerable.Range(0,10).Select(sequence=>"1.1."+sequence);
+    foreach(string old in previewClients.Concat(maintenanceClients))
      Check(ReleaseFeed.Select(stableFeed,old).Version=="1.2.0","direct update from "+old);
     Check(ReleaseFeed.Select(stableFeed,"1.2.0")==null,"no update loop");
-    Check(ReleaseFeed.Select("["+feedRow("1.1.0")+"]","1.0.0-rc.5").Version=="1.1.0","first stable upgrade from RC5");
+    Check(ReleaseFeed.Select("["+feedRow("1.1.0")+"]",previewClients.Last()).Version=="1.1.0","first stable upgrade from preview");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+","+feedRow("1.2.0-rc.1")+"]","1.1.0")==null,"stay stable after upgrade");
-    Check(ReleaseFeed.Select("["+feedRow("1.1.1")+"]","1.1.0").Version=="1.1.1","1.1 to maintenance update");
+    var patchVersion=maintenanceClients.ElementAt(1);
+    Check(ReleaseFeed.Select("["+feedRow(patchVersion)+"]","1.1.0").Version==patchVersion,"maintenance update ordering");
     string mixedFeed="["+feedRow("2.0.0-rc.1")+","+feedRow("1.1.0")+","+stable+"]";
     Check(ReleaseFeed.Select(mixedFeed,"1.0.0").Version=="1.1.0","stable channel skips future RC");
     Check(ReleaseFeed.Select(mixedFeed,"1.1.0")==null,"stable channel ignores RC-only update");

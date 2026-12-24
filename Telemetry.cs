@@ -71,11 +71,11 @@ public class SessionInfo {
  public string PresentationTiming {get;private set;}
  public long LatePresents {get;private set;}
  static readonly Regex LateCountRx=new Regex(@"\ANHL27LATEFLIP: n=([0-9]{1,6})\z");
- // One timing change only, offered for matching standard Faceoff sessions.
+ // The complete UHD run also failed with deferred presentation. Offer the tested 1080p profile only.
  public bool CanTryDeferred(Setup current){
-  if(current==null||!FinishFault||DeviceLost||BrokenResource||FatalError||PresentationTiming!="standard"||
-     ScenesUnlocked||current.DeferLateFlip||current.UnlockScenes||current.Fps!=60||current.Gen!=0||current.Duy)return false;
-  if(!((current.Height==1080&&current.Upscale=="Nativo")||
+  if(current==null||!FinishFault||DeviceLost||BrokenResource||FatalError||PresentationTiming==null||
+     ScenesUnlocked||current.UnlockScenes||current.Fps!=60||current.Gen!=0||current.Duy)return false;
+  if(!((current.Height==1080&&current.Upscale=="Nativo"&&!current.DeferLateFlip&&PresentationTiming=="standard")||
      (current.Height==2160&&current.Upscale=="FSR 2"&&current.Fifo)))return false;
   return ProfileUsed!=null&&"Launcher profile="+ProfileUsed==ProfileLine(current);
  }

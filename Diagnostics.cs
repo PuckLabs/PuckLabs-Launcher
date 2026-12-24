@@ -152,7 +152,7 @@ partial class Launcher {
        "Errore di lettura nel motore grafico durante il ritorno al menu. In carriera, verifica il risultato con Continue.";
      if(!offerCareer&&c.Known&&a.CanTryDeferred(p)){
       timingTrial=a;
-      note="Errore di lettura 0x27. Prova «Attendi il ciclo» per i fotogrammi in ritardo. Il profilo salvato resta invariato.";
+      note="Errore di lettura 0x27. Prova 1080p in finestra con «Attendi il ciclo». Il profilo salvato resta invariato.";
      }
      if(a.BackupNote!="")note+="\n"+a.BackupNote;
      diagDestination=timingTrial!=null?6:offerCareer?0:3;
@@ -188,7 +188,7 @@ partial class Launcher {
   }
   T("DHeadline").ToolTip=a.TimingSource==""?null:a.TimingSource;
   T("DHeadline").Text=heading;T("DAdvice").Text=note;
-  B("DiagLink").Content=timingTrial!=null?"Attendi il ciclo":offerLight?"Prova al 60%":offerCareer?"Prova 4K Carriera":diagDestination==0?"Apri grafica":diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
+  B("DiagLink").Content=timingTrial!=null?"Prova 1080p":offerLight?"Prova al 60%":offerCareer?"Prova 4K Carriera":diagDestination==0?"Apri grafica":diagDestination==8?"Apri integrità":diagDestination==4?"Apri streaming":diagDestination==1?"Apri sistema":"Vedi sessioni";
   T("DRate").ToolTip="Media interna dopo il primo menu. Esclude avvio, menu e transizioni. Gli FPS ricevuti sul client vanno misurati in Moonlight.";
   T("DLate").ToolTip="Tempi a ritmo di gioco. Le finestre di circa 5 s sono abbinate entro 1 s. Il conteggio può essere parziale.";
   T("DRam").ToolTip="Il budget video è la memoria disponibile per NHL e varia con il carico degli altri programmi.";

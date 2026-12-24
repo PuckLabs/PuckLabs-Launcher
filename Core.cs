@@ -192,6 +192,12 @@ public class Setup {
   p.Quality=n==0&&c.VRAM<=8192?2:0;
   return p;
  }
+ public static Setup FinishTrial(Card c,Setup current){
+  var trial=Preset(c,1);
+  trial.Game=current.Game;trial.Auto=current.Auto;
+  trial.Full=false;trial.DeferLateFlip=true;trial.Check(c);
+  return trial;
+ }
  public static Setup ForDisplay(Card c){
   if(c.W>=3840&&c.H>=2160&&c.Fast&&c.VRAM>=15360)return Preset(c,3);
   if(c.W>=2560&&c.H>=1440&&c.Fast)return Preset(c,2);

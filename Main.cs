@@ -586,7 +586,8 @@ partial class Launcher {
    int pageTarget=diagDestination;
    if(timingTrial!=null){
     if(!timingTrial.CanTryDeferred(p)){ReadLog();return;}
-    var trial=p.Copy();trial.DeferLateFlip=true;trial.Check(c);
+    if(changed&&!Confirm("Sostituire le modifiche non salvate con il profilo di prova a 1080p?"))return;
+    var trial=Setup.FinishTrial(c,p);
     p=trial;timingTrial=null;Go(6);Alter();
     Tell("Prova attiva. Per tornare alle impostazioni salvate scegli Ripristina.");
     return;
@@ -732,6 +733,16 @@ partial class Launcher {
        if(offerCareer||diagDestination!=3||!T("DTitle").ToolTip.ToString().Contains(UiLanguage.Tr(chart.BackupNote)))throw new Exception("Show verified copy "+code);
        if(gpu.StartsWith("AMD Radeon RX 7900")){
         var state=p;bool wasChanged=changed;int wasSelected=selected;
+        p=Setup.IceProfile(c,p.Game,p.Auto,false);
+        var uhdExit=new SessionInfo();
+        uhdExit.Line(SessionInfo.ProfileLine(p));uhdExit.Line(SessionInfo.PresentationLine(p));
+        uhdExit.Line("Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027");
+        ShowDiagnosis(uhdExit,"QA");
+        if(timingTrial==null||!T("DAdvice").Text.Contains("1080p"))throw new Exception("UHD finish option "+code);
+        changed=false;
+        B("DiagLink").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(p.Height!=1080||p.Full||p.Fifo||!p.DeferLateFlip||p.Upscale!="Nativo"||!changed)throw new Exception("Finish fallback "+code);
+        changed=false;
         p=Setup.Preset(c,1);
         var recovered=new SessionInfo();
         recovered.Line(SessionInfo.ProfileLine(p));recovered.Line(SessionInfo.PresentationLine(p));

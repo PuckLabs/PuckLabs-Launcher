@@ -48,7 +48,7 @@ Ogni cartella di copie automatiche può contenere fino a 256 MiB e 8.192 voci. A
 
 Il gioco può chiudersi quando torni al menu da **Quit Game** o **Finish Game**. PuckLabs riconosce l’errore di memoria osservato in questi casi e mostra l’esito della copia di sicurezza in **Diagnosi**. In carriera, verifica il risultato con **Continue**. La copia automatica conserva i dati precedenti alla partita.
 
-Se compare **Attendi il ciclo** in Diagnosi, puoi provare una diversa gestione dei fotogrammi in ritardo. Il pulsante apre Personalizza senza avviare il gioco. La modifica resta temporanea finché non scegli **Salva**. Con **Ripristina** ricarichi il profilo salvato. La prova è disponibile dopo l’errore di lettura 0x27 con un profilo Faceoff corrispondente a 60 FPS, in 1080p nativo o in 4K con FSR 2 e FIFO. Il risultato può variare in base alla sessione.
+Dopo l’errore di lettura 0x27, **Diagnosi → Prova 1080p** prepara una configurazione temporanea in finestra a 60 FPS con **Attendi il ciclo**. Il pulsante apre **Custom** senza avviare il gioco. Con **Ripristina** ricarichi il profilo salvato. Il problema può ripresentarsi in 4K anche con **Attendi il ciclo**.
 
 </details>
 
