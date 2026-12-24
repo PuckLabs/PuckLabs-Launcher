@@ -15,6 +15,10 @@ You need Windows x64, .NET Framework 4.8, an AVX2 CPU, a Vulkan driver and the x
 3. Select **Save**, then **System → Check and prepare**. With downloads enabled, PuckLabs downloads the required engine from GitHub and checks its files.
 4. Choose a preset under **Graphics** and select **Play**. You can save three profiles per GPU and desktop resolution.
 
+## Test system
+
+We develop, test and play on a Windows PC with an Intel Core i9-14900K, an AMD Radeon RX 7900 XT and 32 GB of RAM. Our 4K match tests use this setup. Performance can vary with other hardware and drivers.
+
 ## 4K settings
 
 On supported Radeon systems with at least 15 GiB of VRAM and 22 GiB of detected system memory, open **Graphics** and select a profile.
