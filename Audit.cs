@@ -17,6 +17,8 @@ class Audit {
       info.UHDWindows,info.Turns,info.SceneMinWindows>0?info.SceneMinFps.ToString("0.00"):"n.d.",info.SceneBelow30,info.SceneMinWindows);
     Console.WriteLine("Cambi > 50 ms {0} | > 100 ms {1} | Picco interno {2}",info.ChangeOver50,info.ChangeOver100,info.ChangeOver50>0?info.ChangePeak.ToString("0.0")+" ms":"n.d.");
     if(info.CutSummary!="")Console.WriteLine(info.CutSummary);
+    if(info.Stalls.Count>0)Console.WriteLine(info.StallSummary);
+    if(info.FinishFault)Console.WriteLine("Errore di memoria già osservato a fine partita (0xC0000005). La firma non identifica la modalità.");
     Console.WriteLine("Passaggi con attese prolungate verso 30 FPS {0} | Soglia per la prova 4K {1}",info.ToScene.WaitBursts,info.RepeatedSceneWaits?"raggiunta":"non raggiunta");
     if(partial||info.HasFault||info.ExitCode!="0x00000000"||info.Turns==0){
      Console.WriteLine("Registro parziale, interrotto o senza azione.");return 2;

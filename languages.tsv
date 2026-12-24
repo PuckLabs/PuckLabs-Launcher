@@ -983,3 +983,12 @@ Misuro almeno 60 s sul ghiaccio dopo il riscaldamento. In 4K su Radeon controllo
 Scala richiesta	Requested scale	Angeforderte Skalierung
 Sostituire le modifiche non salvate con il profilo Carriera?	Replace unsaved changes with the Career preset?	Ungespeicherte Änderungen durch das Karriereprofil ersetzen?
 Pochi cambi di scena misurati. Resto al 64% in attesa di un confronto.	Too few timed scene changes. Keeping 64% until another comparison is available.	Zu wenige gemessene Szenenwechsel. Bis zum nächsten Vergleich bleibt die Skalierung bei 64 %.
+Pause ≥ 1 s a 30 FPS richiesti	Stalls ≥ 1 s at a 30 FPS target	Pausen ≥ 1 s bei 30 FPS Ziel
+Prima del primo tratto di azione	Before the first gameplay interval	Vor dem ersten Spielabschnitt
+Pipeline durante il picco	Pipeline time during the longest stall	Pipeline-Zeit beim längsten Stillstand
+Pause con almeno 1 s di pipeline	Stalls with at least 1 s of pipeline time	Pausen mit mindestens 1 s Pipeline-Zeit
+Nuove pipeline memorizzate	New pipelines stored	Neu gespeicherte Pipelines
+Le pause possono includere menu e filmati. Il registro non identifica la scena. I tempi delle pipeline possono sovrapporsi.	Stalls can include menus and cutscenes. The log does not identify the scene. Pipeline timings may overlap.	Die Pausen können Menüs und Zwischensequenzen betreffen. Das Protokoll nennt keine Szene. Pipeline-Zeiten können sich überschneiden.
+Conserva la cache e confronta la stessa introduzione al prossimo avvio.	Keep the cache and compare the same intro on the next launch.	Behalte den Cache und vergleiche beim nächsten Start denselben Einlauf.
+In Be a Pro verifica il risultato con Continue. Il pulsante prepara il profilo Carriera. L’errore può verificarsi anche a fine partita rapida.	In Be a Pro, check the result with Continue. The button prepares the Career preset. The error can also occur after a quick match.	Prüfe in Be a Pro das Ergebnis über Continue. Die Schaltfläche wählt das Karriereprofil. Der Fehler kann auch nach einem schnellen Spiel auftreten.
+Lo stesso errore è comparso a fine partita rapida e in Be a Pro. In carriera controlla il risultato con Continue. I replay standard non escludono l’errore.	The same error occurred after a quick match and in Be a Pro. In Career, check the result with Continue. It can happen with standard replays too.	Derselbe Fehler trat nach einem schnellen Spiel und in Be a Pro auf. Prüfe in der Karriere das Ergebnis über Continue. Auch mit normalen Wiederholungen kann der Fehler auftreten.

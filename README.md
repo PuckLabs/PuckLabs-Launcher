@@ -50,7 +50,13 @@ Quando chiudi il gioco, apri **Diagnosi**. Con Faceoff il launcher confronta in 
 - **Carriera invariata** significa che il launcher non ha rilevato modifiche ai salvataggi precedenti. Il gioco può creare un altro slot anche prima del primo ingaggio.
 - **Carriera da verificare** indica che mancano dati per il confronto.
 
-Se il registro riporta lo stesso errore che ho incontrato dopo **Finish Game**, sulle Radeon compatibili trovi **Prova 4K Carriera**. Il pulsante prepara le impostazioni e lascia a te la scelta di salvarle.
+Ho registrato lo stesso errore di memoria dopo **Finish Game** in carriera e alla fine di una partita rapida. Può capitare anche con i replay standard. Se il registro mostra i replay sbloccati, sulle Radeon compatibili trovi **Prova 4K Carriera**. Il pulsante prepara le impostazioni e lascia a te la scelta di salvarle.
+
+### Se l’immagine si ferma prima dell’ingaggio
+
+In **Diagnosi → Cache e pipeline grafiche** puoi leggere le pause di almeno un secondo nelle scene in cui il gioco chiede 30 FPS. Passa il mouse sul conteggio per vedere quante arrivano prima del primo tratto di azione, il tempo delle pipeline durante la pausa più lunga e quante nuove pipeline il motore ha memorizzato. Trovi gli stessi dati in **Copia dati** e nel comando `scenes`.
+
+Il conteggio include anche menu e filmati. Il registro non identifica il tunnel né registra l’audio. Le pause lunghe durante la preparazione grafica possono migliorare rivedendo la stessa scena con la cache già pronta. Consiglio di conservarla e di confrontare due avvii nella stessa arena. Questi dati non cambiano la scala di rendering automatica.
 
 ### Se vuoi provare Replay
 

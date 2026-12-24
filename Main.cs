@@ -675,13 +675,19 @@ partial class Launcher {
        ShowDiagnosis(chart,"QA");
        if(!T("DSceneMin").Text.Contains("30")||!T("DSceneMin").ToolTip.ToString().Contains("37")||!T("DChange").Text.EndsWith("1")||!diagnosis.Contains("120 ms"))
         throw new Exception("Scene report "+code);
+       chart.Line("NHL27HITCHWHY t=28 dt=4900ms rate=1 d_pipe=4447");
+       chart.Line("NHL27PIPESTORE prebuilt=1492 used=1007 rebuilt=0 first_use=223 stored=223");
+       ShowDiagnosis(chart,"QA");
+       if(!T("DHitch").Text.Contains("4900")||T("DCache").ToolTip==null||!diagnosis.Contains("4447 ms")||!diagnosis.Contains("223"))throw new Exception("Stall summary "+code);
        chart.Line("Unhandled host exception: type=1 code=3221225477 pc=0x00000009300f4484 access=1 address=0x0000000000000027");
        chart.Line("Launcher career=unchanged");
        chart.Line("Launcher exit=0x00000141");
        ShowDiagnosis(chart,"QA");
+       if(offerCareer||!T("DAdvice").Text.Contains("Continue"))throw new Exception("Standard replay finish "+code);
        if(T("DTitle").ToolTip==null||diagDestination!=0||!T("DHeadline").Text.Contains("Finish Game")||!diagnosis.Contains("Finish Game True"))throw new Exception("Finish fault "+code);
        ShowDiagnosis(null,"QA");
        if(diagDestination!=3||offerCareer||offerLight||T("DTitle").ToolTip!=null)throw new Exception("Stale destination "+code);
+       if(T("DCache").ToolTip!=null||diagnosis.Contains("4447 ms"))throw new Exception("Stale stall "+code);
        if(T("DSceneMin").Text!=""||T("DChange").Text!="")throw new Exception("Stale scene values "+code);
       }
       for(int i=0;i<tabs.Length;i++){Go(i);w.Measure(new Size(1050,754));w.Arrange(new Rect(0,0,1050,754));w.UpdateLayout();}

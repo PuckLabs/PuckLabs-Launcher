@@ -30,6 +30,26 @@ static class SceneTests {
   foreach(var pair in a)if(pair.Key!="KYTY_NHL_RES_SCALE"&&b[pair.Key]!=pair.Value)throw new Exception("extra career change "+pair.Key);
   check(!b.ContainsKey("KYTY_FORCE_FLIP_RATE")&&!b.ContainsKey("KYTY_LATE_FLIP_NOW")&&b["KYTY_READBACK_QUEUE"]=="0"&&
    b["KYTY_FSR1"]=="0"&&!light.Auto&&light.Gen==0&&light.Upscale=="FSR 2"&&light.Fifo,"preserve career timing and user settings");
+  var stalls=new SessionInfo();
+  stalls.Line("NHL27HITCHWHY t=5 dt=4500ms rate=1 d_pipe=4400");
+  stalls.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1 at 6.6 s (flips at rate 1)");
+  stalls.Line("NHL27HITCHWHY t=8 dt=999.9ms rate=1 d_pipe=950");
+  stalls.Line("NHL27HITCHWHY t=9 dt=1000ms rate=0 d_pipe=909");
+  stalls.Line("NHL27HITCHWHY t=10 dt=12345ms rate=1 d_pipe=11000");
+  check(stalls.StallSummary==""&&stalls.Stalls.Count==0,"exclude startup, short, action and invalid times");
+  for(int n=0;n<2;n++)stalls.Line("NHL27HITCHWHY t=176.80 dt=4900.4ms rate=1 d_pipe=4447.6+0.0+0.0/62/983.7");
+  check(stalls.Stalls.Count==1&&!stalls.StallSummary.Contains("Prima del primo")&&stalls.Stalls.PipelineAtPeak==4447.6,"no duplicate or unproven early classification");
+  stalls.Line("NHL27WHYSUM t=211.20 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+  stalls.Line("NHL27HITCHWHY t=216 dt=1000ms rate=1 d_pipe=2");
+  stalls.Line("NHL27HITCHWHY t=225 dt=3000ms rate=1 d_pipe=1200+300+0/2/1199");
+  stalls.Line("NHL27PIPESTORE prebuilt=1705 used=1285 rebuilt=0 first_use=85 stored=85");
+  stalls.Line("NHL27PIPESTORE prebuilt=1705 used=1285 rebuilt=0 first_use=85 stored=100");
+  check(stalls.Stalls.Count==3&&stalls.Stalls.LongPipeline==2&&stalls.Stalls.Early==1&&stalls.Stalls.PeakEnd==176.8&&stalls.Stalls.Peak==4900.4&&stalls.Stalls.Total==8900.4,"include threshold, separate early, count pipe and preserve peak");
+  check(stalls.CachedThisRun==85&&stalls.StallSummary.Contains("Prima del primo")&&stalls.StallSummary.Contains("85")&&stalls.ChangeOver50==0&&!stalls.RepeatedSceneWaits,"new pipeline counters are cumulative, no impact on scale");
+  stalls.Truncated=true;
+  check(!stalls.StallSummary.Contains("Prima del primo"),"no early classification for partial data");
+  stalls.Line("NHL27HITCHWHY t=244.01 dt=5000.9ms rate=1");
+  check(stalls.Stalls.PeakPipelineText=="—"&&stalls.Stalls.LongPipeline==2,"absent pipeline measurement is unknown");
   var s=Log(2);
   check(s.ToScene.Over100==2&&s.ToIce.Over50==0&&s.ToScene.WaitBursts==2&&!s.RepeatedSceneWaits,"warmup and duplicate suppression");
   s.Line("NHL27HITCHWHY t=104.28 dt=102ms rate=1 chg=423 q_wait=38");

@@ -173,6 +173,34 @@ public class SessionInfo {
   if(fps<30)ShortBelow30++;
  }
  public double SceneMinFps,ChangePeak;
+ // A multi-second stall can precede the first shift. Keep it separate
+ // from the cut and action filters, and never infer a specific cutscene.
+ public sealed class SceneStalls {
+  public int Count,Early,LongPipeline;
+  public double Total,Peak,PeakEnd,PipelineAtPeak;
+  public string PeakPipelineText {get{return PipelineAtPeak>=0?PipelineAtPeak.ToString("0.#")+" ms":"—";}}
+  double lastEnd=-1;
+  internal void Add(double end,double ms,double pipeline,bool early){
+   if(ms<1000||end<=lastEnd||end*1000+11<ms)return;
+   lastEnd=end;
+   Count++;Total+=ms;
+   if(early)Early++;
+   if(pipeline>=1000)LongPipeline++;
+   if(ms>Peak){Peak=ms;PeakEnd=end;PipelineAtPeak=pipeline;}
+  }
+ }
+ public readonly SceneStalls Stalls=new SceneStalls();
+ public int CachedThisRun=-1;
+ static readonly Regex StoreProgress=new Regex(@"^NHL27PIPESTORE prebuilt=\d{1,8} used=\d{1,8} rebuilt=\d{1,8} first_use=(\d{1,8}) stored=(\d{1,8})(?:\s|$)");
+ public string StallSummary { get {
+  if(Stalls.Count==0)return "";
+  return "Pause ≥ 1 s a 30 FPS richiesti    "+Stalls.Count+"    ·    "+(Stalls.Total/1000).ToString("0.00")+" s"+
+    (!Truncated&&firstPlayEnd>=0?"\nPrima del primo tratto di azione    "+Stalls.Early:"")+
+    "\nPicco    "+Stalls.Peak.ToString("0.#")+" ms @ "+Stalls.PeakEnd.ToString("0.00")+" s"+
+    "\nPipeline durante il picco    "+Stalls.PeakPipelineText+
+    "\nPause con almeno 1 s di pipeline    "+Stalls.LongPipeline+
+    (CachedThisRun<0?"":"\nNuove pipeline memorizzate    "+CachedThisRun);
+ }}
  bool menuBeforePlay;
  double firstPlayEnd=-1,lastTimedWindow=-1,lastChangeHitch=-1;
  public sealed class HitchCounts {
@@ -218,12 +246,12 @@ public class SessionInfo {
  void ReadHitch(string line,Match header){
   double dt=Number(header.Groups[2]);
   if(dt<=50&&line.IndexOf(" d_pipe=",StringComparison.Ordinal)<0)return;
-  double pipe=0,read=0,queue=0;
+  double pipe=0,read=0,queue=0;bool hasPipe=false;
   foreach(Match field in WaitField.Matches(line)){
    double ms=Number(field.Groups[2])+Number(field.Groups[3])+Number(field.Groups[4]);
    if(double.IsInfinity(ms))continue;
    switch(field.Groups[1].Value){
-    case "d_pipe":pipe=ms;break;
+    case "d_pipe":pipe=ms;hasPipe=true;break;
     case "g_read":read=ms;break;
     case "q_wait":queue=ms;break;
    }
@@ -236,6 +264,7 @@ public class SessionInfo {
   var counts=rate=="1"?SceneHitches:rate=="0"&&seenMenu?PlayHitches:null;
   if(counts==null)return;
   double end=Number(header.Groups[1]);
+  if(rate=="1"&&seenMenu)Stalls.Add(end,dt,hasPipe?pipe:-1,firstPlayEnd<0);
   if(rate=="0")gaps.Add(end,dt);
   // chg is the age in ms of the last requested-rate change at the
   // end of the gap. A frame can start before that change. Count the
@@ -371,6 +400,10 @@ public class SessionInfo {
   }else if((m=Hitch.Match(line)).Success){
    ReadHitch(line,m);
   }else if((m=Pipeline.Match(line)).Success)Compile=Math.Max(Compile,Number(m.Groups[1]));
+  else if(line.StartsWith("NHL27PIPESTORE ",StringComparison.Ordinal)&&(m=StoreProgress.Match(line)).Success){
+   int stored=(int)Number(m.Groups[2]);
+   if(stored<=Number(m.Groups[1]))CachedThisRun=Math.Max(CachedThisRun,stored);
+  }
   else if((m=Swap.Match(line)).Success){
    Mode=m.Groups[1].Value;
    if(WindowSize!=""&&WindowSize!=m.Groups[2].Value){changeInWindow=true;CenteredUhd=false;FrameSize="";SourceSize="";}

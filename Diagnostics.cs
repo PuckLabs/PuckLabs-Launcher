@@ -110,8 +110,16 @@ partial class Launcher {
    a.SceneHitches.Any?HitchRow(30,a.SceneHitches):null
   }.Where(row=>row!=null));
   const string explanation="Scatti oltre 50 ms per frequenza richiesta, inclusi i cambi di scena.\nOgni voce conta le attese oltre 25 ms. Lo stesso scatto può comparire in più voci.";
-  T("DHitch").Text=hitches==""?detail:hitches;
-  T("DHitch").ToolTip=hitches==""?null:explanation+"\n"+detail;
+  string stalls=a.StallSummary;
+  const string stallNote="Le pause possono includere menu e filmati. Il registro non identifica la scena. I tempi delle pipeline possono sovrapporsi.";
+  if(stalls!=""){
+   detail+="\n\n"+stalls+"\n"+stallNote;
+   if(a.Stalls.LongPipeline>0)detail+="\nConserva la cache e confronta la stessa introduzione al prossimo avvio.";
+  }
+  T("DCache").ToolTip=stalls==""?null:detail;
+  T("DHitch").Text=stalls==""?(hitches==""?detail:hitches):
+   "Pause ≥ 1 s a 30 FPS richiesti    "+a.Stalls.Count+"\nPicco    "+Ms(a.Stalls.Peak)+"    ·    Pipeline    "+a.Stalls.PeakPipelineText;
+  T("DHitch").ToolTip=hitches==""?(stalls==""?null:detail):explanation+"\n"+hitches+"\n"+detail;
   if(a.TransitionPairs>0)T("DAggregate").ToolTip="Cambi di frequenza    ·    "+a.TransitionOver50+" > 50 ms    ·    "+Ms(a.TransitionPeak)+" max";
   else T("DAggregate").ToolTip=null;
   string heading="Come leggere questi dati",note="La media usa i tratti a ritmo di gioco dopo l’avvio. Esclude i cambi di frequenza. Gli FPS visualizzati dal PC e quelli ricevuti da Moonlight si misurano separatamente.";
@@ -133,8 +141,8 @@ partial class Launcher {
     diagDestination=8;
     if(a.FinishFault){
      heading="Errore già osservato dopo «Finish Game»";
-     offerCareer=Setup.OffersReplay4K(c)&&!p.Duy;
-     note=offerCareer?"Controlla il risultato con Continue. Il pulsante prepara il profilo Carriera senza avviare il gioco o salvare le impostazioni.":"Il risultato potrebbe non essere stato salvato. Controlla la carriera. Per riprovare, scegli 60 FPS con FIFO senza Replay in Grafica.";
+     offerCareer=Setup.OffersReplay4K(c)&&!p.Duy&&a.ScenesUnlocked;
+     note=offerCareer?"In Be a Pro verifica il risultato con Continue. Il pulsante prepara il profilo Carriera. L’errore può verificarsi anche a fine partita rapida.":"Lo stesso errore è comparso a fine partita rapida e in Be a Pro. In carriera controlla il risultato con Continue. I replay standard non escludono l’errore.";
      diagDestination=0;
     }
    }
@@ -181,6 +189,7 @@ partial class Launcher {
    "Registro   "+(label.StartsWith("USB")?"USB precedente":"PuckLabs")+"   Uscita "+code+"   Lettura troncata "+a.Truncated,
    "Access violation "+a.AccessViolation+"   Firma caricamento arena "+a.RepeatedLoadingFault+"   Firma Finish Game "+a.FinishFault+"   Risorsa danneggiata "+a.BrokenResource,
    "Perdita dispositivo Vulkan "+a.DeviceLost+"   Errore fatale "+a.FatalError+"   Eccessi VRAM "+a.Deficits+"   Picco VRAM "+a.MaxVram+" MiB",
+   stalls==""?null:stalls.Replace("\n","\r\n")+"\r\n"+stallNote,
    shortMin==""?null:shortLine+"\r\n"+shortHelp,
    lowest==""?null:minDetail.Replace("\n","\r\n"),
    changes==""?null:changes+"   /   "+timing+"\r\n"+changeHelp,
