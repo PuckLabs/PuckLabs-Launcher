@@ -300,7 +300,7 @@ Finestra si adatta al desktop. In modalità 1:1 i bordi possono uscire dallo sch
 FSR 4 · Sperimentale	FSR 4 · Experimental	FSR 4 · Experimentell
 Usa il motore duy64 e le sue librerie AMD. Il driver sceglie la versione disponibile. Verifica l’attivazione nel log. Con questa build cambia anche la cartella dei salvataggi.	Uses duy64 and its AMD libraries. The driver selects the available version. Check the log for activation. This build uses its own save folder.	Verwendet duy64 und dessen AMD-Bibliotheken. Der Treiber wählt die Version. Prüfe die Aktivierung im Protokoll. Diese Version hat eigene Spielstände.
 Scelta dell’upscaler	Choose an upscaler	Upscaler wählen
-FSR 2 è integrato in NHL. XeSS usa il componente Intel. FSR 4 richiede la build AMD separata. Il rendering nativo evita di ingrandire un’immagine più piccola.	NHL includes FSR 2. XeSS uses the Intel component. FSR 4 requires the separate AMD build. Native rendering avoids upscaling.	NHL enthält FSR 2. XeSS nutzt die Intel-Komponente. FSR 4 braucht die separate AMD-Version. Nativ wird ohne Hochskalierung gerendert.
+FSR è integrato in NHL. XeSS usa il componente Intel. FSR 4 richiede la build AMD separata. Il rendering nativo evita di ingrandire un’immagine più piccola.	NHL includes FSR. XeSS uses the Intel component. FSR 4 requires the separate AMD build. Native rendering avoids upscaling.	NHL enthält FSR. XeSS nutzt die Intel-Komponente. FSR 4 braucht die separate AMD-Version. Nativ wird ohne Hochskalierung gerendert.
 Usa un solo upscaler alla volta. Se il risultato è sfocato prova Qualità o Nativo, se la risoluzione lo consente.	Use one upscaler at a time. If the image looks blurry, try Quality or Native where supported.	Nutze nur einen Upscaler. Bei Unschärfe wähle Qualität oder Nativ, sofern die Auflösung es zulässt.
 4K non disponibile a	4K unavailable at	Kein 4K bei
 L’uscita visibile è limitata a	Visible output is limited to	Sichtbare Ausgabe begrenzt auf
@@ -369,7 +369,7 @@ Controllo mirato completato	Targeted check complete	Gezielte Prüfung abgeschlos
 Pronto per l’avvio · Archivi da verificare	Ready to launch · Check archives	Startbereit · Archive prüfen
 Adrenalin non trovato. Controlla il driver AMD.	Adrenalin not found. Check the AMD driver.	Adrenalin fehlt. Prüfe den AMD-Treiber.
 FSR 4 · duy64, sperimentale	FSR 4 · duy64, experimental	FSR 4 · duy64, experimentell
-FSR 2 · Integrato	FSR 2 · Built in	FSR 2 · Integriert
+FSR · Integrato	FSR · Built in	FSR · Integriert
 120 FPS · Sperimentale	120 FPS · Experimental	120 FPS · Experimentell
 144 FPS · Sperimentale	144 FPS · Experimental	144 FPS · Experimentell
 60 FPS · FIFO sincronizzato	60 FPS · FIFO sync	60 FPS · FIFO-Sync
@@ -460,7 +460,7 @@ Qualità	Quality	Qualität
 Bilanciata	Balanced	Ausgewogen
 Prestazioni	Performance	Leistung
 Modifiche non salvate	Unsaved changes	Ungespeicherte Änderungen
-Per cambiare la scala, attiva un upscaler come FSR 2.	Enable an upscaler such as FSR 2 to adjust the scale.	Aktiviere einen Upscaler wie FSR 2, um die Skalierung zu ändern.
+Per cambiare la scala, attiva un upscaler come FSR.	Enable an upscaler such as FSR to adjust the scale.	Aktiviere einen Upscaler wie FSR, um die Skalierung zu ändern.
 Con FSR 4 scegli la qualità in Grafica.	For FSR 4, choose a quality level in Graphics.	Wähle die Qualität für FSR 4 unter Grafik.
 In 4K la scala va dal 50 al 66,7%, fino a 2560 × 1440 interni.	At 4K, adjust the scale from 50% to 66.7%, up to 2560 × 1440 internally.	In 4K sind 50 bis 66,7 % möglich, intern bis zu 2560 × 1440.
 Dal 50 al 100%. Più dettaglio richiede più lavoro alla GPU.	From 50% to 100%. A higher scale increases detail and GPU load.	Von 50 bis 100 %. Höhere Werte erhöhen Details und GPU-Last.
@@ -723,7 +723,7 @@ Profilo non valido. Scegli Consigliato.	Invalid profile. Select Recommended.	Ung
 Tecnologia non disponibile.	Technology unavailable.	Technologie nicht verfügbar.
 Scala personalizzata fuori intervallo.	Custom scale out of range.	Eigene Skalierung außerhalb des zulässigen Bereichs.
 Opzioni di presentazione non valide per questa build.	Invalid presentation options for this build.	Ungültige Ausgabeoptionen für diese Version.
-La sincronizzazione FIFO è disponibile a 60 FPS con FSR 2 o XeSS.	FIFO sync is available at 60 FPS with FSR 2 or XeSS.	FIFO-Synchronisierung ist bei 60 FPS mit FSR 2 oder XeSS verfügbar.
+La sincronizzazione FIFO è disponibile a 60 FPS con FSR o XeSS.	FIFO sync is available at 60 FPS with FSR or XeSS.	FIFO-Synchronisierung ist bei 60 FPS mit FSR oder XeSS verfügbar.
 In Obiettivo in partita puoi provare 60 FPS con o senza FIFO. Confronta la fluidità e la risposta dei comandi nella stessa arena.	Under In-game FPS target, try 60 FPS with and without FIFO. Compare smoothness and control response in the same arena.	Unter „FPS-Ziel im Spiel“ kannst du 60 FPS mit und ohne FIFO testen. Vergleiche Bildfluss und Reaktionszeit der Steuerung in derselben Arena.
 Il desktop 4K temporaneo richiede il profilo 4K a schermo intero.	Temporary 4K desktop requires the full-screen 4K profile.	Der temporäre 4K-Desktop benötigt das 4K-Vollbildprofil.
 Per il 4K scegli un upscaler. Il rendering interno arriva a 1440p.	Choose an upscaler for 4K. Internal rendering is limited to 1440p.	Wähle für 4K einen Upscaler. Die interne Auflösung ist auf 1440p begrenzt.
@@ -930,9 +930,9 @@ Scatti oltre 50 ms per frequenza richiesta, inclusi i cambi di scena.	Stutters o
 Ogni voce conta le attese oltre 25 ms. Lo stesso scatto può comparire in più voci.	Each category counts waits over 25 ms. A stutter may appear in multiple categories.	Jede Kategorie zählt Wartezeiten über 25 ms. Ein Ruckler kann in mehreren Kategorien erscheinen.
 Replay e panchina	Replays and bench	Wiederholungen und Bank
 Menu, panchina e replay	Menus, bench and replays	Menüs, Bank und Wiederholungen
-Le scene sbloccate richiedono FSR 2 e FIFO a 60 FPS.	Unlocked scenes require FSR 2 and 60 FPS FIFO.	Für freigeschaltete Szenen sind FSR 2 und FIFO mit 60 FPS nötig.
+Le scene sbloccate richiedono FSR e FIFO a 60 FPS.	Unlocked scenes require FSR and 60 FPS FIFO.	Für freigeschaltete Szenen sind FSR und FIFO mit 60 FPS nötig.
 4K · Replay	4K · Replay	4K · Replay
-Prova i 60 FPS anche nei replay, in panchina e nei menu. Usa FSR 2 Bilanciata e FIFO.	Try 60 FPS in replays, on the bench and in menus with FSR 2 Balanced and FIFO.	Teste 60 FPS bei Wiederholungen, auf der Bank und in Menüs mit FSR 2 Ausgewogen und FIFO.
+Prova i 60 FPS anche nei replay, in panchina e nei menu. Usa FSR Bilanciata e FIFO.	Try 60 FPS in replays, on the bench and in menus with FSR Balanced and FIFO.	Teste 60 FPS bei Wiederholungen, auf der Bank und in Menüs mit FSR Ausgewogen und FIFO.
 Min. scene 5 s	Scene min. 5 s	Szenen-Min. 5 s
 Cambi > 50 ms	Cuts > 50 ms	Wechsel > 50 ms
 Minimo interno su finestre di circa 5 s dopo la prima fase di gioco. Include panchina, replay e menu a 30 FPS richiesti. Esclude i cambi di frequenza.	Lowest internal average over roughly 5 s after the first gameplay segment. Includes the bench, replays and menus requesting 30 FPS. Excludes rate changes.	Niedrigster interner Schnitt über etwa 5 s nach der ersten Spielphase. Umfasst Bank, Wiederholungen und Menüs mit 30 angeforderten FPS. Ohne Bildratenwechsel.
@@ -953,7 +953,7 @@ Il risultato potrebbe non essere stato salvato. Controlla la carriera. Per ripro
 Apri grafica	Open graphics	Grafik öffnen
 4K · Carriera	4K · Career	4K · Karriere
 Ripristina	Reset	Zurücksetzen
-FSR 2 Qualità, FIFO a 60 FPS e nitidezza a zero. Il gioco regola il ritmo dei replay e della panchina.	FSR 2 Quality, 60 FPS FIFO and no sharpening. The game controls replay and bench frame rates.	FSR 2 Qualität, 60 FPS FIFO und keine Nachschärfung. Das Spiel regelt die Bildrate bei Wiederholungen und auf der Bank.
+FSR Qualità, FIFO a 60 FPS e nitidezza a zero. Il gioco regola il ritmo dei replay e della panchina.	FSR Quality, 60 FPS FIFO and no sharpening. The game controls replay and bench frame rates.	FSR Qualität, 60 FPS FIFO und keine Nachschärfung. Das Spiel regelt die Bildrate bei Wiederholungen und auf der Bank.
 Be a Pro in 4K	Be a Pro in 4K	Be a Pro in 4K
 Carriera modificata	Career changed	Karriere geändert
 Carriera invariata	Career unchanged	Karriere unverändert
@@ -966,13 +966,13 @@ Prova 4K Carriera	Try 4K Career	4K Karriere testen
 Sì avvia con Replay. No prepara 4K Carriera senza avviare o salvare le impostazioni. Annulla torna al launcher.	Yes starts with Replay. No selects 4K Career without starting or saving your settings. Cancel returns to the launcher.	Ja startet mit Wiederholungen. Nein wählt 4K Karriere, ohne das Spiel zu starten oder die Einstellungen zu speichern. Abbrechen führt zurück zum Launcher.
 Per fare una copia prima di giocare, scegli Annulla e poi «Crea copia».	To back up your saves first, select Cancel and then “Create backup”.	Zum Sichern der Spielstände wähle Abbrechen und dann „Sicherung erstellen“.
 4K · Carriera ▾	4K · Career ▾	4K · Karriere ▾
-Qualità e Carico ridotto usano FSR 2 in 4K. Panchina e replay mantengono gli FPS originali.	Choose Quality or Lower GPU load. Both use FSR 2 in 4K and keep the original bench and replay frame rates.	Wähle Qualität oder Weniger GPU-Last. Beide nutzen FSR 2 in 4K und lassen die Bildrate auf der Bank und bei Wiederholungen unverändert.
+Qualità e Carico ridotto usano FSR in 4K. Panchina e replay mantengono gli FPS originali.	Choose Quality or Lower GPU load. Both use FSR in 4K and keep the original bench and replay frame rates.	Wähle Qualität oder Weniger GPU-Last. Beide nutzen FSR in 4K und lassen die Bildrate auf der Bank und bei Wiederholungen unverändert.
 Qualità · 2560 × 1440	Quality · 2560 × 1440	Qualität · 2560 × 1440
 Carico ridotto · 2304 × 1296 · Prova	Lower GPU load · 2304 × 1296 · Trial	Weniger GPU-Last · 2304 × 1296 · Test
 Carico ridotto in 4K	Lower GPU load in 4K	Weniger GPU-Last in 4K
-FSR 2 al 60%. Il motore elabora il 19% di pixel in meno rispetto a Qualità. Confronta gli scatti in Diagnosi. Per tornare indietro scegli Carriera → Qualità.	FSR 2 at 60% scale requests 19% fewer pixels than Quality. Compare stutters in Diagnostics. To switch back, choose Career → Quality.	FSR 2 mit 60 % Skalierung berechnet 19 % weniger Pixel als Qualität. Vergleiche die Ruckler unter Diagnose. Zurück über Karriere → Qualität.
+FSR al 60%. Il motore elabora il 19% di pixel in meno rispetto a Qualità. Confronta gli scatti in Diagnosi. Per tornare indietro scegli Carriera → Qualità.	FSR at 60% scale requests 19% fewer pixels than Quality. Compare stutters in Diagnostics. To switch back, choose Career → Quality.	FSR mit 60 % Skalierung berechnet 19 % weniger Pixel als Qualität. Vergleiche die Ruckler unter Diagnose. Zurück über Karriere → Qualität.
 Scatti ripetuti nel passaggio a 30 FPS	Repeated stutters when switching to 30 FPS	Wiederholte Ruckler beim Wechsel auf 30 FPS
-Prova 2304 × 1296 interni con FSR 2 in 4K. Il pulsante prepara le impostazioni. Passa su Cambi > 50 ms per i dettagli.	Try 2304 × 1296 with FSR 2 in 4K. The button prepares the settings. Hover over Cuts > 50 ms for details.	Teste 2304 × 1296 mit FSR 2 in 4K. Die Schaltfläche übernimmt die Werte. Details unter Wechsel > 50 ms.
+Prova 2304 × 1296 interni con FSR in 4K. Il pulsante prepara le impostazioni. Passa su Cambi > 50 ms per i dettagli.	Try 2304 × 1296 with FSR in 4K. The button prepares the settings. Hover over Cuts > 50 ms for details.	Teste 2304 × 1296 mit FSR in 4K. Die Schaltfläche übernimmt die Werte. Details unter Wechsel > 50 ms.
 Prova al 60%	Try 60% scale	60 % testen
 Il gioco scatta quando passa a 30 FPS. Al prossimo avvio la scala in 4K scende al 64%.	Repeated stutters when switching to 30 FPS. Next launch will use 64% scale at 4K.	Wiederholte Ruckler beim Wechsel auf 30 FPS. Beim nächsten Start sinkt die Skalierung in 4K auf 64 %.
 Il passaggio a 30 FPS scatta ancora. La scala resta al 64% in 4K.	Stutters persist when switching to 30 FPS. The scale stays at 64% in 4K.	Der Wechsel auf 30 FPS ruckelt weiter. Die Skalierung bleibt bei 64 % in 4K.
@@ -1047,7 +1047,7 @@ Prova attiva. Per tornare alle impostazioni salvate scegli Ripristina.	Trial act
 Errore di lettura 0x27. Prova 1080p in finestra con «Attendi il ciclo». Il profilo salvato resta invariato.	Read error 0x27. Try 1080p windowed with “Wait for cycle”. Your saved profile stays unchanged.	Lesefehler 0x27. Teste 1080p im Fenster mit „Zyklus abwarten“. Das gespeicherte Profil bleibt unverändert.
 Prova 1080p	Try 1080p	1080p testen
 4K · Partita	4K · Match	4K · Spiel
-FSR 2 a 60 FPS con FIFO e nitidezza al 15%. Il gioco gestisce la risoluzione interna.	FSR 2 at 60 FPS with FIFO and 15% sharpening. The game controls the internal resolution.	FSR 2 mit 60 FPS, FIFO und 15 % Schärfe. Das Spiel steuert die interne Auflösung.
+FSR a 60 FPS con FIFO e nitidezza al 15%. Il gioco gestisce la risoluzione interna.	FSR at 60 FPS with FIFO and 15% sharpening. The game controls the internal resolution.	FSR mit 60 FPS, FIFO und 15 % Schärfe. Das Spiel steuert die interne Auflösung.
 Scala del gioco	In-game scaling	Skalierung im Spiel
 Scala del gioco. Pixel interni variabili.	In-game scaling. Internal pixel count varies.	Skalierung im Spiel. Die interne Pixelzahl variiert.
 Per impostare una scala fissa, scegli Qualità in Grafica.	Select Quality under Graphics to set a fixed scale.	Für eine feste Skalierung unter Grafik die Option Qualität wählen.

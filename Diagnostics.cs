@@ -15,7 +15,7 @@ partial class Launcher {
    var card=await Task.Run(()=>Card.Detect());
    var preset=Setup.ForDisplay(card);preset.Auto=p.Auto;preset.Game=p.Game;
    c=card;p=preset;selected=-1;changed=true;Go(0);Draw();ShowMemory();
-   Tell("Adattato al desktop   ·   "+p.Size+"   ·   "+p.Upscale+"   ·   60 FPS in partita");
+   Tell("Adattato al desktop   ·   "+p.Size+"   ·   "+p.UpscaleLabel()+"   ·   60 FPS in partita");
    if(c.Radeon)CheckAmd(c);
   }catch(Exception e){Error(e);}finally{Lock(false);}
  }
@@ -180,7 +180,7 @@ partial class Launcher {
   if(diagDestination!=4&&a.Shown==null&&a.OfferLight(p,c)){
    offerLight=true;diagDestination=0;
    heading="Scatti ripetuti nel passaggio a 30 FPS";
-   note="Prova 2304 × 1296 interni con FSR 2 in 4K. Il pulsante prepara le impostazioni. Passa su Cambi > 50 ms per i dettagli.";
+   note="Prova 2304 × 1296 interni con FSR in 4K. Il pulsante prepara le impostazioni. Passa su Cambi > 50 ms per i dettagli.";
   }
   if(!a.HasFault&&(a.BackupState=="skipped"||a.BackupState=="failed")){
    heading="Copia dei salvataggi non disponibile";note=a.BackupNote;diagDestination=3;
@@ -199,7 +199,7 @@ partial class Launcher {
    "PuckLabs "+ReleaseFeed.Display+"   /   NHL 27   /   PPSA34063 01.003.001",
    "PC attuale   "+c.Cpu+"   "+c.Name+"   "+c.VRAM+" MiB VRAM   "+c.RAM+" MiB RAM   AVX2 "+c.AVX,
    "Desktop attuale   "+c.W+"x"+c.H+" @ "+c.Hz+" Hz",
-   "Profilo selezionato adesso   "+p.Engine+"   "+p.Height+"p   "+p.Upscale+"   "+p.Fps+" FPS   FIFO "+p.Fifo,
+   "Profilo selezionato adesso   "+p.Engine+"   "+p.Height+"p   "+p.UpscaleLabel()+"   "+p.Fps+" FPS   FIFO "+p.Fifo,
    a.SessionSummary+(hitches==""?"":"\r\n"+(explanation+"\n"+hitches).Replace("\n","\r\n")),
    "CAS della copia selezionata   "+check,
    "Registro   "+(label.StartsWith("USB")?"USB precedente":"PuckLabs")+"   Uscita "+code+"   Lettura troncata "+a.Truncated,

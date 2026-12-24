@@ -180,7 +180,7 @@ public class SessionInfo {
  static string SizeLabel(string text){return Regex.IsMatch(text??"",@"\A\d{3,5}x\d{3,5}\z")?text:"—";}
  public string SessionSummary {get{
   string mode=Mode=="Fifo"||Mode=="FifoRelaxed"||Mode=="FifoLatestReady"||Mode=="Mailbox"||Mode=="Immediate"?Mode:"—";
-  return "Profilo all’avvio   "+(ProfileUsed??"n.d.")+
+  return "Profilo all’avvio   "+(ProfileUsed??"n.d.").Replace(" FSR 2 "," FSR ")+
    "\r\nDesktop all’avvio   "+SizeLabel(Desktop)+" @ "+DesktopHz+" Hz   Sorgente "+SizeLabel(SourceSize)+"   Immagine "+SizeLabel(FrameSize)+"   Finestra "+SizeLabel(WindowSize)+"   "+mode+
    (PresentationTiming==null?"":"\r\nFotogrammi in ritardo   "+(PresentationTiming=="deferred"?"Attendi il ciclo":"Appena pronti")+"   Recuperi immediati registrati   "+LatePresents)+
    (BackupNote==""?"":"\r\n"+BackupNote)+

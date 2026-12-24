@@ -17,7 +17,7 @@ partial class Launcher {
   var basis=Core.Read(c,slot);
   var file=Core.Profile(c,slot);
   var auto=new BenchPlan(c,basis,slot,!File.Exists(file)&&!File.Exists(file+".bak"));
-  return "Profilo "+slot+"   ·   "+(auto.State.Enabled?"Auto   "+BenchPlan.Label(auto.State.Level,auto.State.Native1080,auto.State.TrimUhd):basis.Height+"p   "+basis.Upscale);
+  return "Profilo "+slot+"   ·   "+(auto.State.Enabled?"Auto   "+BenchPlan.Label(auto.State.Level,auto.State.Native1080,auto.State.TrimUhd):basis.Height+"p   "+basis.UpscaleLabel());
  }
  void BeginPlan(bool apply,bool loadingSlot=false){
   if(!c.Known)return;
@@ -84,7 +84,7 @@ partial class Launcher {
   B("BenchToggle").Content=active?"Passa a manuale":s.Enabled?"Riprendi automatico":"Attiva automatico";
   B("BenchToggle").IsEnabled=!busy;B("BenchReset").IsEnabled=!busy;
   T("BenchState").Text=testing?"TEST IN CORSO":active?"PROFILO AL PROSSIMO AVVIO":"BENCHMARK IN PAUSA";
-  T("BenchPlan").Text=active?BenchPlan.Label(s.Level,s.Native1080,s.TrimUhd)+(s.Native1080?"":"    /    "+p.Upscale)+(p.Fifo?"    /    FIFO":"")+"    /    60 FPS":"Impostazioni personalizzate";
+  T("BenchPlan").Text=active?BenchPlan.Label(s.Level,s.Native1080,s.TrimUhd)+(s.Native1080?"":"    /    "+p.UpscaleLabel())+(p.Fifo?"    /    FIFO":"")+"    /    60 FPS":"Impostazioni personalizzate";
   T("BenchMean").Text=data?r.Fps.ToString("0.00")+" FPS":"—";
   T("BenchDuration").Text=data?r.Seconds.ToString("0.0")+" s    ·    "+r.Frames.ToString("N0")+" fotogrammi":"Minimo 60 s di azione";
   T("BenchDips").Text=data?r.Slow+" / "+r.Windows:"—";

@@ -185,6 +185,7 @@ class TestBench{
   var replay=Setup.IceProfile(c,p.Game,false,true);
   var standard=Setup.IceProfile(c,p.Game,true,false);
   var match=Setup.MatchProfile(c,p.Game,true);
+  Check(match.Upscale=="FSR 2"&&match.UpscaleLabel()=="FSR"&&SessionInfo.ProfileLine(match).Contains(" FSR 2 "),"preserve the saved Faceoff identifier independently of the visible label");
   var matchEnv=match.Env(c);
   DateTime earlier=new DateTime(2026,1,1,12,30,0,DateTimeKind.Utc),later=earlier.AddMinutes(2);
   Check(BenchPlan.PreferManual(match,later,earlier)&&!BenchPlan.PreferManual(match,earlier,later)&&!BenchPlan.PreferManual(standard,later,earlier),"preserve the latest manual match across refresh rates and allow re-enabling auto");
@@ -560,7 +561,7 @@ class TestBench{
    clean.Line(@"NHL27VIDEO: swapchain present mode PRIVATE extra 3840x2160");
    Check(!clean.SessionSummary.Contains("PRIVATE")&&!clean.SessionSummary.Contains("private")&&clean.ProfileUsed==null,"filter free text");
    clean.Line(SessionInfo.ProfileLine(p));clean.Line("Launcher desktop=5120x1440 hz=240");clean.Line(screen(3840,2160));
-   Check(clean.SessionSummary.Contains("Faceoff 2160p FSR 2 60 FPS FIFO=True")&&clean.SessionSummary.Contains("5120x1440")&&clean.SessionSummary.Contains("3840x2160"),"actual historical profile");
+   Check(clean.ProfileUsed.Contains("Faceoff 2160p FSR 2 60 FPS FIFO=True")&&clean.SessionSummary.Contains("Faceoff 2160p FSR 60 FPS FIFO=True")&&clean.SessionSummary.Contains("5120x1440")&&clean.SessionSummary.Contains("3840x2160"),"actual historical profile");
    var outcome=new SessionOutcome();var disk=new FullDisk();int drained=0;
    using(var trace=new SessionLog(disk,outcome,line=>drained++)){
     trace.Record(null);trace.Record("one");trace.Record("two");trace.Record("Fatal error: memory");trace.Record("Launcher exit=0x00000000");
@@ -582,7 +583,7 @@ class TestBench{
    Check(!new BenchPlan(c,p,2,false,storage).State.Enabled,"slot independent");
    foreach(string spec in new[]{"NVIDIA GeForce RTX 4070|10de|12288|2786","NVIDIA GeForce RTX 5080|10de|16384|2C02","AMD Radeon RX 9070 XT|1002|16384|7550","Intel Arc B580|8086|12288|2450","AMD Radeon RX 6600|1002|8192|73ff","NVIDIA GTX 1650|10de|4096|1f82"}){
     var card=GPU(spec);var b=new BenchPlan(card,p,1,true,storage);var set=b.Target(p);
-    Console.WriteLine("{0}: {1}, {2}, {3}, FIFO={4}",card.Name,UiLanguage.Translate(BenchPlan.Label(b.State.Level),"EN"),set.Detail,UiLanguage.Translate(set.Upscale,"EN"),set.Fifo);
+    Console.WriteLine("{0}: {1}, {2}, {3}, FIFO={4}",card.Name,UiLanguage.Translate(BenchPlan.Label(b.State.Level),"EN"),set.Detail,UiLanguage.Translate(set.UpscaleLabel(),"EN"),set.Fifo);
     Check(set.Height==(card.Fast&&(card.RTX||card.Radeon)?2160:card.VRAM>=8192?1440:1080),"gpu");
     Check(set.Upscale==(card.RTX?"DLSS":"FSR 2")&&b.Matches(set)&&set.Fifo==card.Radeon&&set.Fps==60,"GPU params");
    }

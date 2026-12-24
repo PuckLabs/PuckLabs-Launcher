@@ -27,7 +27,7 @@ class Online {
     Need(File.Exists(Path.Combine(dir,"amd_fidelityfx_upscaler_dx12.dll"))==p.Duy,"FSR4 selection");
     p.Auto=false;
     Need(Core.Prepare(p,progress)==dir,"offline cache");
-    Console.WriteLine("OK "+mode+" files="+Core.Files(p).Count+" verified");
+    Console.WriteLine("OK "+(mode=="FSR 2"?p.UpscaleLabel():mode)+" files="+Core.Files(p).Count+" verified");
    }
    Need(count==2,"each public archive must be fetched only once");
    Console.WriteLine("OK two downloads, five profiles. No emulator process launched.");

@@ -16,7 +16,7 @@ partial class Launcher {
  bool sliders;
  static string Pct(double x){return (100*x).ToString("0.#")+"%";}
  static string Side(Setup s){
-  return s.Height+"p · "+s.Upscale+" · "+(s.GameScale?"Auto":Pct(s.Ratio))+" · "+s.Fps+(s.UnlockScenes?" FIFO + Replay":s.Fifo?" FIFO":" FPS")+" · RCAS "+s.Sharp+"%";
+  return s.Height+"p · "+s.UpscaleLabel()+" · "+(s.GameScale?"Auto":Pct(s.Ratio))+" · "+s.Fps+(s.UnlockScenes?" FIFO + Replay":s.Fifo?" FIFO":" FPS")+" · RCAS "+s.Sharp+"%";
  }
  void CompareView(){
   bool ok=held!=null&&heldDevice==c.Key;
@@ -48,7 +48,7 @@ partial class Launcher {
   T("CRoute").Text=p.Detail;
   Get<Border>("CBar").Width=345*p.Ratio*p.Ratio;
   T("CPixels").Text=p.GameScale?"—":Pct(p.Ratio*p.Ratio);
-  T("CEngine").Text=p.Engine+"    /    "+p.Upscale+"    /    "+p.Fps+" FPS"+(p.UnlockScenes?" FIFO + Replay":p.Fifo?" FIFO":"");
+  T("CEngine").Text=p.Engine+"    /    "+p.UpscaleLabel()+"    /    "+p.Fps+" FPS"+(p.UnlockScenes?" FIFO + Replay":p.Fifo?" FIFO":"");
   T("CFrame").Text="Obiettivo per fotogramma    "+(1000.0/p.Fps).ToString("0.00")+" ms";
   T("CNote").Text=p.TemporaryUhd?"Desktop in 4K durante la partita. La risoluzione di Moonlight resta invariata.":(p.Width>c.W||p.Height>c.H)?"Il desktop mostra al massimo "+Fit()+". Controlla la voce Schermo.":"Per vedere gli FPS della partita apri Diagnosi.";
   T("Route").Text=p.Detail;T("Budget").Text="Scala interna    "+ratio;
@@ -80,10 +80,10 @@ partial class Launcher {
   bool native=p.Upscale=="Nativo";
   var s=Get<Slider>("CScale");s.Maximum=p.MaxPct;s.Value=Math.Round(p.Ratio*100);
   s.IsEnabled=!native&&!p.Duy&&!p.GameScale;
-  T("CScaleHelp").Text=p.GameScale?"Per impostare una scala fissa, scegli Qualità in Grafica.":native?"Per cambiare la scala, attiva un upscaler come FSR 2.":p.Duy?"Con FSR 4 scegli la qualità in Grafica.":p.Height==2160?"In 4K la scala va dal 50 al 66,7%, fino a 2560 × 1440 interni.":"Dal 50 al 100%. Più dettaglio richiede più lavoro alla GPU.";
+  T("CScaleHelp").Text=p.GameScale?"Per impostare una scala fissa, scegli Qualità in Grafica.":native?"Per cambiare la scala, attiva un upscaler come FSR.":p.Duy?"Con FSR 4 scegli la qualità in Grafica.":p.Height==2160?"In 4K la scala va dal 50 al 66,7%, fino a 2560 × 1440 interni.":"Dal 50 al 100%. Più dettaglio richiede più lavoro alla GPU.";
   Get<Slider>("CSharp").Value=p.Sharp;
   B("CResolution").Content=p.Size+"    ▾";
-  B("CUpscale").Content=p.Upscale+"    ▾";
+  B("CUpscale").Content=p.UpscaleLabel()+"    ▾";
   B("CScreen").Content=T("Val7").Text+"    ▾";
   B("CTarget").Content=T("Val5").Text+"    ▾";
   B("CPre").IsEnabled=!p.Duy;B("CLate").IsEnabled=!p.Duy&&!p.ReplayUhd();

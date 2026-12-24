@@ -207,6 +207,9 @@ public class Setup {
   if(value==2160&&Upscale=="Nativo"){SetUpscale(card.RTX?"DLSS":"FSR 2");Quality=0;}
   if(ScalePct>MaxPct)ScalePct=MaxPct;
  }
+ // "FSR 2" is a legacy profile identifier. Faceoff leaves this
+ // upscaling path to the game. Do not claim a particular SDK in the UI.
+ public string UpscaleLabel(){return Upscale=="FSR 2"?"FSR":Upscale;}
  public bool SupportsFifo(){return Upscale=="FSR 2"||Upscale=="XeSS";}
  public void SetUpscale(string value){
   Upscale=value;if(!AllowsGameScale())GameScale=false;
@@ -257,8 +260,8 @@ public class Setup {
   if(GameScale&&(!AllowsGameScale()||ScalePct!=0||Quality!=0))throw new Exception("Scala del gioco non disponibile con questo profilo.");
   if(ScalePct!=0&&(ScalePct<50||ScalePct>MaxPct||Upscale=="Nativo"||Duy))throw new Exception("Scala personalizzata fuori intervallo.");
   if((ReplayUhd()&&DeferLateFlip)||!new[]{15,30,60}.Contains(PrebuildSeconds)||Duy&&(PrebuildSeconds!=60||DeferLateFlip))throw new Exception("Opzioni di presentazione non valide per questa build.");
-  if(Fifo&&(Fps!=60||!SupportsFifo()||Gen>0))throw new Exception("La sincronizzazione FIFO è disponibile a 60 FPS con FSR 2 o XeSS.");
-  if(UnlockScenes&&!CanUnlock())throw new Exception("Le scene sbloccate richiedono FSR 2 e FIFO a 60 FPS.");
+  if(Fifo&&(Fps!=60||!SupportsFifo()||Gen>0))throw new Exception("La sincronizzazione FIFO è disponibile a 60 FPS con FSR o XeSS.");
+  if(UnlockScenes&&!CanUnlock())throw new Exception("Le scene sbloccate richiedono FSR e FIFO a 60 FPS.");
   if(TemporaryUhd&&(!Full||Height!=2160||Exact))throw new Exception("Il desktop 4K temporaneo richiede il profilo 4K a schermo intero.");
   if(Upscale=="Nativo"&&Height==2160)throw new Exception("Per il 4K scegli un upscaler. Il rendering interno arriva a 1440p.");
   if(Duy&&!c.Fsr4)throw new Exception("FSR 4 richiede una Radeon supportata e driver compatibili.");
@@ -578,13 +581,13 @@ public static class Core {
   string id=Guid.NewGuid().ToString("N");string temp=Path.Combine(parent,id+".zip");string partial=Path.Combine(parent,id);
   string saved=Path.Combine(parent,ZipHash(p)+".zip");
   if(File.Exists(saved)&&new FileInfo(saved).Length==ZipBytes(p)&&Hash(saved)==ZipHash(p)){
-   progress("Pacchetto già verificato sul PC. Preparo "+p.Upscale+"…");
+   progress("Pacchetto già verificato sul PC. Preparo "+p.UpscaleLabel()+"…");
    Extract(saved,p,partial);return Promote(partial,dest,id);
   }
   if(!p.Auto)throw new Exception("Motore assente o modificato. Attiva il download automatico nella scheda Sistema.");
   if(new DriveInfo(Path.GetPathRoot(parent)).AvailableFreeSpace<ZipBytes(p)+550L*1024*1024)
    throw new IOException("Spazio insufficiente per il motore. Libera almeno 800 MB sul disco del profilo.");
-  progress("Scarico "+p.Engine+" per "+p.Upscale+" da GitHub…");
+  progress("Scarico "+p.Engine+" per "+p.UpscaleLabel()+" da GitHub…");
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
    var req=(HttpWebRequest)WebRequest.Create(Url(p));req.UserAgent="PuckLabs/"+ReleaseFeed.Current;req.Timeout=60000;req.ReadWriteTimeout=60000;
@@ -676,7 +679,7 @@ public static class Core {
   try{
   if(result==null)result=new SessionOutcome();
   result.FileName=name+".log";
-  using(var l=new SessionLog(new StreamWriter(result.FileName,false,new UTF8Encoding(false)),result,observe,fps,p.Duy?null:state,"In esecuzione  ·  "+p.Engine+"  ·  "+p.Upscale))
+  using(var l=new SessionLog(new StreamWriter(result.FileName,false,new UTF8Encoding(false)),result,observe,fps,p.Duy?null:state,"In esecuzione  ·  "+p.Engine+"  ·  "+p.UpscaleLabel()))
   using(var pr=new Process()){pr.StartInfo=si;
    DataReceivedEventHandler record=(sender,args)=>l.Record(args.Data);
    pr.OutputDataReceived+=record;pr.ErrorDataReceived+=record;
@@ -701,7 +704,7 @@ public static class Core {
      pr.Start();pr.BeginOutputReadLine();pr.BeginErrorReadLine();
     }finally{if(hold)mutex.ReleaseMutex();}
    }
-   if(p.Duy)state("In esecuzione  ·  "+p.Engine+"  ·  "+p.Upscale);
+   if(p.Duy)state("In esecuzione  ·  "+p.Engine+"  ·  "+p.UpscaleLabel());
    pr.WaitForExit();int code=pr.ExitCode;
    if(before!=null){
     var after=CareerSnapshot.Capture(run);

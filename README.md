@@ -21,9 +21,11 @@ On supported Radeon systems with at least 15 GiB of VRAM and 22 GiB of detected 
 
 | Profile | Internal resolution | Presentation |
 | --- | --- | --- |
-| **4K · Match** | Controlled by the game | FSR 2, 60 FPS target, FIFO, 15% sharpening |
-| **4K · Career** | 2560 × 1440 or 2304 × 1296 | FSR 2, 60 FPS target, FIFO, sharpening off |
+| **4K · Match** | Controlled by the game | FSR, 60 FPS target, FIFO, 15% sharpening |
+| **4K · Career** | 2560 × 1440 or 2304 × 1296 | FSR, 60 FPS target, FIFO, sharpening off |
 | **4K · Replay** | Balanced preset | Experimental 60 FPS target for replays and bench scenes |
+
+The **FSR** option uses the game’s built-in upscaler. Existing profiles and diagnostic logs retain the `FSR 2` identifier for compatibility.
 
 For Play Now, select **4K · Match** and **Save**. This profile leaves resolution changes to the game and waits for the next presentation cycle when a frame is late. To set a fixed render scale, choose **Quality** under **Graphics** and adjust the scale under **Custom**.
 
@@ -51,7 +53,7 @@ For the known `0x27` read error, **Diagnostics → Try 1080p** opens a temporary
 - The automatic benchmark targets 60 FPS on the ice. It skips warm-up, measures at least one minute of action and applies changes on the next launch. Saving **4K · Match** selects manual settings.
 - **Sessions** groups internal FPS into intervals of about five seconds. Gameplay excludes mixed intervals. The full view includes menus, bench scenes and replays.
 - **Temporary 4K** uses a display mode available at the current refresh rate. Some ultrawide desktops show a centered 3840 × 2160 image with bars on either side.
-- The automatic profile uses DLSS on compatible RTX GPUs and FSR 2 on other upscaling profiles. XeSS and supported DLSS frame generation modes are also available. Experimental FSR 4 uses duy64 290 and separate saves.
+- The automatic profile uses DLSS on compatible RTX GPUs and FSR on other upscaling profiles. XeSS and supported DLSS frame generation modes are also available. Experimental FSR 4 uses duy64 290 and separate saves.
 - PuckLabs keeps existing shader caches. The first launch after an engine update can take longer while pipelines are rebuilt.
 - Automatic backups are limited to 256 MiB and 8,192 entries per folder. If a backup fails or exceeds those limits, the game can still launch. Check the session date tooltip in **Diagnostics** before restoring files manually.
 
