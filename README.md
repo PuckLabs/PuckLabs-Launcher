@@ -1,8 +1,8 @@
-<img src="https://raw.githubusercontent.com/PuckLabs/PuckLabs-Launcher/v1.2.0/PuckLabs.svg" width="84" height="84" alt="PuckLabs">
+<img src="https://raw.githubusercontent.com/PuckLabs/PuckLabs-Launcher/main/PuckLabs.svg" width="84" height="84" alt="PuckLabs">
 
-# PuckLabs 1.2
+# PuckLabs 1.2.1
 
-[Scarica PuckLabs per Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.2.0/PuckLabs-1.2.0-win-x64.zip)
+[Versioni pubblicate per Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases)
 
 PuckLabs è un launcher indipendente per l’edizione 2027 del gioco di hockey. Rileva la scheda video, propone un profilo grafico e configura **Faceoff 0.70.1**. Puoi scegliere italiano, inglese o tedesco per il launcher senza cambiare la lingua del gioco.
 
@@ -31,7 +31,7 @@ Per segnalare il problema, apri [GitHub Issues](https://github.com/PuckLabs/Puck
 
 Grazie a [MatusRiedl e al team di Faceoff](https://github.com/MatusRiedl/nhl27-pc-faceoff) per la versione del motore usata da PuckLabs e a [duy64](https://github.com/duy64/KytyPS5-nhl) per gli adattamenti dedicati all’hockey. Il loro lavoro si basa su [KytyPS5](https://github.com/KytyPS5/KytyPS5) e su [Kyty di InoriRus](https://github.com/InoriRus/Kyty).
 
-[Autori e progetti](https://github.com/PuckLabs/PuckLabs-Launcher/blob/v1.2.0/CONTRIBUTORS.md) · [Componenti e licenze](NOTICE.md)
+[Autori e progetti](https://github.com/PuckLabs/PuckLabs-Launcher/blob/main/CONTRIBUTORS.md) · [Componenti e licenze](NOTICE.md)
 
 <details>
 <summary>Salvataggi e uscita dalla partita</summary>
@@ -46,7 +46,7 @@ Ogni cartella di copie automatiche può contenere fino a 256 MiB e 8.192 voci. A
 
 ### Uscita dalla partita
 
-Il gioco può chiudersi quando torni al menu da **Quit Game** o **Finish Game**. PuckLabs riconosce l’errore di memoria osservato in questi casi e mostra l’esito della copia di sicurezza in **Diagnosi**. In carriera, verifica il risultato con **Continue**. La copia automatica conserva i dati precedenti alla partita.
+Per le partite rapide su Radeon puoi selezionare **Grafica → 4K · Partita**. Resta possibile una chiusura durante il ritorno al menu da **Quit Game** o **Finish Game**. PuckLabs riconosce l’errore di memoria osservato in questi casi e mostra l’esito della copia di sicurezza in **Diagnosi**. In carriera, verifica il risultato con **Continue**. La copia automatica conserva i dati precedenti alla partita.
 
 Dopo l’errore di lettura 0x27, **Diagnosi → Prova 1080p** prepara una configurazione temporanea in finestra a 60 FPS con **Attendi il ciclo**. Il pulsante apre **Custom** senza avviare il gioco. Con **Ripristina** ricarichi il profilo salvato. Il problema può ripresentarsi in 4K anche con **Attendi il ciclo**.
 
@@ -61,7 +61,14 @@ Faceoff ricompila gli shader al primo avvio dopo l’aggiornamento. PuckLabs con
 
 Il benchmark automatico punta a 60 FPS sul ghiaccio. Esclude il riscaldamento e richiede almeno un minuto di azione. Applica le eventuali modifiche alla partita successiva. In **Custom** puoi regolare scala interna e nitidezza oppure confrontare due configurazioni con **Scambia A / B**.
 
-**4K · Carriera** è disponibile su Radeon con almeno 15 GiB di memoria video e 22 GiB di RAM rilevati. Usa FSR 2, FIFO a 60 FPS e nitidezza a zero. Panchina e replay mantengono la cadenza originale.
+### Profili 4K su Radeon
+
+I profili dedicati richiedono almeno 15 GiB di memoria video e 22 GiB di RAM rilevati.
+
+- **4K · Partita** usa FSR 2, FIFO a 60 FPS e nitidezza al 15%. Il gioco decide la risoluzione interna durante i cambi di scena. Per conservare il profilo scegli **Salva**. Il benchmark automatico resta disattivato per questo profilo.
+- **4K · Carriera** usa FSR 2, FIFO a 60 FPS e nitidezza a zero. Panchina e replay mantengono la cadenza originale.
+
+In **Diagnosi** controlla i secondi di azione con immagine 4K. Il conteggio richiede una sorgente e un’immagine di 3840 × 2160. La risoluzione del monitor e quella del client Moonlight possono essere diverse.
 
 | Profilo Carriera | Risoluzione interna | Uscita |
 | --- | ---: | ---: |
@@ -72,7 +79,7 @@ Carico ridotto usa il 19% di pixel interni in meno per tutta la partita. **4K ·
 
 In **Diagnosi** trovi la risoluzione effettiva, i cali di FPS e i tempi dei cambi di scena. Per i blocchi prima dell’ingaggio, **Cache e pipeline grafiche** riporta le pause di almeno un secondo nelle scene a 30 FPS, inclusi menu e filmati.
 
-Per lo streaming in 4K a 60 FPS, imposta 3840 × 2160 e 60 FPS in Moonlight e usa il display virtuale di Apollo. **Streaming** confronta la richiesta del client con il desktop. Le statistiche di Moonlight mostrano quanti fotogrammi arrivano al dispositivo.
+Per lo streaming in 4K a 60 FPS, imposta 3840 × 2160 e 60 FPS in Moonlight e usa il display virtuale di Apollo. Per usare **4K · Partita** con Apollo, attiva prima il display 4K dello streaming, poi salva la configurazione nel profilo 3. PuckLabs conserva profili distinti per risoluzione del desktop. **Streaming** confronta la richiesta del client con il desktop. Le statistiche di Moonlight mostrano quanti fotogrammi arrivano al dispositivo.
 
 </details>
 
@@ -108,7 +115,7 @@ La compilazione richiede Visual Studio Build Tools con gli strumenti desktop C++
 .\build.ps1 -Test -Package
 ```
 
-La build esegue i test locali, verifica 20 configurazioni WPF in tre lingue e produce `artifacts\PuckLabs-1.2.0-win-x64.zip` con il relativo file SHA-256. Il test facoltativo `.\Test-Downloads.ps1` controlla due pacchetti e cinque profili attraverso la rete. I test lasciano il gioco chiuso.
+La build esegue i test locali, verifica 20 configurazioni WPF in tre lingue e produce `artifacts\PuckLabs-1.2.1-win-x64.zip` con il relativo file SHA-256. Il test facoltativo `.\Test-Downloads.ps1` controlla due pacchetti e cinque profili attraverso la rete. I test lasciano il gioco chiuso.
 
 Esempi per `PuckLabs.Audit.exe` dalla cartella del launcher
 

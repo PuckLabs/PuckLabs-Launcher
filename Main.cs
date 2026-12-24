@@ -186,8 +186,8 @@ partial class Launcher {
  }
  void Ice4K(bool trial=false,bool replay=false){
   if(busy||!Setup.OffersReplay4K(c))return;
-  p=Setup.IceProfile(c,trial?Core.Trial:p.Game,p.Auto,replay);
-  selected=replay?-1:3;changed=true;chosenLog="";Draw();
+  p=trial||replay?Setup.IceProfile(c,trial?Core.Trial:p.Game,p.Auto,replay):Setup.MatchProfile(c,p.Game,p.Auto);
+  selected=-1;changed=true;chosenLog="";Draw();
   if(replay&&p.CanShowUhd60(c))Hint(5);
  }
  void PickCareer(){
@@ -204,7 +204,7 @@ partial class Launcher {
   bool available=Setup.OffersReplay4K(c);
   B("Career4K").Visibility=B("Replay4K").Visibility=B("Ice4K").Visibility=available?Visibility.Visible:Visibility.Collapsed;
   bool ready=available&&p.CanShowUhd60(c);
-  Paint(B("Ice4K"),ready&&p.MatchesIce(false));
+  Paint(B("Ice4K"),ready&&p.MatchesPlayNow());
   Paint(B("Career4K"),ready&&p.MatchesCareer());
   Paint(B("Replay4K"),ready&&p.MatchesIce(true));
  }
@@ -303,16 +303,19 @@ partial class Launcher {
    var list=new List<string>();if(p.Height<2160)list.Add("Nativo");list.Add("FSR 2");if(c.Fsr4)list.Add("FSR 4");list.Add("XeSS");if(c.RTX)list.Add("DLSS");
    Pop(b,list.Select(x=>x=="FSR 4"?"FSR 4   ·   duy64, sperimentale":x=="FSR 2"?"FSR 2   ·   Integrato":x).ToArray(),i=>{p.SetUpscale(list[i]);Alter();Hint(2);},list.IndexOf(p.Upscale));
   }
-  if(n==3)Pop(b,new[]{"Qualità   ·   67%","Bilanciata   ·   59%","Prestazioni   ·   50%"},i=>{p.Quality=i;p.ScalePct=0;Alter();},p.ScalePct>0?-1:p.Quality);
+  if(n==3){
+   var options=new List<string>{"Qualità   ·   67%","Bilanciata   ·   59%","Prestazioni   ·   50%"};
+   if(p.AllowsGameScale())options.Add("Scala del gioco");
+   Pop(b,options.ToArray(),i=>{p.SetQuality(i);Alter();},p.GameScale?3:p.ScalePct>0?-1:p.Quality);
+  }
   if(n==5){
    var targets=new List<string>{"60 FPS","120 FPS   ·   Sperimentale","144 FPS   ·   Sperimentale"};
    if(p.SupportsFifo())targets.Insert(1,"60 FPS   ·   FIFO sincronizzato");
    if(p.Upscale=="FSR 2")targets.Insert(2,"60 FPS   ·   FIFO + Replay   ·   Test");
    Pop(b,targets.ToArray(),i=>{
-    p.UnlockScenes=i==2&&p.Upscale=="FSR 2";
-    p.MatchReplayTiming();
-    p.Fifo=p.UnlockScenes||(i==1&&p.SupportsFifo());
-    p.Fps=targets[i].StartsWith("120")?120:targets[i].StartsWith("144")?144:60;
+    bool replay=i==2&&p.Upscale=="FSR 2";
+    int fps=targets[i].StartsWith("120")?120:targets[i].StartsWith("144")?144:60;
+    p.SetFrameTarget(fps,replay||(i==1&&p.SupportsFifo()),replay);
     Alter();Hint(5);
    },p.UnlockScenes?2:p.Fifo?1:targets.FindIndex(x=>x.StartsWith(p.Fps+" ")));
   }
@@ -399,7 +402,7 @@ partial class Launcher {
    if(generation!=version)return;
    bool same=card.Key==c.Key&&c.Known;c=card;
    if(!same){profile=streamPreset?3:Core.Last(c);Load();}
-   if(streamPreset){streamPreset=false;var stream=Setup.Preset(c,3);stream.Game=p.Game;stream.Auto=p.Auto;p=stream;selected=3;changed=false;}
+   if(streamPreset){streamPreset=false;p=Setup.StreamProfile(c,p,directRequested);selected=p.GameScale?-1:3;changed=false;}
    Draw();ShowMemory();Lock(false);RefreshLastGame();if(!directRequested&&!Core.ValidGame(p.Game))Go(8);
    if(directRequested){
     directRequested=false;
@@ -422,8 +425,8 @@ partial class Launcher {
   if(automatic){
    var manual=Core.Read(c,profile);
    manual.Game=p.Game;manual.Auto=p.Auto;
-   plan.Set(true,false);
    Core.Save(c,manual,profile);
+   plan.Set(true,false);
   }else{
    if(plan!=null&&plan.State.Enabled)plan.Set(false,false);
    Core.Save(c,p,profile);
@@ -459,7 +462,7 @@ partial class Launcher {
     }
    }
   }
-  if(play&&!direct&&(p.MatchesIce(true)||p.MatchesCareer())&&!p.CanShowUhd60(c)&&!p.TemporaryUhd){
+  if(play&&!direct&&p.NeedsDisplayWarning(c)){
    if(!Confirm("Il desktop attuale non permette di visualizzare il 4K a 60 FPS. Formato disponibile fino a "+Fit()+" @ "+c.Hz+" Hz. Avviare comunque con questo formato?"))return;
   }
   if(play&&p.TemporaryUhd&&!DesktopMode.OffersUhd(c)){
@@ -475,7 +478,7 @@ partial class Launcher {
   Lock(true);int version=++generation;
   try {
    var cfg=p.ForLaunch(fallback);var card=c;
-   if(direct){cfg=Setup.Preset(card,3);cfg.Game=p.Game;cfg.Auto=false;cfg.Fifo=card.Radeon;}
+   if(direct)cfg=Setup.StreamProfile(card,cfg,true);
    cfg.Check(card);
    Action<string> progress=s=>Post(()=>{if(version==generation){Tell(s);if(s.StartsWith("In esecuzione")){running=true;chosenLog="";B("Play").Content="In partita";w.WindowState=WindowState.Minimized;}}});
    if(!play){
@@ -567,7 +570,7 @@ partial class Launcher {
   On("Check",()=>Prepare(false));On("Play",()=>Prepare(true));On("Detect",()=>Detect());On("AMD",()=>OpenAMD());
   On("Drivers",()=>OpenUrl(c.Driver));On("VCRedist",()=>OpenUrl("https://learn.microsoft.com/it-it/cpp/windows/latest-supported-vc-redist"));
   On("FitStream",()=>FitDisplay());On("CheckStream",()=>ShowStream());On("StreamLog",()=>Go(3));
-  On("LoadStream",()=>{Preset(3,true);Go(0);Tell("Profilo 4K a 60 FPS applicato al gioco. Salva per mantenerlo.");});
+  On("LoadStream",()=>{p=Setup.StreamProfile(c,p,false);selected=p.GameScale?-1:3;changed=true;Draw();Go(0);Tell("Profilo 4K a 60 FPS applicato al gioco. Salva per mantenerlo.");});
   On("CopyStream",()=>{Clipboard.SetText("\""+Path.Combine(Core.Here,"PuckLabs.exe")+"\" --apollo-4k");Tell("Comando copiato. In Apollo abilita il display virtuale.");});
   On("SwitchCas",()=>{
    var choices=new List<string>{"Principale   ·   Carriera abituale","Prova CAS 06 + 35   ·   Salvataggi separati"};
@@ -643,7 +646,7 @@ partial class Launcher {
       if(z==3&&p.Fifo!=c.Radeon)throw new Exception("Local 4K sync");
       if(z==3){
        if(p.Upscale=="FSR 2"&&c.Radeon){
-        p.UnlockScenes=true;p.Check(c);Draw();
+        p.SetFrameTarget(60,true,true);p.Check(c);Draw();
         if(!T("Val5").Text.Contains("Replay")||!B("CTarget").Content.ToString().Contains("Replay")||AutoNow)
          throw new Exception("Replay mode "+code);
         Ice4K(false,true);
@@ -667,7 +670,10 @@ partial class Launcher {
         if(!p.MatchesCareer()||p.InternalW!=2304||p.InternalH!=1296||!T("Val3").Text.Contains("60")||AutoNow||!T("Route").Text.Contains("2304"))throw new Exception("UHD Career light "+code);
         Ice4K();
         if(!B("CLate").IsEnabled)throw new Exception("Standard late flip selection "+code);
-        if(!p.MatchesIce(false))throw new Exception("UHD standard profile "+code);
+        if(!p.MatchesPlayNow()||p.Env(c).ContainsKey("KYTY_NHL_RES_SCALE")||AutoNow||T("Route").Text.Contains("2560")||T("Val3").Text.Contains("%")||Get<Slider>("CScale").IsEnabled)
+         throw new Exception("Match profile "+code);
+        p.SetQuality(0);Draw();
+        if(p.GameScale||!Get<Slider>("CScale").IsEnabled||!T("Route").Text.Contains("2560"))throw new Exception("Restore quality "+code);
         var sample=new SessionInfo();
         sample.Line("Launcher profile=Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0");
         sample.Line("NHL27PRESENT window=3840x2160 source=3840x2160 image=3840x2160+0+0 mode=keep-aspect-fills");

@@ -77,8 +77,8 @@ public sealed class BenchRun {
   }else if((m=Surface.Match(line)).Success){
    string dims=m.Groups[1].Value+"x"+m.Groups[2].Value;
    bool ok=N(m,3)==cfg.Width&&N(m,4)==cfg.Height&&N(m,1)>=cfg.Width&&N(m,2)>=cfg.Height&&N(m,5)>=cfg.Width&&N(m,6)>=cfg.Height;
-   if(cfg.Height==2160&&dims=="7680x2160")ok=ok&&SessionInfo.IsCenteredUhd(line);
-   if(seen!=""&&(seen!=dims||ok!=format))change=true;
+   if(cfg.Height==2160)ok=SessionInfo.IsUhdImage(line);
+   if(seen==""?last>=0:seen!=dims||ok!=format)change=true;
    seen=dims;format=ok;
   }else if(line.StartsWith("NHL27HITCHWHY ",StringComparison.Ordinal)&&(m=Hitch.Match(line)).Success){
    gaps.Add(N(m,1),N(m,2));
@@ -136,6 +136,11 @@ public sealed class BenchPlan {
   if(c.W>=2560&&c.H>=1440&&c.VRAM>=8192&&c.RAM>=15360)return 3;
   return c.VRAM<6000?6:5;
  }
+ // Slots are shared across refresh rates. A newer manual selection
+ // must survive older per-refresh automatic benchmark results.
+ public static bool PreferManual(Setup saved,DateTime savedAt,DateTime planAt){
+  return saved.GameScale&&savedAt>planAt;
+ }
  public static string Identity(Card c,Setup p,int slot){
   var s=String.Join("|",new[]{Core.Here,c.Cpu,c.Name,c.Key,c.Hz.ToString(),(c.RAM/1024).ToString(),(c.VRAM/512).ToString(),slot.ToString(),"Faceoff 0.70.1",
    (p.Game??"").TrimEnd('\\').ToUpperInvariant()});
@@ -164,6 +169,11 @@ public sealed class BenchPlan {
      d.Native1080=d.Native1080&&CanNative&&d.Level==5;
      d.TrimUhd=d.TrimUhd&&d.Level==0&&Top==0&&Card.Radeon;
      d.TrimForCuts=d.TrimForCuts&&d.TrimUhd;
+     if(p.GameScale&&d.Enabled&&storage==null){
+      var profile=Core.Profile(c,slot);
+      if(!File.Exists(profile))profile+=".bak";
+      if(File.Exists(profile)&&PreferManual(p,File.GetLastWriteTimeUtc(profile),f.LastWriteTimeUtc))d.Enabled=false;
+     }
      State=d;
     }
    }
@@ -195,7 +205,7 @@ public sealed class BenchPlan {
  public bool Matches(Setup p){
   if(!State.Enabled)return false;
   var t=Target(p);
-  return t.Height==p.Height&&t.Fps==p.Fps&&t.Quality==p.Quality&&t.Upscale==p.Upscale&&p.ScalePct==t.ScalePct&&p.Sharp==t.Sharp&&!p.UnlockScenes&&
+  return t.Height==p.Height&&t.Fps==p.Fps&&t.Quality==p.Quality&&t.Upscale==p.Upscale&&!p.GameScale&&p.ScalePct==t.ScalePct&&p.Sharp==t.Sharp&&!p.UnlockScenes&&
    t.Fifo==p.Fifo&&t.TemporaryUhd==p.TemporaryUhd&&p.Full&&!p.Exact&&p.Gen==0&&p.PrebuildSeconds==60&&!p.DeferLateFlip;
  }
  void Commit(BenchState next){

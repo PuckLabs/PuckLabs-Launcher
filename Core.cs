@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyFileVersion("1.2.1.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.2.0")]
+[assembly: AssemblyInformationalVersion("1.2.1")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -124,6 +124,35 @@ public class Setup {
  public bool Full=true, Auto=true, Exact=false, TemporaryUhd=false, Fifo=false;
  public string Upscale="Nativo",Game="";
  public int ScalePct=0,PrebuildSeconds=60;
+ public bool GameScale;
+ public bool AllowsGameScale(){return Height==2160&&CanUnlock()&&!UnlockScenes;}
+ public void SetQuality(int value){
+  if(value<0||value>3||value==3&&!AllowsGameScale())throw new ArgumentOutOfRangeException("value");
+  GameScale=value==3;
+  Quality=GameScale?0:value;ScalePct=0;
+ }
+ public static Setup MatchProfile(Card card,string game,bool auto){
+  var next=IceProfile(card,game,auto,false);
+  if(!OffersReplay4K(card)||!next.AllowsGameScale())throw new InvalidOperationException("Profilo non disponibile.");
+  next.SetQuality(3);next.DeferLateFlip=true;next.Check(card);
+  return next;
+ }
+ public static Setup StreamProfile(Card card,Setup slot,bool direct){
+  // Apollo supplies the display. Honour a saved 4K match profile in
+  // slot 3 without applying that slot's local window or desktop mode.
+  bool match=slot.GameScale&&slot.AllowsGameScale()&&OffersReplay4K(card);
+  var stream=match?slot.Copy():Preset(card,3);
+  stream.Game=slot.Game;stream.Auto=!direct&&slot.Auto;
+  stream.TemporaryUhd=false;stream.Full=true;stream.Exact=false;
+  if(direct)stream.Fifo=card.Radeon;
+  stream.Check(card);return stream;
+ }
+ public bool NeedsDisplayWarning(Card card){
+  return !TemporaryUhd&&!CanShowUhd60(card)&&(MatchesIce(true)||MatchesCareer()||GameScale&&Full);
+ }
+ public bool MatchesPlayNow(){
+  return GameScale&&AllowsGameScale()&&Sharp==IceSharp&&DeferLateFlip&&PrebuildSeconds==60;
+ }
  public bool DeferLateFlip=false,UnlockScenes=false;
  public const int IceSharp=15;
  public void LocalUhd(Card c){
@@ -156,17 +185,21 @@ public class Setup {
   return next;
  }
  public bool MatchesCareer(){
-  return CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==0&&(ScalePct==0||ScalePct==CareerLightScale)&&Sharp==0&&!UnlockScenes&&!DeferLateFlip&&PrebuildSeconds==60;
+  return !GameScale&&CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==0&&(ScalePct==0||ScalePct==CareerLightScale)&&Sharp==0&&!UnlockScenes&&!DeferLateFlip&&PrebuildSeconds==60;
  }
  public bool CanShowUhd60(Card c){
   return c.Known&&c.Hz>=59&&Full&&Height==2160&&((c.W>=3840&&c.H>=2160)||TemporaryUhd);
  }
  public bool MatchesIce(bool replay){
-  return CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==(replay?1:0)&&ScalePct==0&&Sharp==IceSharp&&UnlockScenes==replay&&!DeferLateFlip&&PrebuildSeconds==60;
+  return !GameScale&&CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==(replay?1:0)&&ScalePct==0&&Sharp==IceSharp&&UnlockScenes==replay&&!DeferLateFlip&&PrebuildSeconds==60;
  }
  public bool CanUnlock(){return Upscale=="FSR 2"&&Fps==60&&Fifo&&Gen==0;}
  public bool ReplayUhd(){return Height==2160&&UnlockScenes;}
- public void MatchReplayTiming(){if(ReplayUhd())DeferLateFlip=false;}
+ public void MatchReplayTiming(){if(ReplayUhd())DeferLateFlip=false;if(!AllowsGameScale())GameScale=false;}
+ public void SetFrameTarget(int fps,bool fifo,bool replay){
+  Fps=fps;Fifo=fifo;UnlockScenes=replay;
+  MatchReplayTiming();
+ }
  public int MaxPct{get{return Height==2160?67:100;}}
  public Setup Copy(){return (Setup)MemberwiseClone();}
  public void SetHeight(int value,Card card){
@@ -176,7 +209,7 @@ public class Setup {
  }
  public bool SupportsFifo(){return Upscale=="FSR 2"||Upscale=="XeSS";}
  public void SetUpscale(string value){
-  Upscale=value;
+  Upscale=value;if(!AllowsGameScale())GameScale=false;
   if(value!="DLSS")Gen=0;
   if(!SupportsFifo())Fifo=false;
   if(!CanUnlock())UnlockScenes=false;
@@ -208,6 +241,7 @@ public class Setup {
  public string Engine {get{return Duy?"duy64 290":"Faceoff 0.70.1";}}
  public int Width {get {return Height*16/9;}}
  public double Ratio {get{
+  if(GameScale)return 0; // No fixed internal dimensions are known.
   if(Upscale=="Nativo")return 1;
   double ratio=ScalePct>0?ScalePct/100.0:Quality==0?2.0/3:Quality==1?0.588235294:0.5;
   return Height==2160?Math.Min(2.0/3,ratio):ratio;
@@ -216,10 +250,11 @@ public class Setup {
  public int InternalH {get{return (int)Math.Round(Scale*(Height==1080?1080:1440));}}
  public int InternalW {get{return (int)Math.Round(Width*Ratio);}}
  public string Size {get{return Width+" × "+Height;}}
- public string Detail {get{return InternalW+" × "+InternalH+"  →  "+Size;}}
+ public string Detail {get{return (GameScale?"Scala del gioco":InternalW+" × "+InternalH)+"  →  "+Size;}}
  public void Check(Card c) {
   if(!new[]{1080,1440,2160}.Contains(Height)||!new[]{60,120,144}.Contains(Fps)||Quality<0||Quality>2||Sharp<0||Sharp>100)throw new Exception("Profilo non valido. Scegli Consigliato.");
   if(!new[]{"Nativo","FSR 2","FSR 4","XeSS","DLSS"}.Contains(Upscale))throw new Exception("Tecnologia non disponibile.");
+  if(GameScale&&(!AllowsGameScale()||ScalePct!=0||Quality!=0))throw new Exception("Scala del gioco non disponibile con questo profilo.");
   if(ScalePct!=0&&(ScalePct<50||ScalePct>MaxPct||Upscale=="Nativo"||Duy))throw new Exception("Scala personalizzata fuori intervallo.");
   if((ReplayUhd()&&DeferLateFlip)||!new[]{15,30,60}.Contains(PrebuildSeconds)||Duy&&(PrebuildSeconds!=60||DeferLateFlip))throw new Exception("Opzioni di presentazione non valide per questa build.");
   if(Fifo&&(Fps!=60||!SupportsFifo()||Gen>0))throw new Exception("La sincronizzazione FIFO è disponibile a 60 FPS con FSR 2 o XeSS.");
@@ -244,7 +279,10 @@ public class Setup {
   foreach(string key in e.Keys)if(!Regex.IsMatch(key,@"^(KYTY|SDL)_[A-Z0-9_]+$"))throw new Exception("Opzione non riconosciuta.");
   e["KYTY_PIPELINE_PREBUILD_MS"]=(PrebuildSeconds*1000).ToString(CultureInfo.InvariantCulture);e["KYTY_READBACK_QUEUE"]="0";
   if(!Duy&&DeferLateFlip)e["KYTY_LATE_FLIP_NOW"]="0";
-  e["KYTY_NHL_RES_SCALE"]=Scale.ToString("0.0000",CultureInfo.InvariantCulture);
+  // This key is also in official.json. Unset it to leave scene transitions
+  // to the game. A numeric scale, even 1.0, starts Faceoff's override.
+  if(GameScale)e.Remove("KYTY_NHL_RES_SCALE");
+  else e["KYTY_NHL_RES_SCALE"]=Scale.ToString("0.0000",CultureInfo.InvariantCulture);
   e["KYTY_OUTPUT_1080P"]=Height==1080?"1":"0";
   e["KYTY_FSR4"]=Duy?"1":"0";e["KYTY_XESS"]=Upscale=="XeSS"?"1":"0";
   e["KYTY_DLSS"]=Upscale=="DLSS"?"1":"0";
@@ -436,7 +474,7 @@ public static class Core {
   using(var s=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var sr=new StreamReader(s)){
    large=s.Length>12*1024*1024;
    if(large){
-    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher engine=")||line.StartsWith("Launcher profile=")||line.StartsWith("Launcher career_scale=")||line.StartsWith("Launcher save_backup=")||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
+    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher engine=")||line.StartsWith("Launcher profile=")||line.StartsWith("Launcher presentation=")||line.StartsWith("Launcher resolution_scale=")||line.StartsWith("Launcher career_scale=")||line.StartsWith("Launcher save_backup=")||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
     info.Truncated=true;info.FrameSize="";info.WindowSize="";info.SourceSize="";info.Route="";sr.DiscardBufferedData();s.Seek(-12*1024*1024,SeekOrigin.End);sr.ReadLine();
    }
    string row;while((row=sr.ReadLine())!=null)info.Line(row);
@@ -658,6 +696,7 @@ public static class Core {
      l.Record("Launcher engine="+p.Engine);
      l.Record(SessionInfo.ProfileLine(p));
      if(!p.Duy)l.Record(SessionInfo.PresentationLine(p));
+     if(p.GameScale)l.Record("Launcher resolution_scale=game");
      if(p.MatchesCareer())l.Record("Launcher career_scale="+(p.ScalePct==Setup.CareerLightScale?"60":"quality"));
      pr.Start();pr.BeginOutputReadLine();pr.BeginErrorReadLine();
     }finally{if(hold)mutex.ReleaseMutex();}

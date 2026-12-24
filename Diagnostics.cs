@@ -164,7 +164,7 @@ partial class Launcher {
   }else if(a.Reduced){
    heading="L’ultima immagine è stata ridimensionata";
    note=a.Route+". Per il 4K remoto verifica il display virtuale e il formato richiesto da Moonlight.";diagDestination=4;
-  }else if(a.UHDWindows>0&&a.FrameSize=="3840x2160"&&a.Desktop!=""&&a.Desktop!="3840x2160"&&!(a.Desktop=="7680x2160"&&a.CenteredUhd)){
+  }else if(a.UHDWindows>0&&a.FrameSize=="3840x2160"&&a.Desktop!=""&&a.Desktop!="3840x2160"&&!(a.Desktop==a.WindowSize&&a.CenteredUhd)){
    heading="Verifica lo schermo usato in partita";
    note="Desktop all’avvio di "+a.Desktop+" pixel. L’immagine del gioco è 3840 × 2160. Il formato del desktop può cambiare durante la partita. Per lo streaming controlla sia la risoluzione di Apollo sia le statistiche di Moonlight.";diagDestination=4;
   }else if(a.PipeMs>=250){

@@ -16,7 +16,7 @@ partial class Launcher {
  bool sliders;
  static string Pct(double x){return (100*x).ToString("0.#")+"%";}
  static string Side(Setup s){
-  return s.Height+"p · "+s.Upscale+" · "+Pct(s.Ratio)+" · "+s.Fps+(s.UnlockScenes?" FIFO + Replay":s.Fifo?" FIFO":" FPS")+" · RCAS "+s.Sharp+"%";
+  return s.Height+"p · "+s.Upscale+" · "+(s.GameScale?"Auto":Pct(s.Ratio))+" · "+s.Fps+(s.UnlockScenes?" FIFO + Replay":s.Fifo?" FIFO":" FPS")+" · RCAS "+s.Sharp+"%";
  }
  void CompareView(){
   bool ok=held!=null&&heldDevice==c.Key;
@@ -27,13 +27,14 @@ partial class Launcher {
   T("CCompare").Text=ok?(heldIsA?"A    ":"B    ")+Side(held):"Nessun confronto attivo";
   string help="Premi «Memorizza A», cambia i valori e usa «Scambia A / B». Puoi salvare solo il profilo attivo.";
   if(ok){
-   double changes=(p.InternalW*(double)p.InternalH)/(held.InternalW*(double)held.InternalH)-1;
+   bool fixedScale=!p.GameScale&&!held.GameScale;
+   double changes=fixedScale?(p.InternalW*(double)p.InternalH)/(held.InternalW*(double)held.InternalH)-1:0;
    var d=new List<string>();
    if(p.PrebuildSeconds!=held.PrebuildSeconds)d.Add("pipeline");
    if(p.DeferLateFlip!=held.DeferLateFlip)d.Add("ritardi");
    if(p.TemporaryUhd!=held.TemporaryUhd||p.Full!=held.Full||p.Exact!=held.Exact)d.Add("schermo");
    if(p.Gen!=held.Gen)d.Add("generazione");
-   help="Pixel interni rispetto a "+(heldIsA?"A":"B")+"    "+(changes*100).ToString("+0.#;-0.#;0")+"%";
+   help=!fixedScale?"Scala del gioco. Pixel interni variabili.":"Pixel interni rispetto a "+(heldIsA?"A":"B")+"    "+(changes*100).ToString("+0.#;-0.#;0")+"%";
    help+=d.Count>0?"\nAltre differenze    "+String.Join(", ",d)+".":"\nIl confronto si azzera quando chiudi PuckLabs.";
   }
   T("CChanges").Text=help;
@@ -41,18 +42,18 @@ partial class Launcher {
   else T("CCompare").ToolTip=null;
  }
  void SliderLabels(){
-  string ratio=Pct(p.Ratio);
-  T("CScaleVal").Text=ratio+(p.ScalePct>0?"   ·   Custom":p.Upscale=="Nativo"?"   ·   Nativo":p.Quality==0?"   ·   Qualità":p.Quality==1?"   ·   Bilanciata":"   ·   Prestazioni");
+  string ratio=p.GameScale?"Auto":Pct(p.Ratio);
+  T("CScaleVal").Text=p.GameScale?"Scala del gioco":ratio+(p.ScalePct>0?"   ·   Custom":p.Upscale=="Nativo"?"   ·   Nativo":p.Quality==0?"   ·   Qualità":p.Quality==1?"   ·   Bilanciata":"   ·   Prestazioni");
   T("CSharpVal").Text=p.Sharp==0?"Off":p.Sharp+"%";
   T("CRoute").Text=p.Detail;
   Get<Border>("CBar").Width=345*p.Ratio*p.Ratio;
-  T("CPixels").Text=Pct(p.Ratio*p.Ratio);
+  T("CPixels").Text=p.GameScale?"—":Pct(p.Ratio*p.Ratio);
   T("CEngine").Text=p.Engine+"    /    "+p.Upscale+"    /    "+p.Fps+" FPS"+(p.UnlockScenes?" FIFO + Replay":p.Fifo?" FIFO":"");
   T("CFrame").Text="Obiettivo per fotogramma    "+(1000.0/p.Fps).ToString("0.00")+" ms";
   T("CNote").Text=p.TemporaryUhd?"Desktop in 4K durante la partita. La risoluzione di Moonlight resta invariata.":(p.Width>c.W||p.Height>c.H)?"Il desktop mostra al massimo "+Fit()+". Controlla la voce Schermo.":"Per vedere gli FPS della partita apri Diagnosi.";
   T("Route").Text=p.Detail;T("Budget").Text="Scala interna    "+ratio;
   Get<Border>("VBar").Width=300*p.Ratio;
-  T("Val3").Text=p.Upscale=="Nativo"?"100%   ·   Nativo":p.ScalePct>0?"Custom   ·   "+ratio:new[]{"Qualità","Bilanciata","Prestazioni"}[p.Quality]+"   ·   "+ratio;
+  T("Val3").Text=p.GameScale?"Scala del gioco":p.Upscale=="Nativo"?"100%   ·   Nativo":p.ScalePct>0?"Custom   ·   "+ratio:new[]{"Qualità","Bilanciata","Prestazioni"}[p.Quality]+"   ·   "+ratio;
   T("SharpVal").Text=T("CSharpVal").Text;
   B("Profile").Content="Profilo "+profile+(changed?"   •":"")+"    ▾";
   CompareView();
@@ -62,7 +63,7 @@ partial class Launcher {
   sliders=true;
   try{
    if(kind==0){
-    if(p.Upscale=="Nativo"||p.Duy)return;
+    if(p.Upscale=="Nativo"||p.Duy||p.GameScale)return;
     p.ScalePct=Math.Min(p.MaxPct,Math.Max(50,(int)Math.Round(value)));
    }else{
     p.Sharp=Math.Min(100,Math.Max(0,(int)Math.Round(value)));
@@ -78,8 +79,8 @@ partial class Launcher {
  void DrawCustom(){
   bool native=p.Upscale=="Nativo";
   var s=Get<Slider>("CScale");s.Maximum=p.MaxPct;s.Value=Math.Round(p.Ratio*100);
-  s.IsEnabled=!native&&!p.Duy;
-  T("CScaleHelp").Text=native?"Per cambiare la scala, attiva un upscaler come FSR 2.":p.Duy?"Con FSR 4 scegli la qualità in Grafica.":p.Height==2160?"In 4K la scala va dal 50 al 66,7%, fino a 2560 × 1440 interni.":"Dal 50 al 100%. Più dettaglio richiede più lavoro alla GPU.";
+  s.IsEnabled=!native&&!p.Duy&&!p.GameScale;
+  T("CScaleHelp").Text=p.GameScale?"Per impostare una scala fissa, scegli Qualità in Grafica.":native?"Per cambiare la scala, attiva un upscaler come FSR 2.":p.Duy?"Con FSR 4 scegli la qualità in Grafica.":p.Height==2160?"In 4K la scala va dal 50 al 66,7%, fino a 2560 × 1440 interni.":"Dal 50 al 100%. Più dettaglio richiede più lavoro alla GPU.";
   Get<Slider>("CSharp").Value=p.Sharp;
   B("CResolution").Content=p.Size+"    ▾";
   B("CUpscale").Content=p.Upscale+"    ▾";
@@ -96,7 +97,7 @@ partial class Launcher {
   On("CTarget",()=>Pick(5,"CTarget"));On("CScreen",()=>Pick(7,"CScreen"));
   Get<Slider>("CScale").ValueChanged+=(o,e)=>Adjust(0,e.NewValue);
   Get<Slider>("CSharp").ValueChanged+=(o,e)=>Adjust(1,e.NewValue);
-  On("CDefault",()=>{p.ScalePct=0;p.Quality=0;p.Sharp=0;p.UnlockScenes=false;p.DeferLateFlip=false;p.PrebuildSeconds=60;Alter();});
+  On("CDefault",()=>{p.SetQuality(0);p.Sharp=0;p.UnlockScenes=false;p.DeferLateFlip=false;p.PrebuildSeconds=60;Alter();});
   On("CPre",()=>Pop(B("CPre"),new[]{"15 secondi","30 secondi","60 secondi   ·   Standard"},i=>{p.PrebuildSeconds=new[]{15,30,60}[i];Alter();},Array.IndexOf(new[]{15,30,60},p.PrebuildSeconds)));
   On("CLate",()=>Pop(B("CLate"),new[]{"Appena pronti   ·   Standard","Attendi il ciclo   ·   Prova"},i=>{p.DeferLateFlip=i==1;Alter();},p.DeferLateFlip?1:0));
   On("CHold",()=>{held=p.Copy();heldDevice=c.Key;heldIsA=true;CompareView();});

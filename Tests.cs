@@ -48,12 +48,39 @@ class TestBench{
   var s=new SessionInfo();
   s.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");s.Line(image);s.Line(tick);
   Check(s.UHDWindows==1&&s.UHDFrames==300&&s.UHDSeconds==5,"centered 4K on 32:9");
-  s.Line(image.Replace("+1920+","+1800+"));s.Line(tick);s.Line(tick);
+  s.Line(image.Replace("+1920+","+1800+"));s.Line(tick.Replace("10.00","15.00"));s.Line(tick.Replace("10.00","20.00"));
   Check(s.UnknownWindows==1&&s.SmallWindows==1&&s.UHDWindows==1,"wrong offset and boundary are not confirmed");
-  s.Line(image);s.Line(tick);s.Line(tick);
+  s.Line(image);s.Line(tick.Replace("10.00","25.00"));s.Line(tick.Replace("10.00","30.00"));
   Check(s.UHDWindows==2&&s.UnknownWindows==2&&s.Resizes==2,"recovered centered picture");
-  s.Line("NHL27VIDEO: swapchain present mode Fifo extra 5120x1440");s.Line(tick);s.Line(tick);
+  s.Line("NHL27VIDEO: swapchain present mode Fifo extra 5120x1440");s.Line(tick.Replace("10.00","35.00"));s.Line(tick.Replace("10.00","40.00"));
   Check(s.UHDWindows==2&&s.UnknownWindows==4,"forget stale image after swapchain change");
+  foreach(string centered in new[]{image.Replace("7680","5120").Replace("1920+0","640+0"),image.Replace("7680x2160","3840x2400").Replace("1920+0","0+120")}){
+   var test=new BenchRun(new Setup{Height=2160},0);test.Line(centered);Send(test,1,150,1);
+   for(int i=2;i<=18;i++)Send(test,i,300);
+   var section=new SessionInfo();section.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");section.Line(centered);section.Line(tick);
+   Check(test.Sample.Enough&&section.CenteredUhd&&section.UHDWindows==1,"4K centered on "+centered);
+  }
+  var delayed=new SessionInfo();
+  delayed.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");delayed.Line(tick);delayed.Line(screen(3840,2160));
+  delayed.Line(tick.Replace("10.00","15.00"));delayed.Line(tick.Replace("10.00","20.00").Replace("dt=5000","dt=4400"));
+  Check(delayed.Turns==2&&delayed.UnknownWindows==2&&delayed.UHDWindows==0,"exclude late first surface and conflicting durations");
+  delayed.Line("NHL27WHYSUM t=26.15 win=6.15 frames=160 slow=1 rate=0 mixed=0 dt=6150");
+  Check(delayed.UHDWindows==1&&delayed.UHDSeconds==6.15&&delayed.UHDFrames==160,"preserve long 4K stalls");
+  var uhd=new SessionInfo();
+  uhd.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");uhd.Line(screen(3840,2160));
+  var precise=tick.Replace("dt=5000","dt=5003");
+  uhd.Line(precise);uhd.Line(precise);uhd.Line(tick.Replace("10.00","8.00"));
+  Check(uhd.UHDWindows==1&&uhd.Turns==1&&Math.Abs(uhd.UHDSeconds-5.003)<0.00001,"unique 4K samples timed in milliseconds");
+  uhd.Line("Unhandled host exception: type=3");
+  Check(uhd.CrashJson().Contains("\"actionUhd\": \"all\""),"4K measured in action");
+  var wrong=screen(3840,2160).Replace("+0+0","+120+0");
+  uhd.Line(wrong);uhd.Line(tick.Replace("10.00","15.00"));uhd.Line(tick.Replace("10.00","20.00"));
+  Check(uhd.UHDWindows==1&&uhd.UnknownWindows==1&&uhd.SmallWindows==1&&uhd.CrashJson().Contains("\"partial\""),"offset changed despite unchanged dimensions");
+  foreach(string surface in new[]{wrong,screen(3840,2160).Replace("image=3840x2160","image=3840x21600"),screen(3840,2160).Replace("image=3840x2160","image=1920x1080"),screen(3840,2160).Replace("window=3840x2160","window=5120x2160")}){
+   var test=new BenchRun(new Setup{Height=2160},0);test.Line(surface);Send(test,1,150,1);
+   for(int i=2;i<=18;i++)Send(test,i,300);
+   Check(!test.Sample.Format&&!test.Sample.Enough,"do not tune 4K from a mismatched surface "+surface);
+  }
   var xe=new SessionInfo();
   const string created="NHL27XESS status=created provider=2.0.2 render=2560x1440 display=3840x2160 quality=UltraQuality";
   xe.Line(created);xe.Line("NHL27XESS status=dispatched count=1");
@@ -157,6 +184,47 @@ class TestBench{
   SceneTelemetryTests();
   var replay=Setup.IceProfile(c,p.Game,false,true);
   var standard=Setup.IceProfile(c,p.Game,true,false);
+  var match=Setup.MatchProfile(c,p.Game,true);
+  var matchEnv=match.Env(c);
+  DateTime earlier=new DateTime(2026,1,1,12,30,0,DateTimeKind.Utc),later=earlier.AddMinutes(2);
+  Check(BenchPlan.PreferManual(match,later,earlier)&&!BenchPlan.PreferManual(match,earlier,later)&&!BenchPlan.PreferManual(standard,later,earlier),"preserve the latest manual match across refresh rates and allow re-enabling auto");
+  Check(match.MatchesPlayNow()&&!match.MatchesCareer()&&!match.MatchesIce(true)&&!match.MatchesIce(false)&&!plan.Matches(match),"match scale isolated from fixed presets");
+  Check(match.Height==2160&&match.Upscale=="FSR 2"&&match.Fifo&&match.Fps==60&&match.Full&&match.Sharp==15&&match.Gen==0&&match.Auto&&match.Game==p.Game,"4K match output");
+  Check(!matchEnv.ContainsKey("KYTY_NHL_RES_SCALE")&&!matchEnv.ContainsKey("KYTY_FORCE_FLIP_RATE")&&matchEnv["KYTY_LATE_FLIP_NOW"]=="0"&&matchEnv["KYTY_OUTPUT_1080P"]=="0","no scale polling or replay override");
+  Check(standard.Env(c).All(k=>k.Key=="KYTY_NHL_RES_SCALE"||matchEnv[k.Key]==k.Value)&&standard.Env(c).Count==matchEnv.Count,"preserve the rest of the 4K preset");
+  var serialized=new System.Web.Script.Serialization.JavaScriptSerializer();
+  var saved=serialized.Deserialize<Setup>(serialized.Serialize(match));
+  Check(saved.MatchesPlayNow()&&!saved.Env(c).ContainsKey("KYTY_NHL_RES_SCALE")&&saved.Detail.Contains("3840")&&!saved.Detail.Contains("2560"),"persist game scaling without fixed dimensions");
+  saved.SetQuality(1);
+  Check(!saved.GameScale&&saved.Env(c)["KYTY_NHL_RES_SCALE"]=="0.8824","manual scaling restored");
+  saved=match.Copy();saved.SetHeight(1440,c);
+  Check(!saved.GameScale&&saved.Env(c).ContainsKey("KYTY_NHL_RES_SCALE"),"clear game scaling outside 4K");
+  saved=match.Copy();saved.SetFrameTarget(120,false,false);
+  Check(!saved.GameScale&&saved.Env(c)["KYTY_NHL_RES_SCALE"]=="1.0000","120 Hz uses the selected fixed resolution");
+  bool refused=false;
+  try{saved.SetQuality(3);}catch(ArgumentOutOfRangeException){refused=true;}
+  Check(refused&&!saved.GameScale&&saved.Quality==0,"reject unsupported game scaling without changing profile");
+  saved=match.Copy();saved.SetUpscale("XeSS");
+  Check(!saved.GameScale&&saved.Env(c).ContainsKey("KYTY_NHL_RES_SCALE"),"restore fixed XeSS preset");
+  saved=match.Copy();saved.SetFrameTarget(60,true,true);
+  Check(!saved.GameScale&&!saved.DeferLateFlip&&saved.Env(c)["KYTY_FORCE_FLIP_RATE"]=="0","replay timing independent of match preset");
+  var scaleInfo=new SessionInfo();scaleInfo.Line("Launcher resolution_scale=game extra");
+  Check(!scaleInfo.GameScale,"reject appended configuration data");
+  scaleInfo.Line("Launcher resolution_scale=game");scaleInfo.Line("Unhandled host exception: type=3");
+  Check(scaleInfo.GameScale&&scaleInfo.CrashJson().Contains("\"resolutionScale\": \"game\""),"redacted game scale in report");
+  Directory.CreateDirectory(storage);
+  var longLog=Path.Combine(storage,"long-uhd.log");
+  using(var log=new StreamWriter(longLog)){
+   log.WriteLine(SessionInfo.ProfileLine(match));log.WriteLine(SessionInfo.PresentationLine(match));
+   log.WriteLine("Launcher resolution_scale=game");log.WriteLine(screen(3840,2160));
+   string filler=new string('x',4095);
+   for(int i=0;i<3200;i++)log.WriteLine(filler);
+   log.WriteLine("NHL27FLIPRATE: handle=1 rate=0 -> 1");
+   log.WriteLine("NHL27WHYSUM t=600 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+  }
+  bool large;
+  var logTail=Core.ParseLog(longLog,out large);
+  Check(large&&logTail.Truncated&&logTail.GameScale&&logTail.PresentationTiming=="deferred"&&logTail.UnknownWindows==1&&logTail.UHDWindows==0,"keep scaling and timing across a log gap but discard stale presentation");
   var opts=replay.Env(c);
   Check(replay.MatchesIce(true)&&!standard.MatchesIce(true)&&standard.MatchesIce(false)&&!replay.MatchesIce(false),"separate UHD buttons");
   Check(!replay.Auto&&replay.Game==p.Game&&replay.TemporaryUhd==standard.TemporaryUhd&&replay.InternalW==2259&&replay.InternalH==1271,"balanced UHD replay dimensions and user options");
@@ -207,6 +275,13 @@ class TestBench{
   Check(!faultTrial.CanTryDeferred(standard),"do not recommend frame timing for a lost device");
   Check(otherTiming.Env(c)["KYTY_LATE_FLIP_NOW"]=="0","leave standard experimental setting alone");
   var display=new Card{Known=true,W=1920,H=1080,Hz=60};
+  var unsupported=match.Copy();unsupported.TemporaryUhd=false;
+  Check(unsupported.NeedsDisplayWarning(display),"warn before reducing Play Now image to 1080p");
+  unsupported.Full=false;unsupported.Exact=true;
+  Check(!unsupported.NeedsDisplayWarning(display)&&!unsupported.CanShowUhd60(display),"exact test window not a confirmed UHD desktop");
+  var stream=Setup.StreamProfile(c,unsupported,true);
+  Check(stream.MatchesPlayNow()&&!stream.Env(c).ContainsKey("KYTY_NHL_RES_SCALE")&&stream.Full&&!stream.Exact&&!stream.TemporaryUhd&&!stream.Auto&&stream.Game==match.Game&&unsupported.Exact&&unsupported.Auto,"direct Apollo launch preserves game scaling without altering the local slot");
+  Check(Setup.StreamProfile(c,match,false).Auto&&!Setup.StreamProfile(c,standard,false).Fifo&&Setup.StreamProfile(c,standard,true).Fifo,"keep existing stream settings for fixed profiles");
   var checkScreen=replay.Copy();checkScreen.TemporaryUhd=false;
   Check(!checkScreen.CanShowUhd60(display),"do not mark downsampled output as UHD");
   checkScreen.TemporaryUhd=true;
@@ -747,14 +822,15 @@ class TestBench{
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.9").Version=="1.0.0-rc.10","RC 10 follows RC 9");
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.10")==null,"same or older RC ignored");
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
-    Check(ReleaseFeed.Current=="1.2.0"&&ReleaseFeed.Display=="1.2","display version");
-    var stableFeed="["+feedRow("1.1.0")+","+feedRow("1.2.0")+"]";
-    // Older clients must upgrade directly using only the two supported stable releases.
+    Check(ReleaseFeed.Current=="1.2.1"&&ReleaseFeed.Display=="1.2.1","display patch version");
+    var stableFeed="["+feedRow("1.2.0")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";
+    // Keep upgrade paths independent of feed ordering and missing intermediate tags.
     var previewClients=Enumerable.Range(1,10).Select(sequence=>"1.0.0-rc."+sequence);
     var maintenanceClients=Enumerable.Range(0,10).Select(sequence=>"1.1."+sequence);
-    foreach(string old in previewClients.Concat(maintenanceClients))
-     Check(ReleaseFeed.Select(stableFeed,old).Version=="1.2.0","direct update from "+old);
-    Check(ReleaseFeed.Select(stableFeed,"1.2.0")==null,"no update loop");
+    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0"}))
+     Check(ReleaseFeed.Select(stableFeed,old).Version==ReleaseFeed.Current,"direct update from "+old);
+    Check(ReleaseFeed.Select(stableFeed,ReleaseFeed.Current)==null,"no update loop");
+    Check(ReleaseFeed.Select("["+feedRow("1.2.0")+"]",ReleaseFeed.Current)==null,"no rollback while testing locally");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+"]",previewClients.Last()).Version=="1.1.0","first stable upgrade from preview");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+","+feedRow("1.2.0-rc.1")+"]","1.1.0")==null,"stay stable after upgrade");
     var patchVersion=maintenanceClients.ElementAt(1);

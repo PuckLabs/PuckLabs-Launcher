@@ -68,6 +68,7 @@ public class SessionInfo {
  bool inGuestContext;
  string traceJob,traceBuild,finishSuffix,finishJob,finishBuild;
  string capturedEngine;
+ public bool GameScale {get;private set;}
  public string PresentationTiming {get;private set;}
  public long LatePresents {get;private set;}
  static readonly Regex LateCountRx=new Regex(@"\ANHL27LATEFLIP: n=([0-9]{1,6})\z");
@@ -110,6 +111,8 @@ public class SessionInfo {
    {"build",FinishFault&&finishBuild!=null?finishBuild.ToLowerInvariant():"unknown"}
   };
   if(PresentationTiming!=null)fields.Add("timing",PresentationTiming);
+  if(GameScale)fields.Add("resolutionScale","game");
+  if(Turns>0)fields.Add("actionUhd",UHDWindows==Turns?"all":UHDWindows>0?"partial":UnknownWindows==Turns?"unknown":"none");
   return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(fields)
     .Replace("{","{\r\n  ").Replace(",",",\r\n  ").Replace(":",": ").Replace("}","\r\n}");
  }
@@ -135,7 +138,7 @@ public class SessionInfo {
  public bool RepeatedLoadingFault { get {return AccessViolation&&!FinishFault&&seenLoadingSite&&seenLoadingSize;} }
  public double Applied=-1,RCAS=-1;
  public string Filters{get{
-  var a=Applied>=0?"Scala motore "+Applied.ToString("0.####"):"";
+  var a=Applied>=0?"Scala motore "+Applied.ToString("0.####"):GameScale?"Scala del gioco":"";
   if(RCAS>=0)a+=(a==""?"":"   ·   ")+"RCAS "+(100*RCAS).ToString("0.#")+"%";
   return a;
  }}
@@ -200,7 +203,21 @@ public class SessionInfo {
   return SceneSeconds>0?"Menu, panchina e replay   ·   "+(SceneFrames/SceneSeconds).ToString("0.0")+" FPS   ·   "+
    SceneSeconds.ToString("0.0")+" s"+(ScenesUnlocked?"   ·   FIFO + Replay":""):"";
  }}
- internal static bool IsCenteredUhd(string line){return WideUhd.IsMatch(line);}
+ // Use the same present rectangle for the benchmark and recorded sessions.
+ // A 2160p source alone also occurs on a 1080p or 1440p desktop.
+ static readonly Regex FullUhd=new Regex(@"\ANHL27PRESENT window=3840x2160 source=3840x2160 image=3840x2160\+0\+0 mode=(?:keep-aspect-fills|stretch)(?:\s|$)");
+ static readonly Regex BarsUhd=new Regex(@"\ANHL27PRESENT window=([0-9]{4,5})x([0-9]{4,5}) source=3840x2160 image=3840x2160\+([0-9]{1,5})\+([0-9]{1,5}) mode=keep-aspect-bars(?:\s|$)");
+ internal static bool IsUhdImage(string line){
+  if(FullUhd.IsMatch(line))return true;
+  Match m=BarsUhd.Match(line);
+  if(!m.Success)return false;
+  int dx=int.Parse(m.Groups[1].Value,CultureInfo.InvariantCulture)-3840;
+  int dy=int.Parse(m.Groups[2].Value,CultureInfo.InvariantCulture)-2160;
+  return ((dx>0&&dy==0)||(dx==0&&dy>0))&&
+   dx/2==int.Parse(m.Groups[3].Value,CultureInfo.InvariantCulture)&&
+   dy/2==int.Parse(m.Groups[4].Value,CultureInfo.InvariantCulture);
+ }
+ bool uhdImage;
  static readonly Regex Swap=new Regex(@"^NHL27VIDEO: swapchain present mode (\w+) .*? (\d+x\d+)$");
  public double LastFps,Seconds,Frames,Total,Peak,ActionPeak,Compile,MaxVram,Used,Budget,Deficit,PipeMs,HitchMs,HitchTime;
  public int Stored=-1,Already,Built,Failed;
@@ -238,7 +255,7 @@ public class SessionInfo {
  public readonly CutStats ToScene=new CutStats(),ToIce=new CutStats();
  public string CutSummary {get{return ChangeOver50==0?"":ToScene.Summary("→ 30 FPS")+"\r\n"+ToIce.Summary(ProfileUsed!=null&&ProfileUsed.Contains(" 60 FPS ")?"→ 60 FPS":"→ rate 0");}}
  public bool? SceneReview {get{
-  if(Truncated||HasFault||ExitCode!="0x00000000"||ScenesUnlocked||Reduced||Resizes!=0||Deficits!=0||
+  if(Truncated||HasFault||GameScale||ExitCode!="0x00000000"||ScenesUnlocked||Reduced||Resizes!=0||Deficits!=0||
      ProfileUsed!="Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0"||
      UHDWindows!=Turns||UHDWindows<18||UHDSeconds<90)return null;
   if(ToScene.WaitBursts>=3)return true;
@@ -302,7 +319,6 @@ public class SessionInfo {
  public string XessFormat {get; private set;}
  public bool XessPresented {get; private set;}
  static readonly Regex XessCreated=new Regex(@"^NHL27XESS status=created provider=[0-9.]{1,16} render=(\d{3,5}x\d{3,5}) display=(\d{3,5}x\d{3,5}) quality=(UltraQualityPlus|UltraQuality|Quality|Balanced|Performance|UltraPerformance|AA)(?:\s|$)");
- static readonly Regex WideUhd=new Regex(@"^NHL27PRESENT window=7680x2160 source=3840x2160 image=3840x2160\+1920\+0 mode=keep-aspect-bars(?:\s|$)");
  static readonly Regex Present=new Regex(@"^NHL27PRESENT window=(\d+x\d+) source=(\d+x\d+) image=(\d+x\d+)");
  static readonly Regex Upscaling=new Regex(@"^NHL27(FSR4|XESS|DLSS) status=(failed|presented|created|dispatched|unsupported|rejected)");
  static readonly Regex Source=new Regex(@" provider=(.{1,120}?) render=\d+x\d+ display=");
@@ -443,6 +459,7 @@ public class SessionInfo {
   if(line=="Launcher career_scale=quality")CareerScale="66.7%";
   if(capturedEngine==null&&(line=="Launcher engine=Faceoff 0.70.1"||line=="Launcher engine=Faceoff 0.60.1"||line=="Launcher engine=duy64 290"))
    capturedEngine=line.Substring("Launcher engine=".Length);
+  if(line=="Launcher resolution_scale=game")GameScale=true;
   if(ProfileUsed==null&&ProfileRx.IsMatch(line))ProfileUsed=line.Substring("Launcher profile=".Length);
   if(line.IndexOf("000000000020d044",StringComparison.OrdinalIgnoreCase)>=0)seenLoadingSize=true;
   Match m;
@@ -460,27 +477,36 @@ public class SessionInfo {
    if(line=="NHL27FLIPRATE: handle=1 rate=0 -> 1"||line.StartsWith("NHL27FLIPRATE: handle=1 rate=0 -> 1 ",StringComparison.Ordinal))menuBeforePlay=true;
   }
   else if((m=Rate.Match(line)).Success){
+   double end=Number(m.Groups[1]),duration=Number(m.Groups[2]);
+   if(end<=windowTime||duration<=0)return;
+   // win is rounded to hundredths of a second. Prefer the matching
+   // millisecond clock without dropping long windows containing stalls.
+   if(m.Groups[6].Success){
+    double ms=Number(m.Groups[6]);
+    if(ms<=0||Math.Abs(duration*1000-ms)>=20)return;
+    duration=ms/1000.0;
+   }
    SceneWindow(m);
-   windowTime=Number(m.Groups[1]);gaps.Window(windowTime,Number(m.Groups[2]));
+   windowTime=end;gaps.Window(windowTime,duration);
    bool play=m.Groups[4].Value=="0",mixed=m.Groups[5].Value!="0";
    if(!play)seenMenu=true;
-   transition=seenMenu&&mixed&&Number(m.Groups[2])>0;
-   action=seenMenu&&play&&!mixed&&Number(m.Groups[2])>0;
+   transition=seenMenu&&mixed;
+   action=seenMenu&&play&&!mixed;
    pending=null;
    if(action){
-    double span=Number(m.Groups[2]);double count=Number(m.Groups[3]);
+    double span=duration,count=Number(m.Groups[3]);
     Seconds+=span;Frames+=count;Turns++;
     // Use full action intervals, including stalls. Keep the time of each
     // interval so bench time is not presented as continuous play.
     pending=new ActionSample{End=windowTime,Duration=span,Fps=count/span};
     RecentAction.Enqueue(pending);if(RecentAction.Count>60)RecentAction.Dequeue();
     if(changeInWindow||FrameSize=="")UnknownWindows++;
-    else if(FrameSize=="3840x2160"&&SourceSize=="3840x2160"&&(WindowSize=="3840x2160"||CenteredUhd)){UHDWindows++;UHDSeconds+=Number(m.Groups[2]);UHDFrames+=Number(m.Groups[3]);}
+    else if(uhdImage){UHDWindows++;UHDSeconds+=span;UHDFrames+=count;}
     else SmallWindows++;
    }
    else if(mixed)Mixed++;else if(!seenMenu)Startup++;else{
     Other++;
-    double span=Number(m.Groups[2]),count=Number(m.Groups[3]);
+    double span=duration,count=Number(m.Groups[3]);
     if(m.Groups[4].Value=="1"&&span>=4.5&&span<=5.5&&count>0&&count<=66*span){
      SceneSeconds+=span;SceneFrames+=count;
     }
@@ -504,14 +530,17 @@ public class SessionInfo {
   }
   else if((m=Swap.Match(line)).Success){
    Mode=m.Groups[1].Value;
-   if(WindowSize!=""&&WindowSize!=m.Groups[2].Value){changeInWindow=true;CenteredUhd=false;FrameSize="";SourceSize="";}
+   if(WindowSize!=""&&WindowSize!=m.Groups[2].Value){changeInWindow=true;uhdImage=CenteredUhd=false;FrameSize="";SourceSize="";}
    WindowSize=m.Groups[2].Value;
   }
   else if((m=Present.Match(line)).Success){
    string next="Sorgente "+m.Groups[2].Value+"  →  immagine "+m.Groups[3].Value+" nella finestra "+m.Groups[1].Value;
-   bool wide=IsCenteredUhd(line);
-   if(InitialRoute=="")InitialRoute=next;else if(Route!=next||CenteredUhd!=wide){Resizes++;changeInWindow=true;}
-   CenteredUhd=wide;
+   bool uhd=IsUhdImage(line);
+   if(InitialRoute==""){
+    InitialRoute=next;
+    if(windowTime>=0)changeInWindow=true;
+   }else if(Route!=next||uhdImage!=uhd){Resizes++;changeInWindow=true;}
+   uhdImage=uhd;CenteredUhd=uhd&&m.Groups[1].Value!="3840x2160";
    WindowSize=m.Groups[1].Value;SourceSize=m.Groups[2].Value;FrameSize=m.Groups[3].Value;
    Route=next;Reduced=m.Groups[2].Value!=m.Groups[3].Value;
   }else if((m=Upscaling.Match(line)).Success){

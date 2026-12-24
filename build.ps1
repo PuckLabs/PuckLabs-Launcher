@@ -2,7 +2,7 @@
 param([string] $AdlxRoot, [switch] $Test, [switch] $Package)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$version='1.2.0'
+$version='1.2.1'
 $edition=if($AdlxRoot){'local'}else{'win-x64'}
 $out=Join-Path $PSScriptRoot "artifacts\$edition"
 $obj=Join-Path $out 'obj'
