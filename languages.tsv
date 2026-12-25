@@ -1101,5 +1101,12 @@ Immagini · Auto (standard)	Image copies · Auto (standard)	Bildkopien · Auto (
 Standard · Un solo thread	Standard · No extra threads	Standard · Ohne Zusatzthreads
 2 thread aggiuntivi	2 extra threads	2 zusätzliche Threads
 Intervalli con pipeline oltre 100 ms	Intervals with over 100 ms of pipeline work	Intervalle mit über 100 ms Pipeline-Arbeit
-Finish Game può chiudere il gioco prima del salvataggio. Verifica il risultato con Continue.	Finish Game can close the game before it saves. Check the result with Continue.	Nach Finish Game kann sich das Spiel vor dem Speichern schließen. Prüfe das Ergebnis über Continue.
-FSR al 60%. Finish Game può chiudere il gioco prima del salvataggio. Verifica il risultato con Continue.	FSR at 60%. Finish Game can close the game before it saves. Check the result with Continue.	FSR bei 60 %. Nach Finish Game kann sich das Spiel vor dem Speichern schließen. Prüfe das Ergebnis über Continue.
+Dopo Finish Game, verifica il risultato della partita con Continue.	After Finish Game, check the result with Continue.	Prüfe nach Finish Game das Ergebnis über Continue.
+FSR al 60%. Dopo Finish Game, verifica il risultato della partita con Continue.	FSR at 60%. After Finish Game, check the result with Continue.	FSR bei 60 %. Prüfe nach Finish Game das Ergebnis über Continue.
+Correzione Finish Game	Finish Game fix	Finish Game-Korrektur
+Faceoff applica la correzione in memoria solo con il modulo grafico riconosciuto. Disattivala per provare un avvio standard. Alla riapertura del launcher torna attiva.	Faceoff applies the fix in memory only for the supported renderer. Turn it off to test a standard launch. It resets when you reopen the launcher.	Faceoff wendet die Korrektur nur für das unterstützte Grafikmodul im Arbeitsspeicher an. Zum Testen kannst du sie bis zum nächsten Launcher-Start deaktivieren.
+Correzione Finish Game applicata	Finish Game fix applied	Finish Game-Korrektur angewendet
+Correzione Finish Game disattivata	Finish Game fix disabled	Finish Game-Korrektur deaktiviert
+Correzione Finish Game non disponibile	Finish Game fix unavailable	Finish Game-Korrektur nicht verfügbar
+Errore nella correzione Finish Game	Finish Game fix failed	Fehler bei der Finish Game-Korrektur
+Correzione Finish Game non confermata	Finish Game fix unconfirmed	Finish Game-Korrektur nicht bestätigt

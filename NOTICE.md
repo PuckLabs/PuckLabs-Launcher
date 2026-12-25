@@ -28,6 +28,10 @@ The updater compares the ZIP size and SHA-256 digest with the values from the Gi
 
 `Core.cs` pins the engine versions. `hashes.tsv` and `duy.tsv` list the expected file hashes. The first download includes the complete archive for the selected engine. PuckLabs extracts the components required by the profile and verifies cached files before reusing them. Engine updates require revalidation of the indexes. Each component remains subject to its project's license.
 
+## Finish Game fix
+
+For the supported offline Faceoff build, the launcher checks the local renderer by size and SHA-256. It generates a temporary compatibility file for Faceoff’s built-in game patch reader. This changes how the renderer handles a missing resource during cleanup. Faceoff checks the original instruction sequence before applying the change in memory. PuckLabs removes the temporary file after Faceoff reads it or when the session ends. The launcher leaves the installed game files untouched. An unrecognized module or conflicting version skips the fix.
+
 ## Scope of verification
 
 - The initial PKG check samples the package. A successful sample still requires a final check of every listed file and all known CAS regions. This procedure is experimental and needs an end-to-end test with an intact PKG and sufficient free disk space.

@@ -468,11 +468,16 @@ public static class Core {
    catch(ArgumentException){}catch(NotSupportedException){}
   return "";
  }
- public static bool ValidGame(string folder) {
+ public static bool ValidGame(string folder){return ValidGame(folder,false);}
+ internal static bool ValidGame(string folder,bool forCleanup) {
   try {
    if(String.IsNullOrWhiteSpace(folder)||folder.Contains("\"")||!Path.IsPathRooted(folder)||folder.StartsWith(@"\\")||!Directory.Exists(folder))return false;
    foreach(string n in new[]{"eboot.bin",@"sce_sys\param.json",@"Data\initfs_Ps5",@"Patch\initfs_Ps5",@"Patch\Ps5\contentsb.toc"})if(!File.Exists(Path.Combine(folder,n))||new FileInfo(Path.Combine(folder,n)).Length==0)return false;
    var d=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(Path.Combine(folder,@"sce_sys\param.json")));
+   // The Faceoff patch reader uses appVersion instead of contentVersion
+   // when it is a string. A mismatch would abort an otherwise valid launch.
+   object app;
+   if(forCleanup&&d.TryGetValue("appVersion",out app)&&app is string&&(string)app!="01.003.001")return false;
    return (string)d["titleId"]=="PPSA34063"&&(string)d["contentVersion"]=="01.003.001";
   }catch{return false;}
  }
@@ -545,7 +550,7 @@ public static class Core {
   using(var s=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var sr=new StreamReader(s)){
    large=s.Length>12*1024*1024;
    if(large){
-    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher engine=")||line.StartsWith("Launcher profile=")||line.StartsWith("Launcher presentation=")||line.StartsWith("Launcher resolution_scale=")||line.StartsWith("Launcher career_scale=")||line.StartsWith("Launcher save_backup=")||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
+    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher engine=")||line.StartsWith("Launcher profile=")||line.StartsWith("Launcher presentation=")||line.StartsWith("Launcher resolution_scale=")||line.StartsWith("Launcher career_scale=")||line.StartsWith("Launcher save_backup=")||SessionInfo.CleanupLine(line)||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
     info.Truncated=true;info.FrameSize="";info.WindowSize="";info.SourceSize="";info.Route="";sr.DiscardBufferedData();s.Seek(-12*1024*1024,SeekOrigin.End);sr.ReadLine();
    }
    string row;while((row=sr.ReadLine())!=null)info.Line(row);
@@ -730,7 +735,7 @@ public static class Core {
   #endif
   return si;
  }
- public static int Start(Card c,Setup p,string probe,Action<string> state,Action<string> fps,Action<string> observe=null,SessionOutcome result=null,Action<GameSession> started=null) {
+ public static int Start(Card c,Setup p,string probe,Action<string> state,Action<string> fps,Action<string> observe=null,SessionOutcome result=null,Action<GameSession> started=null,bool useCleanup=true) {
   if(Busy())throw new Exception("NHL è già aperto. Chiudilo prima di cambiare profilo.");
   p.Check(c);ValidatePc(c);if(!ValidGame(p.Game))throw new Exception("Seleziona prima la cartella di gioco nella scheda Sistema.");
   var preflight=Preflight.Run(p.Game,false);
@@ -741,6 +746,7 @@ public static class Core {
   var run=Run(p);
   Directory.CreateDirectory(run);
   var si=Plan(c,p,dir,run);
+  using(var cleanup=useCleanup?RenderCleanup.Attach(p,si):null){
   var name=Path.Combine(run,"nhl-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+"-"+Process.GetCurrentProcess().Id);
   File.WriteAllText(name+".json",new JavaScriptSerializer().Serialize(new{config=p,cpu=c.Cpu,gpu=c.Name,engine=p.Engine,dir=dir,env=si.EnvironmentVariables.Keys.Cast<string>().Where(k=>k.StartsWith("KYTY_")||k.StartsWith("SDL_")).ToDictionary(k=>k,k=>si.EnvironmentVariables[k]),windowMaximized=si.EnvironmentVariables["KYTY_WINDOW_MAXIMIZED"],args=si.Arguments}),Encoding.UTF8);
   DesktopMode desktop=null;
@@ -749,7 +755,7 @@ public static class Core {
   result.FileName=name+".log";
   using(var l=new SessionLog(new StreamWriter(result.FileName,false,new UTF8Encoding(false)),result,observe,fps,p.Duy?null:state,"In esecuzione  ·  "+p.Engine+"  ·  "+p.UpscaleLabel()))
   using(var pr=new Process()){pr.StartInfo=si;
-   DataReceivedEventHandler record=(sender,args)=>l.Record(args.Data);
+   DataReceivedEventHandler record=(sender,args)=>{if(cleanup!=null)cleanup.Observe(args.Data);l.Record(args.Data);};
    pr.OutputDataReceived+=record;pr.ErrorDataReceived+=record;
    CareerSnapshot before=null;
    using(var mutex=new Mutex(false,@"Local\FaceoffNHL27UsbStart")){
@@ -765,6 +771,7 @@ public static class Core {
      if(p.TemporaryUhd){state("Apertura del desktop 4K temporaneo…");desktop=DesktopMode.Begin(c);}
      var shown=p.TemporaryUhd?Card.Detect():c;l.Record("Launcher desktop="+shown.W+"x"+shown.H+" hz="+shown.Hz);
      l.Record("Launcher engine="+p.Engine);
+     if(!p.Duy)l.Record("Launcher renderer_cleanup="+(!useCleanup?"off":cleanup.Enabled?"requested":"unavailable"));
      l.Record(SessionInfo.ProfileLine(p));
      if(!p.Duy)l.Record(SessionInfo.PresentationLine(p));
      if(p.GameScale)l.Record("Launcher resolution_scale=game");
@@ -790,6 +797,7 @@ public static class Core {
    return code;
   }
   }finally{if(desktop!=null)desktop.Dispose();}
+  }
  }
 }
 }

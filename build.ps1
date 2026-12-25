@@ -20,7 +20,7 @@ $ui=@('/r:System.Web.Extensions.dll','/r:System.IO.Compression.dll','/r:System.I
 $assets=@('archive-sizes.tsv','official.json','duy.json','hashes.tsv','duy.tsv','ranges.txt','cas-map.tsv','cas-extra.tsv','textures.tsv','ebx.tsv','crowd.tsv','mesh.tsv','images.tsv','Main.xaml','cas22.tsv','extra-crowd.tsv','languages.tsv')
 $resources=@("/resource:$out\hw.sha,hw.sha","/resource:$obj\PuckLabs.ico,PuckLabs.ico")
 foreach ($file in $assets){$resources+="/resource:$file,$file"}
-$source=@('Core.cs','Career.cs','SaveBackup.cs','Arena35.cs','GameFolder.cs','Preflight.cs','SessionLog.cs','DesktopMode.cs','Telemetry.cs','Archives.cs','Main.cs','Diagnostics.cs','Custom.cs','Benchmark.cs','BenchPanel.cs','Health.cs','Recovery.cs','TextureRecovery.cs','EbxRecovery.cs','CrowdRecovery.cs','MeshRecovery.cs','ImageRecovery.cs','Playable.cs','PkgImport.cs','PkgTool.cs','PkgPanel.cs','Cas22Repair.cs','ExtraCrowd.cs','UiLanguage.cs','ReleaseFeed.cs','UpdatePackage.cs','InstallBundle.cs','Updater.cs','UpdateUI.cs','Sidebar.cs','CrashReport.cs')
+$source=@('Core.cs','RenderCleanup.cs','Career.cs','SaveBackup.cs','Arena35.cs','GameFolder.cs','Preflight.cs','SessionLog.cs','DesktopMode.cs','Telemetry.cs','Archives.cs','Main.cs','Diagnostics.cs','Custom.cs','Benchmark.cs','BenchPanel.cs','Health.cs','Recovery.cs','TextureRecovery.cs','EbxRecovery.cs','CrowdRecovery.cs','MeshRecovery.cs','ImageRecovery.cs','Playable.cs','PkgImport.cs','PkgTool.cs','PkgPanel.cs','Cas22Repair.cs','ExtraCrowd.cs','UiLanguage.cs','ReleaseFeed.cs','UpdatePackage.cs','InstallBundle.cs','Updater.cs','UpdateUI.cs','Sidebar.cs','CrashReport.cs')
 Push-Location -LiteralPath $PSScriptRoot
 try{
  & $compiler @flags @ui @resources "/win32icon:$obj\PuckLabs.ico" /target:winexe "/out:$exe" @source
@@ -30,7 +30,7 @@ try{
  if($Test){
   $info=(Get-Item -LiteralPath $exe).VersionInfo
   if($info.ProductVersion -cne $version){throw "Package version $version does not match executable $($info.ProductVersion)"}
-  & $compiler @flags /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/r:$exe" "/out:$out\PuckLabs.Tests.exe" Tests.cs CareerTests.cs SaveBackupTests.cs SessionLogTests.cs SceneTests.cs InstallBundle.cs
+  & $compiler @flags /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/r:$exe" "/out:$out\PuckLabs.Tests.exe" Tests.cs CareerTests.cs SaveBackupTests.cs SessionLogTests.cs SceneTests.cs
   if($LASTEXITCODE -ne 0){throw 'Test build failed'}
   Push-Location -LiteralPath $obj
   try {

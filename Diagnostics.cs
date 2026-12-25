@@ -62,7 +62,7 @@ partial class Launcher {
   B("CrashPreview").Visibility=crashJson==null?Visibility.Collapsed:Visibility.Visible;
   B("DiagIssues").Visibility=crashJson==null?Visibility.Visible:Visibility.Collapsed;
   string career=a.CareerStatus=="created"?"Nuova carriera":a.CareerStatus=="changed"?"Carriera modificata":a.CareerStatus=="unchanged"?"Carriera invariata":a.CareerStatus=="unknown"?"Carriera da verificare":"";
-  var notes=String.Join("\n",new[]{a.CareerNote,a.BackupNote}.Where(x=>x!=""));
+  var notes=String.Join("\n",new[]{a.CareerNote,a.BackupNote,a.CleanupNote}.Where(x=>x!=""));
   T("DTitle").ToolTip=notes==""?null:notes;
   T("DTitle").Text=label+(a.Truncated?"    /    PARTE FINALE":"")+(career==""?"":"    /    "+career);
   T("DRate").Text=a.Seconds>0?(a.Frames/a.Seconds).ToString("0.00")+" FPS":"—";
@@ -214,6 +214,7 @@ partial class Launcher {
    "Registro   "+(label.StartsWith("USB")?"USB precedente":"PuckLabs")+"   Uscita "+code+"   Stop Play "+a.StopRequested+"   Lettura troncata "+a.Truncated,
    "Access violation "+a.AccessViolation+"   Firma caricamento arena "+a.RepeatedLoadingFault+"   Firma Finish Game "+a.FinishFault+"   Risorsa danneggiata "+a.BrokenResource,
    a.FinishDetail,
+   a.CleanupNote==""?null:a.CleanupNote,
    "Perdita dispositivo Vulkan "+a.DeviceLost+"   Errore fatale "+a.FatalError+"   Eccessi VRAM "+a.Deficits+"   Picco VRAM "+a.MaxVram+" MiB",
    stalls==""?null:stalls.Replace("\n","\r\n")+"\r\n"+stallNote,
    shortMin==""?null:shortLine+"\r\n"+shortHelp,

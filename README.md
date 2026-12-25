@@ -37,7 +37,9 @@ For Play Now, select **4K · Match** and **Save**. This profile leaves resolutio
 
 On the Radeon RX 7900 XT, **4K · Match** uses a separate GPU queue for readbacks. Choose **In-game scaling** in Graphics to return to the original queue.
 
-**Known issue in Be a Pro.** At 4K, **Finish Game** can close the game before the result is saved. This also affects **4K · Career → Quality**. Back up your career in **Sessions** before playing and check the result with **Continue**.
+For Be a Pro, start with **4K · Career → Quality**. The **Finish Game fix** in **System** is on by default. It prevents a crash when the renderer tries to release a resource that is already missing. **Diagnostics** confirms whether Faceoff applied the fix. Unrecognized renderer builds keep their original behavior. You can turn the fix off until the next launcher restart.
+
+On our test PC, we completed a full Be a Pro game in 4K, returned to the career menu and verified the result with **Continue** after restarting the game.
 
 **Custom → Image copies** controls how Faceoff loads large images. In Auto, the 4K match profile uses two extra CPU threads on the RX 7900 XT with an Intel Core i9-14900K or KF. Other systems keep the engine default. On supported Radeon systems you can try two extra threads or switch back to Standard. The setting preserves the render resolution and the original frame rates for replays and bench scenes.
 

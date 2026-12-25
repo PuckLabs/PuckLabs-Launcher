@@ -11,6 +11,13 @@ namespace Rink {
    try{action();return false;}catch(IOException){return true;}
   }
   public static void Run(Action<bool,string> check,string storage){
+   int tries=0,checks=0;
+   SaveBackup.CommitSnapshot(()=>{if(++tries<3)throw new IOException("locked",unchecked((int)0x80070005));},()=>checks++);
+   check(tries==3&&checks==2,"verify the entire snapshot again after a blocked rename");
+   tries=0;
+   check(Rejected(()=>SaveBackup.CommitSnapshot(()=>{tries++;throw new IOException("sharing",unchecked((int)0x80070020));},()=>{throw new IOException("snapshot changed");}))&&tries==1,"stop if a snapshot changed during the delay");
+   tries=0;
+   check(Rejected(()=>SaveBackup.CommitSnapshot(()=>{tries++;throw new IOException("exists",unchecked((int)0x800700b7));},()=>{}))&&tries==1,"never retry a destination collision");
    string home=Path.Combine(storage,"sb-"+Guid.NewGuid().ToString("N").Substring(0,12));
    string run=Path.Combine(home,"r"),save=Path.Combine(run,"_SaveData"),root=Path.Combine(save,"PPSA34063");
    string auto=Path.Combine(home,"a"),manual=Path.Combine(home,"m");

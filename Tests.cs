@@ -140,6 +140,61 @@ class TestBench{
   Check(other.FinishDetail==null,"no module for another fault");
   other.Line(signature);Check(other.FinishDetail==known,"do not reuse tokens from another fault");
  }
+ static void CleanupTests(string game,string storage){
+  var sample=Enumerable.Range(1,44).Select(i=>(byte)i).ToArray();
+  var js=new System.Web.Script.Serialization.JavaScriptSerializer();
+  var plan=js.Deserialize<CleanupPlan>(RenderCleanup.Describe(sample));
+  Check(plan.id=="PPSA34063"&&plan.process=="eboot.bin"&&plan.version=="01.003.001"&&plan.mods.Length==1&&plan.mods[0].enabled,"renderer plan for the supported offline build");
+  Check(plan.mods[0].name=="PuckLabs renderer cleanup v1"&&plan.mods[0].memory.Length==1,"one renderer edit");
+  var window=plan.mods[0].memory[0];
+  var before=BitConverter.ToString(sample).Replace("-","").ToLowerInvariant();
+  Check(window.offset=="f4460"&&window.off==before&&window.on.Length==before.Length,"match the local instruction window");
+  var bytes=Enumerable.Range(0,44).Select(i=>Convert.ToByte(window.on.Substring(i*2,2),16)).ToArray();
+  Check(Enumerable.Range(0,44).All(i=>i>=24&&i<29||bytes[i]==sample[i]),"preserve successful lookup and release");
+  Check(bytes[24]==0xe9&&0xf4478+5+BitConverter.ToInt32(bytes,25)==0xf45dd,"a missing node continues with the next flag, outside the release and count update");
+  bool refused=false;
+  try{RenderCleanup.Describe(new byte[43]);}catch(ArgumentException){refused=true;}
+  Check(refused,"reject incomplete match window");
+  var profile=new Setup{Game=game};
+  var start=new System.Diagnostics.ProcessStartInfo("kyty_emulator.exe","--game test"){WorkingDirectory=storage};
+  var param=Path.Combine(game,@"sce_sys\param.json");
+  var saved=File.ReadAllBytes(param);
+  try{
+   Check(Core.ValidGame(game,true),"content version only");
+   foreach(object value in new object[]{"01.003.001","01.000.000","",null,42}){
+    File.WriteAllText(param,js.Serialize(new {titleId="PPSA34063",contentVersion="01.003.001",appVersion=value}));
+    bool matches=!(value is string)||(string)value=="01.003.001";
+    Check(Core.ValidGame(game)&&Core.ValidGame(game,true)==matches,"honor Faceoff APP_VER without blocking a normal launch");
+   }
+  }finally{File.WriteAllBytes(param,saved);}
+  var file=Path.Combine(game,RenderCleanup.Module);
+  using(var setup=RenderCleanup.Attach(profile,start))Check(!setup.Enabled,"no renderer on incomplete installs");
+  using(var stream=new FileStream(file,FileMode.CreateNew,FileAccess.Write))stream.SetLength(3960608);
+  try{
+   using(var setup=RenderCleanup.Attach(profile,start))
+    Check(!setup.Enabled&&start.Arguments=="--game test"&&!Directory.EnumerateFiles(storage,"pucklabs-render-*").Any(),"reject unknown same-sized renderer without writing a plan");
+  }finally{File.Delete(file);}
+  const string match="Game cheat: matched Engine.Render.Core2.PlatformPs5.prx with source base 0x0";
+  const string active="Successfully applied cheat: PuckLabs renderer cleanup v1";
+  var info=new SessionInfo();
+  info.Line("Launcher renderer_cleanup=requested");info.Line(active);
+  Check(info.CleanupStatus=="pending","a request and a label alone do not prove application");
+  info.Line(match);info.Line(active+" extra");
+  Check(info.CleanupStatus=="pending","require the exact fix label");
+  info.Line(active);
+  Check(info.CleanupStatus=="active"&&!info.HasFault,"confirm the matched module before reporting success");
+  foreach(string bad in new[]{match.Replace("Core2","Other"),match+"1","Game cheat error: failed"}){
+   info=new SessionInfo();info.Line(bad);info.Line(active);
+   Check(info.CleanupStatus=="failed","unconfirmed renderer is not an active fix");
+  }
+  foreach(string mode in new[]{"unavailable","off"}){
+   info=new SessionInfo();info.Line("Launcher renderer_cleanup="+mode);
+   Check(info.CleanupStatus==mode&&info.CleanupNote!=""&&!info.HasFault,"record standard launch without reporting a crash");
+  }
+ }
+ public class CleanupPlan {public string id{get;set;}public string process{get;set;}public string version{get;set;}public CleanupMod[] mods{get;set;}}
+ public class CleanupMod {public string name{get;set;}public bool enabled{get;set;}public CleanupWindow[] memory{get;set;}}
+ public class CleanupWindow {public string offset{get;set;}public string on{get;set;}public string off{get;set;}}
  static void SceneTelemetryTests(){
   var pipelines=new SessionInfo();
   pipelines.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1 at 2 s (flips at rate 1)");
@@ -300,6 +355,9 @@ class TestBench{
   using(var log=new StreamWriter(longLog)){
    log.WriteLine(SessionInfo.ProfileLine(match));log.WriteLine(SessionInfo.PresentationLine(match));
    log.WriteLine("Launcher resolution_scale=game");log.WriteLine(screen(3840,2160));
+   log.WriteLine("Launcher renderer_cleanup=requested");
+   log.WriteLine("Game cheat: matched Engine.Render.Core2.PlatformPs5.prx with source base 0x0");
+   log.WriteLine("Successfully applied cheat: PuckLabs renderer cleanup v1");
    string filler=new string('x',4095);
    for(int i=0;i<3200;i++)log.WriteLine(filler);
    log.WriteLine("NHL27FLIPRATE: handle=1 rate=0 -> 1");
@@ -307,6 +365,7 @@ class TestBench{
   }
   bool large;
   var logTail=Core.ParseLog(longLog,out large);
+  Check(logTail.CleanupStatus=="active","keep both renderer markers across a log gap");
   Check(large&&logTail.Truncated&&logTail.GameScale&&logTail.PresentationTiming=="deferred"&&logTail.UnknownWindows==1&&logTail.UHDWindows==0,"keep scaling and timing across a log gap but discard stale presentation");
   var opts=replay.Env(c);
   Check(replay.MatchesIce(true)&&!standard.MatchesIce(true)&&standard.MatchesIce(false)&&!replay.MatchesIce(false),"separate UHD buttons");
@@ -683,6 +742,7 @@ class TestBench{
     File.WriteAllText(fixture,relative.EndsWith(".json")?"{\"titleId\":\"PPSA34063\",\"contentVersion\":\"01.003.001\"}":"synthetic fixture");
    }
    Check(Core.ValidGame(skeleton),"valid structure");
+   CleanupTests(skeleton,storage);
    string why;
    Check(Core.ResolveGame(skeleton,out why)==skeleton,"select root");
    Check(Core.ResolveGame(Path.Combine(skeleton,"eboot.bin"),out why)==skeleton,"select boot");

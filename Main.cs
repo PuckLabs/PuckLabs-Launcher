@@ -252,9 +252,9 @@ partial class Launcher {
   if(which==6&&c.RTX){Tip("DLSS Frame Generation","Servono DLSS, una RTX 40 o 50 e la pianificazione GPU di Windows (HAGS). Le modalità 3× e 4× richiedono una RTX 50.");return;}
   if((which==0||which==5)&&p.MatchesCareer()&&p.CanShowUhd60(c)){
    if(p.ScalePct==Setup.CareerLightScale){
-    Tip("Carico ridotto in 4K","FSR al 60%. Finish Game può chiudere il gioco prima del salvataggio. Verifica il risultato con Continue.","Vedi sessioni");return;
+    Tip("Carico ridotto in 4K","FSR al 60%. Dopo Finish Game, verifica il risultato della partita con Continue.","Vedi sessioni");return;
    }
-   Tip("Be a Pro in 4K","Finish Game può chiudere il gioco prima del salvataggio. Verifica il risultato con Continue.","Vedi sessioni");return;
+   Tip("Be a Pro in 4K","Dopo Finish Game, verifica il risultato della partita con Continue.","Vedi sessioni");return;
   }
   if(which==5&&p.UnlockScenes){Tip("Replay e panchina","I replay a 60 FPS sono sperimentali. Il gioco può chiudersi a fine partita. Salva una copia in Sessioni prima della prova.","Vedi sessioni");return;}
   if(which==4){Tip("Nitidezza RCAS","Parti dal 10%. Se vedi aloni sulle linee della pista, riduci la nitidezza. Il filtro richiede un’uscita compatibile.");return;}
@@ -554,7 +554,8 @@ partial class Launcher {
     Action<GameSession> started=game=>Post(()=>{
      if(version==generation){activeGame=game;RefreshPlay();}
     });
-    int code=await Task.Run(()=>Core.Start(card,cfg,null,progress,f=>Post(()=>{if(version==generation)T("FpsLive").Text=f+" FPS interni";}),feed,outcome,started));
+    bool useCleanup=Get<CheckBox>("FinishFix").IsChecked==true;
+    int code=await Task.Run(()=>Core.Start(card,cfg,null,progress,f=>Post(()=>{if(version==generation)T("FpsLive").Text=f+" FPS interni";}),feed,outcome,started,useCleanup));
     bool stopped=activeGame!=null&&activeGame.StopRequested;
     activeGame=null;stopping=false;RefreshPlay();
     if(code!=0||outcome.Failed){
@@ -686,6 +687,8 @@ partial class Launcher {
       if(w.Title!="PuckLabs "+ReleaseFeed.Display||T("VersionTag").Text!=w.Title)throw new Exception("Window version "+code);
       if(B("UpdateCheck").Content.ToString()!=UiLanguage.Tr("Controlla aggiornamenti")||Get<CheckBox>("AutoUpdate").Content.ToString()!=UiLanguage.Tr("Aggiorna automaticamente all’avvio"))throw new Exception("Update UI "+code);
       if(((StackPanel)B("UpdateCheck").Parent).Parent!=((Grid)B("Play").Parent).Parent)throw new Exception("Footer and controls "+code);
+      var fix=Get<CheckBox>("FinishFix");
+      if(fix.IsChecked!=true||fix.Content.ToString()!=UiLanguage.Tr("Correzione Finish Game"))throw new Exception("Finish setting "+code);
       if(z==0){
        using(var testProcess=Process.GetCurrentProcess()){
         if(!w.ShowInTaskbar||!B("Play").IsEnabled||B("Play").Content.ToString()!="Start Play")throw new Exception("Start Play "+code);
@@ -714,7 +717,7 @@ partial class Launcher {
         // A hidden test window has no screen coordinates. Measure the
         // controls at their natural width inside the 614 px panel.
         var title=T("GraphicsTitle");
-        if(!Convert.ToString(B("Career4K").ToolTip).Contains("Finish Game")||!Convert.ToString(B("Career4K").ToolTip).Contains("Continue"))throw new Exception("Career exit warning "+code);
+        if(!Convert.ToString(B("Career4K").ToolTip).Contains("Finish Game")||!Convert.ToString(B("Career4K").ToolTip).Contains("Continue"))throw new Exception("Career result tip "+code);
         var buttons=(StackPanel)B("Career4K").Parent;
         var panel=(Border)((Grid)title.Parent).Parent;
         var room=new Size(Double.PositiveInfinity,36);

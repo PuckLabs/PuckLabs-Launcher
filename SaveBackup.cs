@@ -109,15 +109,27 @@ namespace Rink {
     dirs.Push(path);
    }
   }
+  // Windows may briefly hold a new file open after it has been checked.
+  // Retry only the final rename, with a fresh verification on each attempt.
+  internal static void CommitSnapshot(Action rename,Action recheck){
+   for(int attempt=0;;attempt++){
+    try{rename();return;}
+    catch(IOException e){
+     if(attempt>=3||(e.HResult!=unchecked((int)0x80070005)&&e.HResult!=unchecked((int)0x80070020)))throw;
+    }
+    System.Threading.Thread.Sleep(60<<attempt);
+    recheck();
+   }
+  }
   static void Publish(string root,string dest,Tree tree,bool automatic){
    string temp=Path.Combine(Path.GetDirectoryName(dest),".tmp-"+Guid.NewGuid().ToString("N"));
    var dirs=new Stack<string>();var files=new List<string>();
    var remaining=new Budget();
    try{
     Make(temp,dirs);
+    string target=temp;
     using(var locks=new Chain()){
      Require(locks.Enter(temp,false));
-     string target=temp;
      if(automatic){
       target=Path.Combine(target,"_SaveData");Make(target,dirs);
       target=Path.Combine(target,Title);Make(target,dirs);
@@ -141,7 +153,14 @@ namespace Rink {
      Verify(target,tree,automatic);
      Verify(root,tree,automatic);
     }
-    Directory.Move(temp,dest);
+    CommitSnapshot(()=>Directory.Move(temp,dest),()=>{
+     Require(!Directory.Exists(dest)&&!File.Exists(dest));
+     using(var locks=new Chain()){
+      Require(locks.Enter(target,false));
+      Verify(target,tree,automatic);
+      Verify(root,tree,automatic);
+     }
+    });
    }catch{
     // Only the named files created by this invocation, never an old copy.
     foreach(var path in files.Concat(dirs))try{

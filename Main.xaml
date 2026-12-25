@@ -375,7 +375,7 @@
        <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
        <TextBlock x:Name="GraphicsTitle" Style="{StaticResource h}" Text="Video" HorizontalAlignment="Left"/>
        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-       <Button x:Name="Career4K" Content="4K  ·  Carriera  ▾" Padding="7,4" FontSize="12" FontWeight="SemiBold" Margin="0,0,5,0" ToolTip="Finish Game può chiudere il gioco prima del salvataggio. Verifica il risultato con Continue."/>
+       <Button x:Name="Career4K" Content="4K  ·  Carriera  ▾" Padding="7,4" FontSize="12" FontWeight="SemiBold" Margin="0,0,5,0" ToolTip="Dopo Finish Game, verifica il risultato della partita con Continue."/>
        <Button x:Name="Ice4K" Content="4K  ·  Partita" Padding="9,4" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,6,0" ToolTip="FSR a 60 FPS con FIFO e nitidezza al 15%. Il gioco gestisce la risoluzione interna."/>
        <Button x:Name="Replay4K" Content="4K  ·  Replay" Padding="9,4" FontSize="12" FontWeight="SemiBold" Margin="0,0,6,0" ToolTip="Prova i 60 FPS anche nei replay, in panchina e nei menu. Usa FSR Bilanciata e FIFO."/>
        <Button Style="{StaticResource nav}" FontSize="12" HorizontalAlignment="Right" x:Name="Restore" Content="Ripristina" ToolTip="Ricarica il profilo e scarta le modifiche non salvate." Padding="6,4" VerticalAlignment="Top"/>
@@ -440,6 +440,8 @@
     <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="194"/><RowDefinition Height="14"/><RowDefinition/></Grid.RowDefinitions>
     <StackPanel><TextBlock Style="{StaticResource mark}" Text="CONFIGURAZIONE"/><TextBlock Text="Il tuo PC" FontSize="23" FontWeight="Bold"/></StackPanel>
     <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+     <CheckBox x:Name="FinishFix" IsChecked="True" Content="Correzione Finish Game" VerticalAlignment="Center" ToolTip="Faceoff applica la correzione in memoria solo con il modulo grafico riconosciuto. Disattivala per provare un avvio standard. Alla riapertura del launcher torna attiva."/>
+     <Border Width="1" Height="26" Background="#2D4965" VerticalAlignment="Center" Margin="15,0,1,0"/>
      <CheckBox x:Name="AutoUpdate" Content="Aggiorna automaticamente all’avvio" VerticalAlignment="Center" Margin="14,0,0,0" ToolTip="All’apertura, PuckLabs controlla GitHub e si riavvia se installa un aggiornamento."/>
      <Border Width="1" Height="26" Background="#2D4965" VerticalAlignment="Center" Margin="18,0"/>
      <Button x:Name="Detect" Content="Rileva di nuovo"/>

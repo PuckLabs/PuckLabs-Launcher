@@ -149,6 +149,36 @@ public class SessionInfo {
  static readonly Regex ProfileRx=new Regex(@"\ALauncher profile=(Faceoff|duy64) (1080|1440|2160)p (Nativo|FSR 2|FSR 4|DLSS|XeSS) (60|120|144) FPS FIFO=(True|False) FG=([0-3])\z");
  public string ProfileUsed {get;private set;}
  public string CareerStatus {get;private set;}
+ // A requested plan is not proof of a match. Require both messages from Faceoff.
+ bool cleanupMatched;
+ public string CleanupStatus {get;private set;}
+ public string CleanupNote {get{
+  switch(CleanupStatus){
+   case "active":return "Correzione Finish Game applicata";
+   case "off":return "Correzione Finish Game disattivata";
+   case "unavailable":return "Correzione Finish Game non disponibile";
+   case "failed":return "Errore nella correzione Finish Game";
+   case "pending":return "Correzione Finish Game non confermata";
+   default:return "";
+  }
+ }}
+ public static bool CleanupLine(string line){
+  return line.StartsWith("Launcher renderer_cleanup=",StringComparison.Ordinal)||
+    line.StartsWith("Game cheat",StringComparison.Ordinal)||
+    line.StartsWith("Successfully applied cheat:",StringComparison.Ordinal);
+ }
+ void ReadCleanup(string line){
+  if(line=="Launcher renderer_cleanup=off")CleanupStatus="off";
+  else if(line=="Launcher renderer_cleanup=unavailable")CleanupStatus="unavailable";
+  else if(line=="Launcher renderer_cleanup=requested"||line=="Game cheat: waiting for the matching module"){
+   if(CleanupStatus==null)CleanupStatus="pending";
+  }else if(line.StartsWith("Game cheat: matched ",StringComparison.Ordinal)){
+   cleanupMatched=line=="Game cheat: matched "+RenderCleanup.Module+" with source base 0x0";
+   if(!cleanupMatched)CleanupStatus="failed";
+   else if(CleanupStatus==null)CleanupStatus="pending";
+  }else if(line.StartsWith("Game cheat error:",StringComparison.Ordinal))CleanupStatus="failed";
+  else if(line=="Successfully applied cheat: "+RenderCleanup.Label&&cleanupMatched&&CleanupStatus=="pending")CleanupStatus="active";
+ }
  public string BackupState {get;private set;}
  public string BackupNote {get{
   switch(BackupState){
@@ -501,6 +531,7 @@ public class SessionInfo {
  }
  public void Line(string line){
   if(String.IsNullOrEmpty(line))return;
+  if((line[0]=='L'||line[0]=='G'||line[0]=='S')&&CleanupLine(line)){ReadCleanup(line);return;}
   if(line.StartsWith("NHL27COPY: helpers=",StringComparison.Ordinal)){ReadCopies(line);return;}
   if(line=="Launcher stop=requested")StopRequested=true;
   ReadFault(line,this);
