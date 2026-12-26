@@ -713,6 +713,7 @@ partial class Launcher {
         if(!p.MatchesIce(true)||B("Replay4K").Visibility!=Visibility.Visible||AutoNow)
          throw new Exception("UHD replay profile "+code);
         if(B("CLate").IsEnabled)throw new Exception("Unsafe deferred flip "+code);
+        if(B("CReads").Visibility!=Visibility.Collapsed)throw new Exception("Replay must keep standard timing "+code);
         Career4K();
         // A hidden test window has no screen coordinates. Measure the
         // controls at their natural width inside the 614 px panel.
@@ -731,6 +732,15 @@ partial class Launcher {
         if(!p.MatchesCareer()||p.InternalW!=2304||p.InternalH!=1296||!T("Val3").Text.Contains("60")||AutoNow||!T("Route").Text.Contains("2304"))throw new Exception("UHD Career light "+code);
         Ice4K();
         if(!B("CLate").IsEnabled)throw new Exception("Standard late flip selection "+code);
+        if((B("CReads").Visibility==Visibility.Visible)!=p.CanScheduleReads(c))throw new Exception("GPU reads visibility "+code);
+        if(p.CanScheduleReads(c)){
+         if(!B("CReads").Content.ToString().Contains("Auto"))throw new Exception("Automatic GPU reads "+code);
+         p.EarlyReadback=false;Draw();
+         if(!B("CReads").Content.ToString().Contains("Standard")||p.UseEarlyReadback(c))throw new Exception("Standard GPU reads "+code);
+         p.EarlyReadback=true;Draw();
+         if(!p.UseEarlyReadback(c)||B("CReads").Content.ToString().Contains("Standard"))throw new Exception("Early GPU reads "+code);
+         p.EarlyReadback=null;Draw();
+        }
         if(B("CCopies").Visibility!=Visibility.Visible||!B("CCopies").Content.ToString().Contains("Auto"))throw new Exception("Copy mode "+code);
         p.ParallelCopies=true;Draw();
         if(!B("CCopies").Content.ToString().Contains("2"))throw new Exception("Manual copies "+code);

@@ -1,8 +1,8 @@
 <img src="https://raw.githubusercontent.com/PuckLabs/PuckLabs-Launcher/main/PuckLabs.svg" width="84" height="84" alt="PuckLabs">
 
-# PuckLabs 1.2.2
+# PuckLabs 1.3
 
-[Download for Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.2.2/PuckLabs-1.2.2-win-x64.zip) · [Release notes](https://github.com/PuckLabs/PuckLabs-Launcher/releases) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
+[Public releases](https://github.com/PuckLabs/PuckLabs-Launcher/releases) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
 
 PuckLabs is a Windows launcher for the 2027 hockey game. It detects your GPU, suggests graphics settings and sets up Faceoff 0.70.1. The launcher supports English, Italian and German. Changing the launcher language leaves the game language unchanged.
 
@@ -43,6 +43,8 @@ On our test PC, we completed a full Be a Pro game in 4K, returned to the career 
 
 **Custom → Image copies** controls how Faceoff loads large images. In Auto, the 4K match profile uses two extra CPU threads on the RX 7900 XT with an Intel Core i9-14900K or KF. Other systems keep the engine default. On supported Radeon systems you can try two extra threads or switch back to Standard. The setting preserves the render resolution and the original frame rates for replays and bench scenes.
 
+**Custom → GPU reads** controls when Faceoff submits GPU commands that produce data needed by the CPU. **Auto** enables early submission for **4K · Career → Quality** on the RX 7900 XT with an Intel Core i9-14900K or KF. **4K · Match** keeps its existing timing in Auto. Choose **Early submission** to try it manually or **Standard GPU reads** to restore the previous timing. The setting leaves resolution and frame rate targets unchanged.
+
 **Diagnostics** shows how long the engine produced a 3840 × 2160 image during play. It checks both the source and the final image rectangle. The monitor and stream may show a lower resolution.
 
 For 4K streaming, request 3840 × 2160 at 60 FPS in Moonlight and enable Apollo’s virtual display. With that display active, save **4K · Match** in profile 3. **Stream** compares the client request with the Windows desktop. Check Moonlight’s statistics for the frame rate received by the client.
@@ -65,7 +67,7 @@ For the known `0x27` read error, **Diagnostics → Try 1080p** opens a temporary
 <summary>Performance and backups</summary>
 
 - The automatic benchmark targets 60 FPS on the ice. It skips warm-up, measures at least one minute of action and applies changes on the next launch. Saving **4K · Match** selects manual settings.
-- **Diagnostics** counts each affected frame rate change once. Hover over the count to see how many frame intervals exceeded 50 and 100 ms in the first second after each change, along with the longest interval. Hover over the pipeline counts to see image copy times and intervals with more than 100 ms of pipeline work. The startup count includes the introduction up to the first full gameplay interval.
+- **Diagnostics** counts each affected frame rate change once. Hover over the count to see how many frame intervals exceeded 50 and 100 ms in the first second after each change, along with the longest interval and the cumulative time above 100 ms. A 150 ms interval contributes 50 ms to that total. Hover over the pipeline counts to see image copy times and intervals with more than 100 ms of pipeline work. The startup count includes the introduction up to the first full gameplay interval.
 - Faceoff can pause when it first builds shaders for a new arena. Keeping the local pipeline cache lets the engine prepare previously used pipelines at startup.
 - **Sessions** groups internal FPS into intervals of about five seconds. Gameplay excludes mixed intervals. The full view includes menus, bench scenes and replays.
 - **Temporary 4K** uses a display mode available at the current refresh rate. Some ultrawide desktops show a centered 3840 × 2160 image with bars on either side.
@@ -97,7 +99,7 @@ Install Visual Studio Build Tools with the x64 C++ desktop tools and Windows SDK
 .\build.ps1 -Test -Package
 ```
 
-The build runs the local test suite, checks 20 WPF configurations in all three languages and creates `artifacts\PuckLabs-1.2.2-win-x64.zip` and its SHA-256 file. The optional `.\Test-Downloads.ps1` checks two engine packages and five profiles over the network. Neither test launches the game.
+The build runs the local test suite, checks 20 WPF configurations in all three languages and creates `artifacts\PuckLabs-1.3.0-win-x64.zip` and its SHA-256 file. The optional `.\Test-Downloads.ps1` checks two engine packages and five profiles over the network. Neither test launches the game.
 
 Run the audit tool from the launcher directory.
 

@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.2.2.0")]
-[assembly: AssemblyFileVersion("1.2.2.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.2.2")]
+[assembly: AssemblyInformationalVersion("1.3.0")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -127,11 +127,21 @@ public class Setup {
  public bool GameScale,SeparateReadback;
  // null follows the hardware profile. Preserve a manual off setting across launches.
  public bool? ParallelCopies;
+ public bool? EarlyReadback;
+ static bool TestedCpu(Card card){
+  return Regex.IsMatch(card.Cpu??"",@"\bi9[- ]14900KF?\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+ }
+ public bool UseEarlyReadback(Card card){
+  if(!CanScheduleReads(card))return false;
+  return EarlyReadback??(TestedCpu(card)&&TrackCareer()&&ScalePct==0);
+ }
+ public bool CanScheduleReads(Card card){
+  return !Duy&&MatchReadback(card)&&(TrackCareer()||MatchesPlayNow()&&SeparateReadback);
+ }
  public bool CanShareCopies(Card card){return AllowsGameScale()&&OffersReplay4K(card);}
  public int CopyWorkers(Card card){
   if(!CanShareCopies(card))return 0;
-  bool automatic=SeparateReadback&&MatchReadback(card)&&
-   Regex.IsMatch(card.Cpu??"",@"\bi9[- ]14900KF?\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+  bool automatic=SeparateReadback&&MatchReadback(card)&&TestedCpu(card);
   return (ParallelCopies??automatic)?2:0;
  }
  // Keep the new queue selection local to the tested Radeon model.
@@ -160,6 +170,12 @@ public class Setup {
   stream.Game=slot.Game;stream.Auto=!direct&&slot.Auto;
   stream.TemporaryUhd=false;stream.Full=true;stream.Exact=false;
   if(direct)stream.Fifo=card.Radeon;
+  // Direct launches normalize the slot twice. Preserve a career override
+  // and do not opt a generic slot into the career policy by enabling FIFO.
+  if(!match&&MatchReadback(card)){
+   if(slot.TrackCareer())stream.EarlyReadback=slot.EarlyReadback;
+   else if(direct)stream.EarlyReadback=false;
+  }
   stream.Check(card);return stream;
  }
  public bool NeedsDisplayWarning(Card card){
@@ -300,6 +316,10 @@ public class Setup {
   foreach(string key in e.Keys)if(!Regex.IsMatch(key,@"^(KYTY|SDL)_[A-Z0-9_]+$"))throw new Exception("Opzione non riconosciuta.");
   e["KYTY_PIPELINE_PREBUILD_MS"]=(PrebuildSeconds*1000).ToString(CultureInfo.InvariantCulture);
   e["KYTY_READBACK_QUEUE"]=SeparateReadback?"1":"0";
+  if(UseEarlyReadback(c)){
+   e["KYTY_READBACK_QUEUE"]="1";
+   e["KYTY_EARLY_SUBMIT_WRITERS"]="1";
+  }
   int workers=CopyWorkers(c);
   if(workers>0)e["KYTY_COPY_THREADS"]=workers.ToString(CultureInfo.InvariantCulture);
   if(!Duy&&DeferLateFlip)e["KYTY_LATE_FLIP_NOW"]="0";
@@ -550,7 +570,7 @@ public static class Core {
   using(var s=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var sr=new StreamReader(s)){
    large=s.Length>12*1024*1024;
    if(large){
-    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher engine=")||line.StartsWith("Launcher profile=")||line.StartsWith("Launcher presentation=")||line.StartsWith("Launcher resolution_scale=")||line.StartsWith("Launcher career_scale=")||line.StartsWith("Launcher save_backup=")||SessionInfo.CleanupLine(line)||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
+    for(int i=0;i<1500&&!sr.EndOfStream;i++){var line=sr.ReadLine();if(line!=null&&(line.StartsWith("Launcher desktop=")||line.StartsWith("Launcher engine=")||line.StartsWith("Launcher profile=")||line.StartsWith("Launcher presentation=")||line.StartsWith("Launcher resolution_scale=")||line.StartsWith("Launcher career_scale=")||line.StartsWith("Launcher save_backup=")||SessionInfo.CleanupLine(line)||SessionInfo.ReadbackLine(line)||SessionInfo.FaultLine(line)||line.StartsWith("NHL27RES: applied scale ")||line.StartsWith("NHL27FSR version=1 status=")||line.StartsWith("NHL27PRESENT window=")||line.StartsWith("NHL27VIDEO: swapchain present mode")||line.StartsWith("NHL27FLIPRATE:")||line.StartsWith("Pipeline store:")||line.StartsWith("NHL27FSR4 status=")||line.StartsWith("NHL27XESS status=")||line.StartsWith("NHL27DLSS status=")))info.Line(line);}
     info.Truncated=true;info.FrameSize="";info.WindowSize="";info.SourceSize="";info.Route="";sr.DiscardBufferedData();s.Seek(-12*1024*1024,SeekOrigin.End);sr.ReadLine();
    }
    string row;while((row=sr.ReadLine())!=null)info.Line(row);

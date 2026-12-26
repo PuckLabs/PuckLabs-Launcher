@@ -35,7 +35,15 @@ class Audit {
     if(info.SharedCopies.Count>0)Console.WriteLine("Parallel copies {0} | {1:F1} ms/GiB",info.SharedCopies.Count,info.SharedCopies.MsPerGiB);
     Console.WriteLine("Frame intervals during transitions > 50 ms {0} | > 100 ms {1} | Longest frame interval {2}",info.ChangeOver50,info.ChangeOver100,info.ChangeOver50>0?info.ChangePeak.ToString("0.0")+" ms":"n/a");
     if(info.CutSummary!="")Console.WriteLine(info.CutSummary);
+    foreach(var direction in new[]{info.ToScene,info.ToIce}){
+     if(direction.Over50==0)continue;
+     Console.WriteLine("{0} | Distinct transitions > 100 ms {1} | Cumulative time above 100 ms {2:F1} ms",
+      direction==info.ToScene?"To scene":"To gameplay",direction.LongChanges,direction.Excess100);
+     if(direction.PeakReadRequests>0)Console.WriteLine("Peak interval | Memory requests {0} | Total time waiting for the draw thread across requests {1:F1} ms",
+      direction.PeakReadRequests,direction.PeakReadHop);
+    }
     if(info.CleanupNote!="")Console.WriteLine(English(info.CleanupNote));
+    if(info.ReadbackNote!="")Console.WriteLine(English(info.ReadbackNote));
     if(info.PipelineSummary!="")Console.WriteLine(English(info.PipelineSummary));
     if(info.Stalls.Count>0)Console.WriteLine(English(info.StallSummary));
     if(info.FinishFault)Console.WriteLine("This access violation (0xC0000005) has occurred at the end of a game. The signature does not identify the game mode.");

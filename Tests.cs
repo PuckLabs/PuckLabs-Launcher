@@ -210,6 +210,16 @@ class TestBench{
    pipelines.PipelineSummary.Contains("1340 ms"),"pipeline pauses above 100 ms by session and before first play");
   pipelines.Truncated=true;
   Check(pipelines.PipelineSummary=="","no misleading totals for partial logs");
+  var schedule=new SessionInfo();
+  schedule.Line("NHL27ENV KYTY_READBACK_QUEUE=1");
+  schedule.Line("NHL27ENV mask=0x046c483f755ffdf4 cpus=32");
+  Check(schedule.ReadbackNote=="","standard queue settings do not imply early submission");
+  schedule.Line("NHL27ENV KYTY_EARLY_SUBMIT_WRITERS=1");
+  Check(schedule.ReadbackNote.Contains("non confermato"),"require the active experiment bit");
+  schedule.Line("NHL27ENV mask=0x046c483f755ffdf5 cpus=32");
+  Check(schedule.ReadbackNote.EndsWith("attivo"),"confirm early submission from Faceoff log");
+  schedule.Line("NHL27ENV mask=0x555 cpus=32");
+  Check(schedule.ReadbackNote.Contains("non confermato"),"reject incomplete engine mask");
   var transfers=new SessionInfo();
   transfers.Line("NHL27COPY: helpers=0 alone n=24 MiB=128.0 ms=16.0 shared n=1 MiB=4.0 ms=1.0");
   transfers.Line("NHL27COPY: helpers=2 alone n=32 MiB=128.0 ms=16.0 shared n=11 MiB=64.0 ms=4.0");
@@ -228,6 +238,14 @@ class TestBench{
   cuts.Line("NHL27HITCHWHY t=25.80 dt=180ms rate=1 chg=98");
   Check(cuts.SlowChanges==3&&cuts.LongChanges==2&&cuts.ChangeOver50==5&&cuts.ChangeOver100==3,"count a slow rate change once even with rounded timestamps and repeated late frames");
   Check(cuts.ToScene.LongChanges==2&&cuts.ToIce.SlowChanges==1&&cuts.ToIce.LongChanges==0,"keep both directions distinct");
+  Check(cuts.ToScene.Excess100==148&&cuts.ToIce.Excess100==0,"measure only the portion of each interval above 100 ms");
+  string burst="NHL27HITCHWHY t=26.53 dt=237.2ms rate=1 chg=392 g_read=0.4+0.0+133.8/624/7.0 q_wait=0.0+19.0+0.0/5/18.1";
+  cuts.Line(burst);cuts.Line(burst);
+  Check(cuts.ToScene.PeakReadRequests==624&&cuts.ToScene.PeakReadHop==133.8&&Math.Abs(cuts.ToScene.Excess100-285.2)<0.001,"one representative frame, without duplicating queue waits or the event");
+  cuts.Line("NHL27HITCHWHY t=27.55 dt=101.2ms rate=1 chg=43 g_read=0.0+28.0+0.0/1/28.0");
+  Check(cuts.ToScene.PeakReadRequests==624&&cuts.ToIce.PeakReadRequests==0,"retain only the peak frame per direction");
+  cuts.Line("NHL27HITCHWHY t=29.18 dt=301.2ms rate=1 chg=58 g_read=120.0");
+  Check(cuts.ToScene.PeakReadRequests==0&&cuts.ToScene.PeakReadHop==0,"no speculative costs on incomplete or older data");
   var s=new SessionInfo();
   s.Line("NHL27WHYSUM t=5.00 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
   s.Line("NHL27WHYSUM t=10.00 win=5.00 frames=125 slow=0 rate=1 mixed=0 dt=5000");
@@ -286,12 +304,55 @@ class TestBench{
   var accelerated=Setup.MatchProfile(tested,p.Game,true);
   var tuned=accelerated.Env(tested);
   Check(!accelerated.TrackCareer(),"do not label a match as career");
+  Check(!accelerated.UseEarlyReadback(tested)&&!tuned.ContainsKey("KYTY_EARLY_SUBMIT_WRITERS")&&
+   !tuned.ContainsKey("KYTY_READBACK_WINDOW_KIB")&&tuned["KYTY_READBACK_QUEUE"]=="1",
+   "keep automatic match scheduling unchanged after the readback trials");
+  var earlyCareer=Setup.CareerProfile(tested,p.Game,false);
+  var earlyMatch=accelerated.Copy();
+  foreach(bool? choice in new bool?[]{null,false,true}){
+   var slot=earlyCareer.Copy();slot.EarlyReadback=choice;
+   var directOnce=Setup.StreamProfile(tested,slot,true);
+   var directTwice=Setup.StreamProfile(tested,directOnce,true);
+   Check(directTwice.EarlyReadback==choice&&directTwice.UseEarlyReadback(tested)==(choice??true)&&
+    directOnce.UseEarlyReadback(tested)==directTwice.UseEarlyReadback(tested)&&slot.EarlyReadback==choice,
+    "preserve explicit career timing through both direct Apollo setup passes");
+  }
+  var genericStream=Setup.StreamProfile(tested,Setup.Preset(tested,3),true);
+  Check(!genericStream.UseEarlyReadback(tested)&&!Setup.StreamProfile(tested,genericStream,true).UseEarlyReadback(tested),
+   "enabling FIFO for streaming alone does not request early submission");
+  foreach(var sample in new[]{earlyCareer,earlyMatch}){
+   sample.EarlyReadback=false;
+   var normal=sample.Env(tested);
+   Check(!normal.ContainsKey("KYTY_EARLY_SUBMIT_WRITERS"),"standard readback disables the override");
+   sample.EarlyReadback=true;
+   var early=sample.Env(tested);
+   Check(early["KYTY_EARLY_SUBMIT_WRITERS"]=="1"&&early["KYTY_READBACK_QUEUE"]=="1"&&
+    early.Count==normal.Count+1&&normal.All(k=>k.Key=="KYTY_READBACK_QUEUE"||early[k.Key]==k.Value),"do not change resolution, rate, pipelines or sharpening");
+   var restore=new System.Web.Script.Serialization.JavaScriptSerializer();
+   var round=restore.Deserialize<Setup>(restore.Serialize(sample));
+   Check(round.EarlyReadback==true&&round.UseEarlyReadback(tested),"persist GPU scheduling for the selected setup");
+   round.Full=false;round.TemporaryUhd=false;round.Exact=true;
+   Check(round.Env(tested)["KYTY_EARLY_SUBMIT_WRITERS"]=="1","same scheduling for a 1:1 window");
+   Check(!sample.CanScheduleReads(GPU("AMD Radeon RX 7900 XTX|1002|24576|744c")),"exclude other models sharing a chip ID");
+   round.SetHeight(1080,tested);
+   Check(!round.Env(tested).ContainsKey("KYTY_EARLY_SUBMIT_WRITERS"),"leave HD profiles unaffected");
+  }
+  earlyMatch.SetQuality(3);
+  Check(!earlyMatch.CanScheduleReads(tested)&&earlyMatch.Env(tested)["KYTY_READBACK_QUEUE"]=="0","honor the regular in-game scale queue");
+  earlyCareer.UnlockScenes=true;
+  Check(!earlyCareer.CanScheduleReads(tested),"leave unlocked replay mode unaffected");
   foreach(bool light in new[]{false,true}){
    var fixedCareer=Setup.CareerProfile(tested,p.Game,false,light);
    var fixedEnv=fixedCareer.Env(tested);
    Check(fixedCareer.TrackCareer()&&fixedCareer.MatchesCareer()&&fixedEnv["KYTY_LAZY_SHARED_WRITES_RATES"]=="all"&&
-    !fixedEnv.ContainsKey("KYTY_LAZY_SHARED_WRITES_HOLD_MS")&&fixedEnv["KYTY_READBACK_QUEUE"]=="0"&&
-    !fixedEnv.ContainsKey("KYTY_COPY_THREADS"),"preserve career synchronization and the separate match preset");
+    !fixedEnv.ContainsKey("KYTY_LAZY_SHARED_WRITES_HOLD_MS")&&fixedEnv["KYTY_READBACK_QUEUE"]==(light?"0":"1")&&
+    fixedEnv.ContainsKey("KYTY_EARLY_SUBMIT_WRITERS")==!light&&!fixedEnv.ContainsKey("KYTY_COPY_THREADS"),
+    "auto readback for the tested Quality profile only");
+   var revert=fixedCareer.Copy();revert.EarlyReadback=false;
+   var oldPolicy=revert.Env(tested);
+   Check(!oldPolicy.ContainsKey("KYTY_EARLY_SUBMIT_WRITERS")&&oldPolicy["KYTY_READBACK_QUEUE"]=="0"&&
+    BenchPlan.PreferManual(revert,tested,later,earlier)&&!BenchPlan.PreferManual(revert,tested,earlier,later),
+    "preserve a manual fallback across reload and refresh changes");
    fixedCareer.Full=false;fixedCareer.TemporaryUhd=false;fixedCareer.Exact=true;
    fixedEnv["KYTY_WINDOW_MAXIMIZED"]="0";
    Check(fixedCareer.TrackCareer()&&!fixedCareer.MatchesCareer()&&fixedCareer.Env(tested).OrderBy(k=>k.Key).SequenceEqual(fixedEnv.OrderBy(k=>k.Key)),"keep career checks in a 1:1 test window");
@@ -305,6 +366,12 @@ class TestBench{
   Check(streamCopies.CopyWorkers(tested)==2&&!streamCopies.TemporaryUhd&&streamCopies.Env(tested)["KYTY_COPY_THREADS"]=="2","preserve parallel copies for Apollo");
   foreach(string cpu in new[]{"i9-14900KF","Intel Core i9-14900K","i9 14900K"}){tested.Cpu=cpu;Check(accelerated.CopyWorkers(tested)==2,"validated processor family "+cpu);}
   foreach(string cpu in new[]{"i9-14900HX","i9-14900KS","i9-14900","i5-12400",""}){tested.Cpu=cpu;Check(accelerated.CopyWorkers(tested)==0,"keep defaults on other processors "+cpu);}
+  tested.Cpu="Intel Core i9-14900K";
+  var automaticReads=Setup.CareerProfile(tested,p.Game,false);
+  foreach(string processor in new[]{"i9-14900K","Core i9-14900KF","Core i9-14900HX","i9-14900KS",""}){
+   tested.Cpu=processor;
+   Check(automaticReads.UseEarlyReadback(tested)==(processor=="i9-14900K"||processor=="Core i9-14900KF"),"only the tested desktop CPU family uses automatic scheduling");
+  }
   tested.Cpu="Intel Core i9-14900K";
   var single=accelerated.Copy();single.ParallelCopies=false;
   var original=single.Env(tested);
@@ -981,12 +1048,12 @@ class TestBench{
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.9").Version=="1.0.0-rc.10","RC 10 follows RC 9");
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.10")==null,"same or older RC ignored");
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
-    Check(ReleaseFeed.Current=="1.2.2"&&ReleaseFeed.Display=="1.2.2","display patch version");
-    var stableFeed="["+feedRow("1.2.0")+","+feedRow("1.2.2")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";
+    Check(ReleaseFeed.Current=="1.3.0"&&ReleaseFeed.Display=="1.3","display minor release");
+    var stableFeed="["+feedRow("1.3.0")+","+feedRow("1.2.0")+","+feedRow("1.2.2")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";
     // Keep upgrade paths independent of feed ordering and missing intermediate tags.
     var previewClients=Enumerable.Range(1,10).Select(sequence=>"1.0.0-rc."+sequence);
     var maintenanceClients=Enumerable.Range(0,10).Select(sequence=>"1.1."+sequence);
-    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0","1.2.1"}))
+    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0","1.2.1","1.2.2"}))
      Check(ReleaseFeed.Select(stableFeed,old).Version==ReleaseFeed.Current,"direct update from "+old);
     Check(ReleaseFeed.Select(stableFeed,ReleaseFeed.Current)==null,"no update loop");
     Check(ReleaseFeed.Select("["+feedRow("1.2.0")+"]",ReleaseFeed.Current)==null,"no rollback while testing locally");

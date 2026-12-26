@@ -1,6 +1,6 @@
 # Technical notes and dependencies
 
-PuckLabs is an independent launcher. Version 1.2.2 applies to the launcher only. PuckLabs checks local installations of `PPSA34063`, version `01.003.001`. Other versions require their own indexes and validation.
+PuckLabs is an independent launcher. Version 1.3 applies to the launcher only. PuckLabs checks local installations of `PPSA34063`, version `01.003.001`. Other versions require their own indexes and validation.
 
 ## Publishing an update
 
@@ -39,5 +39,6 @@ For the supported offline Faceoff build, the launcher checks the local renderer 
 - For the CAS 35 test, the input and output hashes identify two known local variants. They do not establish the integrity of the original game. PuckLabs reads the headers from the local CAS file. The ZIP contains no game assets.
 - The CAS indexes list relative paths, offsets, sizes and expected hashes. They contain no game assets. Catalog hashes let PuckLabs check whether local data matches the reference.
 - Recovery compares data outside the regions being repaired and preserves resources that already match. Reconstruction may depend on local fragments unique to a particular installation.
+- Early submission uses Faceoff’s readback queue. Diagnostics checks the requested flags and the engine mask. The memory request counter includes writes. Waits can overlap on multiple threads.
 - Tests with simulated GPUs verify profile and file selection. Measuring frame pacing, stability and visual quality requires actual gameplay on the target hardware.
 - The source code, tests and documentation are kept separate from games, downloaded archives, logs, personal profiles and saved games.

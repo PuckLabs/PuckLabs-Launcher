@@ -1110,3 +1110,17 @@ Correzione Finish Game disattivata	Finish Game fix disabled	Finish Game-Korrektu
 Correzione Finish Game non disponibile	Finish Game fix unavailable	Finish Game-Korrektur nicht verfügbar
 Errore nella correzione Finish Game	Finish Game fix failed	Fehler bei der Finish Game-Korrektur
 Correzione Finish Game non confermata	Finish Game fix unconfirmed	Finish Game-Korrektur nicht bestätigt
+Al picco	At the peak	Bei der längsten Pause
+Accessi alla memoria	Memory requests	Speicherzugriffe
+Attesa cumulata per il thread grafico	Total time waiting for the draw thread	Gesamte Wartezeit auf den Grafikthread
+Tempo cumulato oltre 100 ms	Cumulative time above 100 ms	Gesamtzeit über 100 ms
+Anticipa l’invio dei comandi che producono dati da rileggere. Confronta le pause nei cambi di scena in Diagnosi.	Submit commands that produce data for readback earlier. Compare scene transitions in Diagnostics.	Befehle für späteres Auslesen früher senden. Szenenwechsel in der Diagnose vergleichen.
+Letture GPU   ·   Anticipo	GPU reads   ·   Early	GPU-Lesen   ·   Früh
+Letture GPU   ·   Standard	GPU reads   ·   Standard	GPU-Lesen   ·   Standard
+Letture GPU   ·   Auto	GPU reads   ·   Auto	GPU-Lesen   ·   Auto
+Letture GPU standard	Standard GPU reads	Standard-GPU-Lesezugriffe
+Invio anticipato	Early submission	Früheres Senden
+letture GPU	GPU reads	GPU-Lesezugriffe
+Invio anticipato attivo. Per confrontare i cambi di scena, scegli Letture GPU standard.	Early submission is on. Choose Standard GPU reads to compare scene transitions.	Früheres Senden ist aktiv. Zum Vergleich der Szenenwechsel Standard-GPU-Lesezugriffe wählen.
+Letture GPU   ·   Invio anticipato attivo	GPU reads   ·   Early submission active	GPU-Lesen   ·   Früheres Senden aktiv
+Letture GPU   ·   Invio anticipato non confermato	GPU reads   ·   Early submission unconfirmed	GPU-Lesen   ·   Früheres Senden nicht bestätigt

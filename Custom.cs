@@ -32,6 +32,7 @@ partial class Launcher {
    var d=new List<string>();
    if(p.PrebuildSeconds!=held.PrebuildSeconds)d.Add("pipeline");
    if(p.CopyWorkers(c)!=held.CopyWorkers(c))d.Add("copie immagini");
+   if(p.UseEarlyReadback(c)!=held.UseEarlyReadback(c))d.Add("letture GPU");
    if(p.DeferLateFlip!=held.DeferLateFlip)d.Add("ritardi");
    if(p.TemporaryUhd!=held.TemporaryUhd||p.Full!=held.Full||p.Exact!=held.Exact)d.Add("schermo");
    if(p.Gen!=held.Gen)d.Add("generazione");
@@ -88,12 +89,15 @@ partial class Launcher {
   B("CScreen").Content=T("Val7").Text+"    ▾";
   B("CTarget").Content=T("Val5").Text+"    ▾";
   B("CPre").IsEnabled=!p.Duy;B("CLate").IsEnabled=!p.Duy&&!p.ReplayUhd();
+  B("CReads").Visibility=p.CanScheduleReads(c)?Visibility.Visible:Visibility.Collapsed;
+  B("CReads").Content=(!p.EarlyReadback.HasValue?"Letture GPU   ·   Auto":
+   p.EarlyReadback.Value?"Letture GPU   ·   Anticipo":"Letture GPU   ·   Standard")+"    ▾";
   B("CCopies").Visibility=p.CanShareCopies(c)?Visibility.Visible:Visibility.Collapsed;
   B("CCopies").Content=(p.ParallelCopies.HasValue?(p.ParallelCopies.Value?"Immagini   ·   +2 thread":"Immagini   ·   Standard"):
    p.CopyWorkers(c)>0?"Immagini   ·   Auto (+2 thread)":"Immagini   ·   Auto (standard)")+"    ▾";
   B("CPre").Content=p.Duy?"Default duy64":"Fino a "+p.PrebuildSeconds+" secondi    ▾";
   B("CLate").Content=p.Duy?"Default duy64":p.DeferLateFlip?"Attendi il ciclo    ▾":"Appena pronti    ▾";
-  T("CTip").Text=p.SeparateReadback?"Coda GPU separata. Per disattivarla, scegli Scala del gioco in Grafica.":p.ReplayUhd()?"In 4K Replay i fotogrammi in ritardo compaiono appena pronti.":p.Duy?"duy64 usa i tempi di preparazione predefiniti.":p.DeferLateFlip?"«Attendi il ciclo» è sperimentale. Se il gioco rallenta, scegli «Appena pronti».":p.PrebuildSeconds<60?"Se il gioco scatta all’ingresso sul ghiaccio, prova 60 secondi.":"La preparazione termina appena la cache è pronta, entro 60 secondi.";
+  T("CTip").Text=p.UseEarlyReadback(c)?"Invio anticipato attivo. Per confrontare i cambi di scena, scegli Letture GPU standard.":p.SeparateReadback?"Coda GPU separata. Per disattivarla, scegli Scala del gioco in Grafica.":p.ReplayUhd()?"In 4K Replay i fotogrammi in ritardo compaiono appena pronti.":p.Duy?"duy64 usa i tempi di preparazione predefiniti.":p.DeferLateFlip?"«Attendi il ciclo» è sperimentale. Se il gioco rallenta, scegli «Appena pronti».":p.PrebuildSeconds<60?"Se il gioco scatta all’ingresso sul ghiaccio, prova 60 secondi.":"La preparazione termina appena la cache è pronta, entro 60 secondi.";
   SliderLabels();
  }
  void BindCustom(){
@@ -104,7 +108,10 @@ partial class Launcher {
   On("CCopies",()=>Pop(B("CCopies"),new[]{"Automatico","Standard   ·   Un solo thread","2 thread aggiuntivi"},i=>{
    p.ParallelCopies=i==0?(bool?)null:i==2;Alter();
   },!p.ParallelCopies.HasValue?0:p.ParallelCopies.Value?2:1));
-  On("CDefault",()=>{p.ParallelCopies=null;p.SetQuality(0);p.Sharp=0;p.UnlockScenes=false;p.DeferLateFlip=false;p.PrebuildSeconds=60;Alter();});
+  On("CReads",()=>Pop(B("CReads"),new[]{"Automatico","Letture GPU standard","Invio anticipato"},i=>{
+   p.EarlyReadback=i==0?(bool?)null:i==2;Alter();
+  },!p.EarlyReadback.HasValue?0:p.EarlyReadback.Value?2:1));
+  On("CDefault",()=>{p.EarlyReadback=null;p.ParallelCopies=null;p.SetQuality(0);p.Sharp=0;p.UnlockScenes=false;p.DeferLateFlip=false;p.PrebuildSeconds=60;Alter();});
   On("CPre",()=>Pop(B("CPre"),new[]{"15 secondi","30 secondi","60 secondi   ·   Standard"},i=>{p.PrebuildSeconds=new[]{15,30,60}[i];Alter();},Array.IndexOf(new[]{15,30,60},p.PrebuildSeconds)));
   On("CLate",()=>Pop(B("CLate"),new[]{"Appena pronti   ·   Standard","Attendi il ciclo   ·   Prova"},i=>{p.DeferLateFlip=i==1;Alter();},p.DeferLateFlip?1:0));
   On("CHold",()=>{held=p.Copy();heldDevice=c.Key;heldIsA=true;CompareView();});

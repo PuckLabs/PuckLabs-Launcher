@@ -83,7 +83,26 @@ public class SessionInfo {
  public static string PresentationLine(Setup setup){
   return "Launcher presentation="+(setup.DeferLateFlip?"deferred":"standard");
  }
+ // In Faceoff 0.70.1 bit zero identifies EarlySubmitWriters. Do not
+ // infer that the renderer accepted a flag just from its launch arguments.
+ static readonly Regex ReadMask=new Regex(@"\ANHL27ENV mask=0x[0-9A-Fa-f]{15}([0-9A-Fa-f]) cpus=\d+\z");
+ bool earlyRequested,queueRequested;
+ bool? earlyMask;
+ public static bool ReadbackLine(string s){
+  return s=="NHL27ENV KYTY_EARLY_SUBMIT_WRITERS=1"||s=="NHL27ENV KYTY_READBACK_QUEUE=1"||
+   s.StartsWith("NHL27ENV mask=",StringComparison.Ordinal);
+ }
+ public string ReadbackNote {get{
+  if(!earlyRequested)return "";
+  return earlyMask==true&&queueRequested?"Letture GPU   ·   Invio anticipato attivo":"Letture GPU   ·   Invio anticipato non confermato";
+ }}
  void ReadPresentation(string line){
+  if(line=="NHL27ENV KYTY_EARLY_SUBMIT_WRITERS=1")earlyRequested=true;
+  else if(line=="NHL27ENV KYTY_READBACK_QUEUE=1")queueRequested=true;
+  else if(line.StartsWith("NHL27ENV mask=",StringComparison.Ordinal)){
+   var bits=ReadMask.Match(line);
+   earlyMask=bits.Success&&"13579bdfBDF".Contains(bits.Groups[1].Value);
+  }
   if(line=="Launcher presentation=deferred"||line=="NHL27ENV KYTY_LATE_FLIP_NOW=0"){
    PresentationTiming="deferred";return;
   }
@@ -268,10 +287,15 @@ public class SessionInfo {
   public int SlowChanges {get;private set;}
   public int LongChanges {get;private set;}
   public double Peak,PeakTime,PeakAge;
+  // Sum only the part of each interval that exceeds 100 ms. Unlike the
+  // maximum this distinguishes a single late frame from repeated pauses.
+  public double Excess100 {get;private set;}
+  public double PeakReadHop {get;private set;}
+  public int PeakReadRequests {get;private set;}
   double currentStart=-10;
   bool currentLong;
   double lastBurst=-10;
-  internal void Add(double end,double ms,double age,double pipe,double read,double queue){
+  internal void Add(double end,double ms,double age,double pipe,double read,double queue,double readHop,int readCount){
    // The engine rounds t to 10 ms and chg to 1 ms. Several reports
    // for the same rate change can differ by up to 11 ms after subtraction.
    double start=end-age/1000;
@@ -279,9 +303,12 @@ public class SessionInfo {
     currentStart=start;SlowChanges++;currentLong=false;
    }
    Over50++;
-   if(ms>Peak){Peak=ms;PeakTime=end;PeakAge=age;}
+   if(ms>Peak){
+    Peak=ms;PeakTime=end;PeakAge=age;
+    PeakReadHop=readHop;PeakReadRequests=readCount;
+   }
    if(ms<=100)return;
-   Over100++;
+   Over100++;Excess100+=ms-100;
    if(!currentLong){LongChanges++;currentLong=true;}
    // Keep the conservative one-second separation for automatic advice.
    if(start-lastBurst>=1&&pipe<=25&&(read>25||queue>25)){
@@ -424,17 +451,23 @@ public class SessionInfo {
  }
  // A timing is a scalar or a+b+c/count/peak. Count each category at most
  // once per frame. The categories can overlap, so they are never added.
- static readonly Regex WaitField=new Regex(@" (d_pipe|g_read|q_wait)=(\d+(?:\.\d+)?)(?:\+(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)/\d+/\d+(?:\.\d+)?)?(?= |$)");
+ static readonly Regex WaitField=new Regex(@" (d_pipe|g_read|q_wait)=(\d+(?:\.\d+)?)(?:\+(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)/(\d+)/\d+(?:\.\d+)?)?(?= |$)");
  void ReadHitch(string line,Match header){
   double dt=Number(header.Groups[2]);
   if(dt<=50&&line.IndexOf(" d_pipe=",StringComparison.Ordinal)<0)return;
-  double pipe=0,read=0,queue=0;bool hasPipe=false;
+  double pipe=0,read=0,queue=0,readHop=0;int readCount=0;bool hasPipe=false;
   foreach(Match field in WaitField.Matches(line)){
    double ms=Number(field.Groups[2])+Number(field.Groups[3])+Number(field.Groups[4]);
    if(double.IsInfinity(ms))continue;
    switch(field.Groups[1].Value){
     case "d_pipe":pipe=ms;hasPipe=true;break;
-    case "g_read":read=ms;break;
+    case "g_read":
+     read=ms;
+     // g_read includes writes. Only the third subfield is the time
+     // waiting for work on the draw thread. Do not add queue time to it.
+     if(!int.TryParse(field.Groups[5].Value,NumberStyles.None,CultureInfo.InvariantCulture,out readCount))readCount=0;
+     readHop=readCount>0?Number(field.Groups[4]):0;
+     break;
     case "q_wait":queue=ms;break;
    }
   }
@@ -465,7 +498,7 @@ public class SessionInfo {
     lastChangeHitch=end;ChangeOver50++;
     if(dt>100)ChangeOver100++;
     ChangePeak=Math.Max(ChangePeak,dt);
-    (rate=="1"?ToScene:ToIce).Add(end,dt,age,pipe,read,queue);
+    (rate=="1"?ToScene:ToIce).Add(end,dt,age,pipe,read,queue,readHop,readCount);
     CountWaits(ChangeHitches,pipe,read,queue);
    }
   }

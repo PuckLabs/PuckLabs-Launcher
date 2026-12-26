@@ -289,6 +289,7 @@
     <Grid>
      <StackPanel><TextBlock Style="{StaticResource mark}" Text="CUSTOM    /    GRAFICA"/><TextBlock Text="Regolazioni avanzate" FontWeight="Bold" FontSize="24"/></StackPanel>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,0,0">
+      <Button x:Name="CReads" Width="177" Padding="6,5" FontSize="13" Margin="0,0,9,0" ToolTip="Anticipa l’invio dei comandi che producono dati da rileggere. Confronta le pause nei cambi di scena in Diagnosi."/>
       <Button x:Name="CResolution" MinWidth="147" Margin="0,0,9,0"/><Button x:Name="CUpscale" MinWidth="114" Margin="0,0,9,0"/><Button x:Name="CScreen" MinWidth="162"/>
      </StackPanel>
     </Grid>
@@ -296,7 +297,7 @@
      <Grid.ColumnDefinitions><ColumnDefinition Width="567"/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource panel}" Padding="21,17">
       <Grid>
-       <Grid.RowDefinitions><RowDefinition Height="39"/><RowDefinition Height="94"/><RowDefinition Height="85"/><RowDefinition Height="1"/><RowDefinition Height="43"/><RowDefinition Height="46"/><RowDefinition Height="46"/><RowDefinition Height="46"/><RowDefinition/></Grid.RowDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="39"/><RowDefinition Height="87"/><RowDefinition Height="78"/><RowDefinition Height="1"/><RowDefinition Height="43"/><RowDefinition Height="46"/><RowDefinition Height="46"/><RowDefinition Height="46"/><RowDefinition/></Grid.RowDefinitions>
        <TextBlock Text="Dettaglio dell’immagine" Style="{StaticResource h}"/>
        <Button x:Name="CDefault" Content="Ripristina filtri" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource nav}" Padding="6,4" FontSize="12" ToolTip="Ripristina Qualità, nitidezza a zero, replay e tempi di caricamento standard."/>
        <StackPanel Grid.Row="1">
