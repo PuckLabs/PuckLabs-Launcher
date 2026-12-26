@@ -36,6 +36,9 @@ class Audit {
     Console.WriteLine("Frame intervals during transitions > 50 ms {0} | > 100 ms {1} | Longest frame interval {2}",info.ChangeOver50,info.ChangeOver100,info.ChangeOver50>0?info.ChangePeak.ToString("0.0")+" ms":"n/a");
     if(info.CutSummary!="")Console.WriteLine(info.CutSummary);
     foreach(var direction in new[]{info.ToScene,info.ToIce}){
+     var mean=info.ExcessPerChange(direction);
+     if(mean.HasValue)Console.WriteLine("{0} | Observed transitions {1} | Mean excess above 100 ms per transition {2:F2} ms",
+      direction==info.ToScene?"To scene":"To gameplay",direction.ObservedChanges,mean.Value);
      if(direction.Over50==0)continue;
      Console.WriteLine("{0} | Distinct transitions > 100 ms {1} | Cumulative time above 100 ms {2:F1} ms",
       direction==info.ToScene?"To scene":"To gameplay",direction.LongChanges,direction.Excess100);

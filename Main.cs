@@ -543,14 +543,14 @@ partial class Launcher {
     }
     var run=!direct&&!fallback&&AutoNow?new BenchRun(cfg,plan.State.Level):null;
     testing=run!=null;measured=run==null?null:run.Sample;notice="";RefreshBench();
+    var outcome=new SessionOutcome();
     Action<string> feed=null;
     if(run!=null)feed=line=>{
-     if(run.Line(line)){
+     if(run.LoggedLine(line,outcome)){
       var snap=run.Sample;
       Post(()=>{if(version==generation&&testing){measured=snap;if(page==7)RefreshBench();}});
      }
     };
-    var outcome=new SessionOutcome();
     Action<GameSession> started=game=>Post(()=>{
      if(version==generation){activeGame=game;RefreshPlay();}
     });
@@ -568,13 +568,14 @@ partial class Launcher {
     if(direct){Post(()=>w.Close());return;}
     w.WindowState=WindowState.Normal;
     bool? sceneWaits=null;
-    if(run!=null&&run.Sample.Enough&&card.Radeon&&cfg.Height==2160&&cfg.Upscale=="FSR 2"&&plan.State.Level==0){
+    if(run!=null&&run.Sample.Enough&&!run.Sample.SharedLoad&&card.Radeon&&cfg.Height==2160&&cfg.Upscale=="FSR 2"&&plan.State.Level==0){
      // Read the closed file off the UI thread, never while rendering.
      sceneWaits=await Task.Run(()=>Core.SceneWaits(outcome.FileName));
     }
     BenchDone(run,code,sceneWaits);Draw();if(run!=null)Go(7);
     if(outcome.BackupWarning)Tell("Copia automatica non disponibile. Controlla i salvataggi in Sessioni.",true);
     else if(stopped)Tell("Gioco chiuso da PuckLabs.");
+    else if(run!=null&&run.Sample.SharedLoad)Tell("Carico CPU elevato   ·   Profilo invariato");
     else Tell(run==null?"Sessione terminata":run.Sample.Enough?"Benchmark completato   ·   "+run.Sample.Fps.ToString("0.00")+" FPS interni":"Benchmark incompleto   ·   Profilo invariato");
    }
   }catch(Exception ex){if(running)w.WindowState=WindowState.Normal;Error(ex);}
@@ -750,7 +751,13 @@ partial class Launcher {
          if(!B("CCommand").Content.ToString().Contains("Standard")||p.UseCommandCores(c))throw new Exception("Standard CPU mode "+code);
          p.Commands=CommandPolicy.SingleWait;Draw();
          if(B("CCommand").Content.ToString().Contains("Standard")||!p.Env(c).ContainsKey("KYTY_HOP_TRACE_MS"))throw new Exception("Single wait mode "+code);
+         var singleLabel=B("CCommand").Content.ToString();
+         p.Commands=CommandPolicy.ShortBatches;Draw();
+         var shortLabel=B("CCommand").Content.ToString();
+         if(shortLabel==singleLabel||shortLabel.Contains("Standard")||p.Env(c)["KYTY_SUBMIT_SPLIT_US"]!="1500")
+          throw new Exception("Short batch mode "+code);
          p.Commands=CommandPolicy.Standard;Draw();
+         if(p.Env(c).ContainsKey("KYTY_SUBMIT_SPLIT_US"))throw new Exception("Stale batch override "+code);
         }
         if(p.CanScheduleReads(c)){
          Get<Slider>("CSharp").Value=14;

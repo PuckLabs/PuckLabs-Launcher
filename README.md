@@ -1,6 +1,6 @@
 <img src="https://raw.githubusercontent.com/PuckLabs/PuckLabs-Launcher/main/PuckLabs.svg" width="84" height="84" alt="PuckLabs">
 
-# PuckLabs 1.3.1-rc.1
+# PuckLabs 1.3.1-rc.2
 
 [Latest stable Windows release](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.3.0/PuckLabs-1.3.0-win-x64.zip) · [Release notes](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.3.0) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
 
@@ -43,11 +43,14 @@ On our test PC, we completed a full Be a Pro game in 4K, returned to the career 
 
 **Custom → Image copies** controls how Faceoff loads large images. In Auto, the 4K match profile uses two extra CPU threads on the RX 7900 XT with an Intel Core i9-14900K or KF. Other systems keep the engine default. On supported Radeon systems you can try two extra threads or switch back to Standard. The setting preserves the render resolution and the original frame rates for replays and bench scenes.
 
-**Custom → Commands** is available for **4K · Match** on the RX 7900 XT with an Intel Core i9-14900K or KF and 32 logical processors. It requires the separate GPU queue, two extra image copy threads and standard submission timing.
+**Custom → Commands** is available for **4K · Match** on the RX 7900 XT with an Intel Core i9-14900K or KF and 32 logical processors. It requires the separate GPU queue, two extra image copy threads and standard GPU read timing.
 
 - **Standard** keeps the original 1.3 settings. This is the default.
 - **Single wait** skips the timed diagnostic wait on the draw thread. This turns off the detailed slow-command trace. Frame timing, GPU waits and crash logs remain available.
+- **Short batches** combines Single wait with a 1.5 ms submission threshold. Faceoff checks the time after a complete work packet. This setting does not cap frame time. Select Standard to restore the original settings.
 - **Separate cores** keeps two additional cores free for graphics commands within Faceoff. Results varied across games. Diagnostics checks whether Windows applied the selection.
+
+Diagnostics shows the average time over 100 ms per transition in each direction. A 140 ms frame contributes 40 ms. A smooth transition contributes zero. This comparison requires a complete 60 FPS log with consistent timing and no display changes. The live benchmark reuses the fault checks performed by the session logger. If two consecutive CPU samples during play show at least 50% total load and a gap of 25 percentage points or more above the game process, Auto keeps the current settings and retries next game. The measurements remain visible.
 
 File checks use larger read buffers for engine files, renderer modules and save backups. The launcher still checks the full contents with SHA-256.
 
@@ -107,7 +110,7 @@ Install Visual Studio Build Tools with the x64 C++ desktop tools and Windows SDK
 .\build.ps1 -Test -Package
 ```
 
-The build runs the local test suite, checks 20 WPF configurations in all three languages and creates `artifacts\PuckLabs-1.3.1-rc.1-win-x64.zip` and its SHA-256 file. The optional `.\Test-Downloads.ps1` checks two engine packages and five profiles over the network. Neither test launches the game.
+The build runs the local test suite, checks 20 WPF configurations in all three languages and creates `artifacts\PuckLabs-1.3.1-rc.2-win-x64.zip` and its SHA-256 file. The optional `.\Test-Downloads.ps1` checks two engine packages and five profiles over the network. Neither test launches the game.
 
 Run the audit tool from the launcher directory.
 

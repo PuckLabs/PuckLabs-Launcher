@@ -9,7 +9,37 @@ namespace Rink {
    public int Flushes;
    public override void Flush(){Flushes++;base.Flush();}
   }
+  static void LiveBenchmark(Action<bool,string> check){
+   var sequence=new List<string>{
+    "Launcher profile=Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0",
+    "NHL27PRESENT window=3840x2160 source=3840x2160 image=3840x2160+0+0 mode=keep-aspect-fills",
+    "NHL27FLIPRATE: handle=1 rate=0 -> 1",
+    "NHL27FPS t=1 frame=60 fps=60.0",
+    "NHL27FRAMETIME t=5 frames=150 max=33.4ms over34=0 over50=0",
+    "NHL27WHYSUM t=5 win=5.0 frames=150 slow=0 rate=1 mixed=0 dt=5000"
+   };
+   for(int i=2;i<=7;i++){
+    if(i==7)sequence.Add("NHL27HITCHWHY t=32.45 dt=152.6ms rate=0");
+    sequence.Add("NHL27WHYSUM t="+(5*i)+" win=5.0 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+    sequence.Add("NHL27FRAMETIME t="+(5*i)+" frames=300 max=16.8ms over34=0 over50=0");
+   }
+   foreach(string last in new[]{"Launcher exit=0x00000000","NHL27FPS t=36 fps=60 VK_ERROR_DEVICE_LOST",
+    "NHL27DLSS status=rejected","Launcher exit=0xC0000005","Unhandled host exception: code=0xC0000005"}){
+    var state=new SessionOutcome();
+    var cfg=new Setup{Height=2160};
+    var live=new BenchRun(cfg,0);var replay=new BenchRun(cfg,0);
+    var actual=new List<bool>();var expected=new List<bool>();
+    using(var log=new SessionLog(TextWriter.Null,state,s=>actual.Add(live.LoggedLine(s,state)))){
+     foreach(var line in sequence.Concat(new[]{last})){log.Record(line);expected.Add(replay.Line(line));}
+    }
+    var json=new System.Web.Script.Serialization.JavaScriptSerializer();
+    check(actual.SequenceEqual(expected)&&json.Serialize(live.Sample)==json.Serialize(replay.Sample)&&
+     live.Sample.Windows==3&&live.Sample.Over50==1&&live.Sample.Failed!=(last=="Launcher exit=0x00000000"),
+     "live benchmark matches replay including embedded faults and long frames: "+last);
+   }
+  }
   public static void Run(Action<bool,string> check){
+   LiveBenchmark(check);
    var sink=new Sink();
    var state=new SessionOutcome();
    var seen=new List<string>();

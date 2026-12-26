@@ -311,7 +311,7 @@
         <TextBlock Style="{StaticResource sub}" FontSize="12" Text="Se vedi aloni sulle linee del ghiaccio, riduci la nitidezza."/>
        </StackPanel>
        <Border Grid.Row="3" Background="#263747"/>
-       <Button Grid.Row="4" x:Name="CCommand" Visibility="Collapsed" Width="239" HorizontalAlignment="Left" Height="33" Padding="6,3" FontSize="13" ToolTip="L’attesa singola disattiva la traccia dei comandi lenti. «Core separati» riserva due core in più alla grafica nel processo di gioco."/>
+       <Button Grid.Row="4" x:Name="CCommand" Visibility="Collapsed" Width="239" HorizontalAlignment="Left" Height="33" Padding="6,3" FontSize="13" ToolTip="Attesa singola disattiva il registro dei comandi lenti. Invii brevi aggiunge una soglia di 1,5 ms per inviare i comandi alla GPU. Core separati riserva due core in più alla grafica."/>
        <TextBlock Grid.Row="4" x:Name="CSpeedLabel" Text="Fluidità e caricamento" Style="{StaticResource h}" VerticalAlignment="Center"/>
        <Button Grid.Row="4" x:Name="CCopies" Width="239" HorizontalAlignment="Right" Height="33" Padding="6,3" FontSize="13" ToolTip="Due thread aggiuntivi aiutano a copiare le immagini grandi durante i caricamenti e i cambi di scena."/>
        <TextBlock Grid.Row="5" Text="Obiettivo e sincronizzazione" VerticalAlignment="Center"/>

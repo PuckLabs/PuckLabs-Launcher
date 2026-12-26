@@ -12,7 +12,7 @@ namespace Rink {
 public sealed class BenchResult {
  public int Windows,Warm,Skipped,Slow,Soft,Paired,Uneven,WithLongFrame,Over50,Frames,Level;
  public double Seconds,Worst,Peak;
- public bool Format,Failed,Native1080,TrimUhd;
+ public bool Format,Failed,Native1080,TrimUhd,SharedLoad;
  public bool? SceneWaits;
  public double[] Recent=new double[0];
  public double Fps {get{return Seconds>0?Frames/Seconds:0;}}
@@ -41,7 +41,25 @@ public sealed class BenchRun {
  readonly Queue<double> recent=new Queue<double>();
  readonly BenchResult data=new BenchResult();
  readonly Setup cfg;
- bool menu,format,change,pairedPlay;
+ bool menu,format,change,pairedPlay,inPlay;
+ // Require two consecutive load reports during measured action. The PC
+ // and process percentages may have different CPU denominators, so this
+ // is a conservative veto on tuning, never an attribution of a hitch.
+ static readonly Regex Load=new Regex(@"\ANHL27LOAD t=([0-9]{1,10}) card=-?[0-9]{1,3} other=-?[0-9]{1,3} cpu=([0-9]{1,3}) pc=([0-9]{1,3}) cap=60\z");
+ double busyAt=-1;
+ bool Shared(string line){
+  if(data.SharedLoad||!inPlay||change)return false;
+  var m=Load.Match(line);
+  if(!m.Success){busyAt=-1;return false;}
+  double time=N(m,1),cpu=N(m,2),pc=N(m,3);
+  if(pc>100||pc<50||pc-cpu<25){busyAt=-1;return false;}
+  if(busyAt>=0&&time-busyAt>=4&&time-busyAt<=7){
+   data.SharedLoad=true;
+   return true;
+  }
+  busyAt=time;
+  return false;
+ }
  string seen="";
  double last=-1,stamp=-100,frame=-100,peak;
  int slow34,slow50;
@@ -60,21 +78,29 @@ public sealed class BenchRun {
   }
   stamp=frame=-100;
  }
- public bool Line(string line){
+ public bool Line(string line){return LoggedLine(line,null);}
+ // SessionLog sets the outcome while holding its stream lock, before
+ // delivering this exact line. Offline readers still check every line.
+ internal bool LoggedLine(string line,SessionOutcome outcome){
   if(data.Failed)return false;
-  try{return Accept(line);}catch{data.Failed=true;return true;}
+  try{
+   if(outcome==null?SessionInfo.FaultLine(line):outcome.Failed){data.Failed=true;return true;}
+   return Accept(line);
+  }catch{data.Failed=true;return true;}
  }
  bool Accept(string line){
-  if(SessionInfo.FaultLine(line)||
-   (line.StartsWith("NHL27DLSS ")&&(line.Contains("status=failed")||line.Contains("status=rejected")||line.Contains("status=unsupported")))){
+  if(!line.StartsWith("NHL27",StringComparison.Ordinal))return false;
+  if(line.StartsWith("NHL27DLSS ",StringComparison.Ordinal)&&(line.Contains("status=failed")||line.Contains("status=rejected")||line.Contains("status=unsupported"))){
     data.Failed=true;return true;
   }
-  if(!line.StartsWith("NHL27",StringComparison.Ordinal))return false;
   Match m;
-  if(line.StartsWith("NHL27FLIPRATE:")&&line.Contains("rate=0 -> 1"))menu=true;
-  else if((m=Route.Match(line)).Success){
+  if(line.StartsWith("NHL27LOAD ",StringComparison.Ordinal))return Shared(line);
+  if(line.StartsWith("NHL27FLIPRATE:",StringComparison.Ordinal)&&line.Contains("rate=0 -> 1")){
+   menu=true;inPlay=false;busyAt=-1;
+  }
+  else if(line.StartsWith("NHL27VIDEO:",StringComparison.Ordinal)&&(m=Route.Match(line)).Success){
    if(seen!=""&&seen!=m.Groups[1].Value+"x"+m.Groups[2].Value){change=true;format=false;}
-  }else if((m=Surface.Match(line)).Success){
+  }else if(line.StartsWith("NHL27PRESENT ",StringComparison.Ordinal)&&(m=Surface.Match(line)).Success){
    string dims=m.Groups[1].Value+"x"+m.Groups[2].Value;
    bool ok=N(m,3)==cfg.Width&&N(m,4)==cfg.Height&&N(m,1)>=cfg.Width&&N(m,2)>=cfg.Height&&N(m,5)>=cfg.Width&&N(m,6)>=cfg.Height;
    if(cfg.Height==2160)ok=SessionInfo.IsUhdImage(line);
@@ -82,11 +108,11 @@ public sealed class BenchRun {
    seen=dims;format=ok;
   }else if(line.StartsWith("NHL27HITCHWHY ",StringComparison.Ordinal)&&(m=Hitch.Match(line)).Success){
    gaps.Add(N(m,1),N(m,2));
-  }else if((m=Times.Match(line)).Success){
+  }else if(line.StartsWith("NHL27FRAMETIME ",StringComparison.Ordinal)&&(m=Times.Match(line)).Success){
    frame=N(m,1);peak=N(m,2);slow34=(int)N(m,3);slow50=(int)N(m,4);
    if(peak>=0&&slow34>=0&&slow50>=0&&slow50<=slow34&&slow34<2000)Pair();
    else frame=-100;
-  }else if((m=Window.Match(line)).Success){
+  }else if(line.StartsWith("NHL27WHYSUM ",StringComparison.Ordinal)&&(m=Window.Match(line)).Success){
    double t=N(m,1),ms=N(m,6);int frames=(int)N(m,3);
    if(t<0||t<=last)return false;
    gaps.Window(t,ms/1000.0);last=t;stamp=t;
@@ -94,6 +120,8 @@ public sealed class BenchRun {
    bool eligible=menu&&play&&m.Groups[5].Value=="0"&&ms>=4500&&ms<=5500&&
      Math.Abs(N(m,2)*1000-ms)<20&&frames>0&&frames*1000.0/ms<=66;
    pairedPlay=false;
+   inPlay=eligible&&!change&&format&&data.Warm>=3;
+   if(!inPlay)busyAt=-1;
    if(eligible&&!change&&format){
     data.Format=true;
     if(data.Warm<3)data.Warm++;
@@ -226,7 +254,7 @@ public sealed class BenchPlan {
   copy.Enabled=enabled;Commit(copy);
  }
  public bool Finish(BenchResult r,int code){
-  if(!State.Enabled||code!=0||r==null||!r.Enough||r.Level!=State.Level||r.Native1080!=State.Native1080||r.TrimUhd!=State.TrimUhd)return false;
+  if(!State.Enabled||code!=0||r==null||!r.Enough||r.SharedLoad||r.Level!=State.Level||r.Native1080!=State.Native1080||r.TrimUhd!=State.TrimUhd)return false;
   var d=new BenchState{Level=State.Level,Native1080=State.Native1080,TrimUhd=State.TrimUhd,Last=r.Copy(),Stamp=DateTime.Now.ToString("dd/MM  HH:mm"),
    Cooldown=Math.Max(0,State.Cooldown-1),Good=0};
   // A short hitch at a cut is not gameplay time. Keep it out of the

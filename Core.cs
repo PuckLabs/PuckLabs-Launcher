@@ -20,7 +20,7 @@ using Microsoft.Win32;
 [assembly: AssemblyFileVersion("1.3.1.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.3.1-rc.1")]
+[assembly: AssemblyInformationalVersion("1.3.1-rc.2")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -120,7 +120,7 @@ public class RemoteInfo {
   return report;
  }
 }
-public enum CommandPolicy { Standard, SeparateCores, SingleWait }
+public enum CommandPolicy { Standard, SeparateCores, SingleWait, ShortBatches }
 public class Setup {
  public int Height=1080,Fps=60,Sharp=0,Gen=0,Quality=0;
  public bool Full=true, Auto=true, Exact=false, TemporaryUhd=false, Fifo=false;
@@ -140,7 +140,8 @@ public class Setup {
   if(!CanTuneCommands(card))return CommandPolicy.Standard;
   switch(Commands){
    case CommandPolicy.SeparateCores:
-   case CommandPolicy.SingleWait:return Commands;
+   case CommandPolicy.SingleWait:
+   case CommandPolicy.ShortBatches:return Commands;
    default:return CommandPolicy.Standard;
   }
  }
@@ -342,7 +343,10 @@ public class Setup {
   if(policy==CommandPolicy.SeparateCores)e["KYTY_GUEST_OFF_CP_CORES"]="1";
   // With tracing off rc16 still acquires the completion semaphore once.
   // Frame timings, queue waits and crash events use independent counters.
-  if(policy==CommandPolicy.SingleWait)e["KYTY_HOP_TRACE_MS"]="0";
+  if(policy==CommandPolicy.SingleWait||policy==CommandPolicy.ShortBatches)e["KYTY_HOP_TRACE_MS"]="0";
+  // rc16 checks elapsed recording time after complete work packets.
+  // Leave the draw limit, readback policy and synchronization intact.
+  if(policy==CommandPolicy.ShortBatches)e["KYTY_SUBMIT_SPLIT_US"]="1500";
   int workers=CopyWorkers(c);
   if(workers>0)e["KYTY_COPY_THREADS"]=workers.ToString(CultureInfo.InvariantCulture);
   if(!Duy&&DeferLateFlip)e["KYTY_LATE_FLIP_NOW"]="0";

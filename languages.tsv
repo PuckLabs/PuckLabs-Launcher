@@ -1132,8 +1132,15 @@ Comandi   ·   Attesa singola	Commands   ·   Single wait	Befehle   ·   Einfach
 Core separati	Separate cores	Getrennte Kerne
 Attesa singola	Single wait	Einfaches Warten
 comandi grafici	graphics commands	Grafikbefehle
-L’attesa singola disattiva la traccia dei comandi lenti. «Core separati» riserva due core in più alla grafica nel processo di gioco.	Single wait disables the slow command trace. Separate cores keeps two additional cores free for graphics within the game process.	Einfaches Warten deaktiviert das Protokoll langsamer Befehle. Getrennte Kerne hält zwei zusätzliche Kerne im Spielprozess für die Grafik frei.
+Attesa singola disattiva il registro dei comandi lenti. Invii brevi aggiunge una soglia di 1,5 ms per inviare i comandi alla GPU. Core separati riserva due core in più alla grafica.	Single wait disables slow command tracing. Short batches also sets a 1.5 ms threshold for sending commands to the GPU. Separate cores reserves two more cores for graphics.	Einfaches Warten deaktiviert das Protokoll langsamer Befehle. Kurze Pakete senken zusätzlich die Schwelle für GPU-Befehle auf 1,5 ms. Getrennte Kerne reserviert zwei weitere Kerne für Grafik.
+Invii brevi	Short batches	Kurze Pakete
+Comandi   ·   Invii brevi	Commands   ·   Short batches	Befehle   ·   Kurze Pakete
+Comandi   ·   Invii brevi richiesti	Commands   ·   Short batches requested	Befehle   ·   Kurze Pakete angefordert
 Comandi   ·   Attesa singola richiesta	Commands   ·   Single wait requested	Befehle   ·   Einfaches Warten angefordert
 Core CPU   ·   Comandi grafici separati	CPU cores   ·   Graphics commands separated	CPU-Kerne   ·   Grafikbefehle getrennt
 Core CPU   ·   Separazione non confermata	CPU cores   ·   Separation unconfirmed	CPU-Kerne   ·   Trennung nicht bestätigt
 Standard	Standard	Standard
+Cambi osservati	Observed transitions	Erfasste Wechsel
+Eccesso medio oltre 100 ms per cambio	Mean excess above 100 ms per transition	Mittlere Überschreitung von 100 ms pro Wechsel
+CPU impegnata anche da altre attività. Profilo invariato. Il benchmark riproverà alla prossima partita.	Other tasks are using the CPU. Profile unchanged. The benchmark will try again next game.	Weitere Anwendungen nutzen die CPU. Das Profil bleibt unverändert. Der Benchmark wird beim nächsten Spiel wiederholt.
+Carico CPU elevato · Profilo invariato	High CPU load · Profile unchanged	Hohe CPU-Last · Profil unverändert

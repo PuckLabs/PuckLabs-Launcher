@@ -88,6 +88,13 @@ partial class Launcher {
   if(worst.PeakReadRequests>0)timing+="\nAl picco   ·   Accessi alla memoria   "+worst.PeakReadRequests+
    "   ·   Attesa cumulata per il thread grafico   "+Ms(worst.PeakReadHop);
   if(a.LongChanges>0)timing+="\nTempo cumulato oltre 100 ms   "+Ms(a.ToScene.Excess100+a.ToIce.Excess100);
+  foreach(var direction in new[]{a.ToScene,a.ToIce}){
+   var mean=a.ExcessPerChange(direction);
+   if(!mean.HasValue)continue;
+   if(changes==""){changes="Cambi > 50 ms   0";timing="";}
+   timing+=(timing==""?"":"\n")+(direction==a.ToScene?"→ 30 FPS":"→ 60 FPS")+"   ·   Cambi osservati   "+direction.ObservedChanges+
+    "   ·   Eccesso medio oltre 100 ms per cambio   "+mean.Value.ToString("0.00")+" ms";
+  }
   if(a.ChangeHitches.Any)timing+="\n"+WaitRow(a.ChangeHitches)+"\nOgni voce conta le attese oltre 25 ms. Lo stesso scatto può comparire in più voci.";
   const string shortHelp="Campioni interni di circa 1 s dopo la prima fase di gioco, inclusi cambi, menu e replay. Il minimo su un secondo mobile sullo schermo può essere più basso.";
   string shortMin=a.ShortSamples>0?"Min. 1 s   "+a.ShortMin.ToString("0.#")+" FPS":"";

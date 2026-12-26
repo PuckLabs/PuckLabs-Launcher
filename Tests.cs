@@ -433,11 +433,28 @@ class TestBench{
    !quietEnv.ContainsKey(commandKey),"remove only the hop trace, retain frame diagnostics");
   Check(accelerated.ActiveCommands(tested)==CommandPolicy.Standard&&
    Setup.StreamProfile(tested,quieter,true).ActiveCommands(tested)==CommandPolicy.SingleWait,"default and explicit command policies");
+  const string splitKey="KYTY_SUBMIT_SPLIT_US";
+  var shortBatches=accelerated.Copy();shortBatches.Commands=CommandPolicy.ShortBatches;
+  var batch=shortBatches.Env(tested);
+  Check(batch[splitKey]=="1500"&&batch.Count==quietEnv.Count+1&&quietEnv.All(k=>batch[k.Key]==k.Value)&&
+   !batch.ContainsKey("KYTY_SUBMIT_SPLIT_DRAWS")&&!dedicated.ContainsKey(splitKey),"split only elapsed recording time");
+  Check(Setup.StreamProfile(tested,shortBatches,true).Env(tested)[splitKey]=="1500","keep short batches for streaming");
+  var shortTrace=new SessionInfo();
+  shortTrace.Line("NHL27ENV KYTY_SUBMIT_SPLIT_US=1500");
+  Check(shortTrace.ReadbackNote==""&&SessionInfo.ReadbackLine("NHL27ENV KYTY_SUBMIT_SPLIT_US=1500"),"a split alone is not the launcher profile");
+  shortTrace.Line("NHL27ENV KYTY_HOP_TRACE_MS=0");
+  Check(shortTrace.ReadbackNote.Contains("Invii brevi"),"report a requested setting, not a measured submission interval");
+  foreach(Action<Setup> change in new Action<Setup>[] {x=>x.EarlyReadback=true,x=>x.ParallelCopies=false,x=>x.Sharp=14,x=>x.SeparateReadback=false}){
+   var other=shortBatches.Copy();change(other);
+   Check(!other.Env(tested).ContainsKey(splitKey)&&!other.Env(tested).ContainsKey(traceKey),"restore both overrides outside Match");
+  }
   var invalidPolicy=accelerated.Copy();invalidPolicy.Commands=(CommandPolicy)99;
   Check(invalidPolicy.ActiveCommands(tested)==CommandPolicy.Standard,"fall back safely on unknown profile settings");
   Check(!baseline.ContainsKey(commandKey)&&dedicated.Count==baseline.Count+1&&baseline.All(k=>k.Value==dedicated[k.Key]),
    "restore the previous profile with one switch, including the two image copy workers");
   var savedCore=new System.Web.Script.Serialization.JavaScriptSerializer();
+  Check(savedCore.Deserialize<Setup>(savedCore.Serialize(shortBatches)).ActiveCommands(tested)==CommandPolicy.ShortBatches&&
+   (int)CommandPolicy.SingleWait==2&&(int)CommandPolicy.SeparateCores==1,"preserve saved command IDs");
   Check(savedCore.Deserialize<Setup>(savedCore.Serialize(classic)).Commands==CommandPolicy.Standard&&
    !Setup.StreamProfile(tested,classic,true).Env(tested).ContainsKey(commandKey),"preserve the manual CPU choice on reload and direct streaming");
   foreach(string cpu in new[]{"i9-14900KF","Intel Core i9-14900K","i9-14900HX","i9-14900KS",""}){
@@ -753,6 +770,21 @@ class TestBench{
     Check(cmd.StartsWith("--game \""+namedProfile.Game+"\" "),"preserve game argument "+renderer);
    }
    var plan=new BenchPlan(c,p,3,true,storage);p=plan.Target(p);
+   var busy=Scenario(plan,p,260);
+   Func<int,string> load=t=>"NHL27LOAD t="+t+" card=0 other=0 cpu=27 pc=57 cap=60";
+   busy.Line(load(185));busy.Line(load(185));busy.Line(load(198));
+   Check(!busy.Sample.SharedLoad,"a spike, duplicate or missing sample cannot veto tuning");
+   busy.Line("NHL27LOAD t=203 card=0 other=0 cpu=-1 pc=65 cap=60");
+   busy.Line(load(208));busy.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1");busy.Line(load(213));
+   Check(!busy.Sample.SharedLoad,"ignore unknown load and menus");
+   Send(busy,44,260);
+   busy.Line(load(220));busy.Line("NHL27LOAD t=225 card=0 other=0 cpu=38 pc=50 cap=60");busy.Line(load(230));
+   Check(!busy.Sample.SharedLoad,"a normal sample resets the load check");
+   Check(busy.Line(load(235))&&busy.Sample.SharedLoad&&busy.Sample.Low&&busy.Sample.Enough&&!busy.Sample.Failed&&
+    !plan.Finish(busy.Sample,0)&&plan.State.Last==null,"preserve the measured slowdown without lowering the profile");
+   var fastBusy=Scenario(plan,p,300);
+   fastBusy.Line(load(185));fastBusy.Line(load(190));
+   Check(fastBusy.Sample.Strong&&!plan.Finish(fastBusy.Sample,0),"do not raise quality on a contested run either");
    Check(plan.Matches(p)&&p.Fifo&&p.Upscale=="FSR 2"&&plan.State.Level==0&&!p.Auto&&p.Gen==0&&p.Fps==60&&p.Height==2160,"AMD start");
    WideTests();
    var ultra=GPU("AMD Radeon RX 7900 XT|1002|20420|744c","5120|1440|240");
@@ -1162,7 +1194,7 @@ class TestBench{
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.9").Version=="1.0.0-rc.10","RC 10 follows RC 9");
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.10")==null,"same or older RC ignored");
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
-    Check(ReleaseFeed.Current=="1.3.1-rc.1"&&ReleaseFeed.Display==ReleaseFeed.Current,"local performance build");
+    Check(ReleaseFeed.Current=="1.3.1-rc.2"&&ReleaseFeed.Display==ReleaseFeed.Current,"local performance build");
     Check(ReleaseFeed.Select("["+feedRow("1.3.1")+"]",ReleaseFeed.Current).Version=="1.3.1","stable patch replaces the local candidate");
     Check(ReleaseFeed.Select("["+feedRow(ReleaseFeed.Current)+"]","1.3.0")==null,"stable users skip preview builds");
     var stableFeed="["+feedRow("1.3.0")+","+feedRow("1.2.0")+","+feedRow("1.2.2")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";

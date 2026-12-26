@@ -18,7 +18,54 @@ static class SceneTests {
   s.Line("Launcher exit=0x00000000");
   return s;
  }
+ // The flip clock is deliberately unrelated to the frame clock.
+ static SessionInfo CoverageLog(string replace=null,string with=""){
+  string log=@"Launcher profile=Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0
+NHL27FLIPRATE: handle=1 rate=0 -> 1 at 1001.1 s flips=60 (flips at rate 1)
+NHL27WHYSUM t=5 win=5 frames=180 slow=0 rate=1 mixed=1 dt=5000
+NHL27FLIPRATE: handle=1 rate=1 -> 0 at 1006.1 s flips=210 (flips at rate 0)
+NHL27WHYSUM t=10 win=5 frames=260 slow=0 rate=0 mixed=1 dt=5000
+NHL27WHYSUM t=15 win=5 frames=300 slow=0 rate=0 mixed=0 dt=5000
+NHL27FLIPRATE: handle=1 rate=0 -> 1 at 1019.8 s flips=1020 (flips at rate 1)
+NHL27HITCHWHY t=20.00 dt=160ms rate=1 chg=210
+NHL27WHYSUM t=20 win=5 frames=290 slow=1 rate=1 mixed=1 dt=5000
+NHL27HITCHWHY t=20.21 dt=140ms rate=1 chg=421
+NHL27FLIPRATE: handle=1 rate=1 -> 0 at 1021.0 s flips=1050 (flips at rate 0)
+NHL27HITCHWHY t=22.00 dt=210ms rate=0 chg=1001
+NHL27WHYSUM t=25 win=5 frames=240 slow=2 rate=0 mixed=1 dt=5000
+NHL27FLIPRATE: handle=1 rate=0 -> 1 at 1026.0 s flips=1330 (flips at rate 1)
+NHL27WHYSUM t=30 win=5 frames=180 slow=0 rate=1 mixed=1 dt=5000
+NHL27WHYSUM t=35 win=5 frames=150 slow=0 rate=1 mixed=0 dt=5000
+Launcher exit=0x00000000";
+  if(replace!=null)log=log.Replace(replace,with);
+  var info=new SessionInfo();
+  foreach(string line in log.Split('\n'))info.Line(line.TrimEnd('\r'));
+  return info;
+ }
+ static void CheckCoverage(Action<bool,string> check){
+  var s=CoverageLog();
+  check(s.ToScene.ObservedChanges==2&&s.ToIce.ObservedChanges==1&&s.ToScene.LongChanges==1&&
+   s.ExcessPerChange(s.ToScene)==50&&s.ExcessPerChange(s.ToIce)==0,"include clean changes, sum late frames across windows, ignore age over 1000 ms");
+  var edge=CoverageLog("chg=1001","chg=1000");
+  check(edge.ExcessPerChange(edge.ToIce)==110,"include age exactly 1000 ms on return");
+  s.Truncated=true;
+  check(!s.ExcessPerChange(s.ToScene).HasValue&&s.ToScene.Excess100==100,"partial data retains raw totals only");
+  foreach(var bad in new[]{CoverageLog("60 FPS","120 FPS"),CoverageLog("FG=0","FG=1"),CoverageLog("chg=421","chg=bad"),
+   CoverageLog("chg=421","chg=120"),CoverageLog("1019.8","1001.0"),CoverageLog("slow=2","slow=1"),
+   CoverageLog("NHL27FLIPRATE: handle=1 rate=1 -> 0 at 1021","missing"),CoverageLog("NHL27WHYSUM t=35","missing"),
+   CoverageLog("Launcher profile","missing"),CoverageLog("Launcher exit","missing"),CoverageLog("0x00000000","0xC0000005"),
+   CoverageLog("Launcher exit","NHL27FLIPRATE: handle=1 rate=0\nLauncher exit"),
+   CoverageLog("Launcher exit","NHL27ENV KYTY_FORCE_FLIP_RATE=0\nLauncher exit"),
+   CoverageLog("Launcher exit","NHL27ENV KYTY_MENU_VBLANK_HZ=60\nLauncher exit")})
+   check(!bad.ExcessPerChange(bad.ToScene).HasValue&&!bad.ExcessPerChange(bad.ToIce).HasValue,"require complete, consistent rate telemetry");
+  s=CoverageLog();s.Resizes++;
+  check(!s.ExcessPerChange(s.ToScene).HasValue,"hide per-change cost after resize");
+  const string row="Cambi osservati   2   ·   Eccesso medio oltre 100 ms per cambio   50.00 ms";
+  check(UiLanguage.Translate(row,"EN").Contains("Mean excess above 100 ms per transition")&&
+   UiLanguage.Translate(row,"DE").Contains("Mittlere Überschreitung von 100 ms pro Wechsel"),"localized average per change");
+ }
  public static void Run(Action<bool,string> check,string storage){
+  CheckCoverage(check);
   var card=Card.Parse("SYS|i9|32508|3840|2160|120|1\nGPU|AMD Radeon RX 7900 XT|1002|20420|744c");
   var q=Setup.CareerProfile(card,storage,false);
   var light=Setup.CareerProfile(card,storage,false,true);

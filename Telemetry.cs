@@ -92,15 +92,16 @@ public class SessionInfo {
  const string CpuSetClear="Experiments: default CPU sets cleared";
  static readonly Regex CpuMask=new Regex(@"\ANHL27ENV mask=0x[0-9A-Fa-f]{3}[13579bBdDfF][4567c-fC-F][0-9A-Fa-f]{11} cpus=32\z");
  static readonly Regex CpuSets=new Regex(@"\AExperiments: threads without a CPU of their own avoid CPUs 0x0*[fF][fF]0 \(24 CPU sets, ok\)\z");
- bool commandRequested,commandMask,commandSets,singleWait;
+ bool commandRequested,commandMask,commandSets,singleWait,shortBatches;
  bool earlyRequested,queueRequested;
  bool? earlyMask;
  public static bool ReadbackLine(string s){
-  return s=="NHL27ENV KYTY_HOP_TRACE_MS=0"||s=="NHL27ENV KYTY_GUEST_OFF_CP_CORES=1"||s==CpuSetClear||s.StartsWith(CpuSetPrefix,StringComparison.Ordinal)||
+  return s=="NHL27ENV KYTY_SUBMIT_SPLIT_US=1500"||s=="NHL27ENV KYTY_HOP_TRACE_MS=0"||s=="NHL27ENV KYTY_GUEST_OFF_CP_CORES=1"||s==CpuSetClear||s.StartsWith(CpuSetPrefix,StringComparison.Ordinal)||
    s=="NHL27ENV KYTY_EARLY_SUBMIT_WRITERS=1"||s=="NHL27ENV KYTY_READBACK_QUEUE=1"||
    s.StartsWith("NHL27ENV mask=",StringComparison.Ordinal);
  }
  public string ReadbackNote {get{
+  if(singleWait&&shortBatches)return "Comandi   ·   Invii brevi richiesti";
   if(singleWait)return "Comandi   ·   Attesa singola richiesta";
   if(commandRequested)return commandMask&&commandSets?"Core CPU   ·   Comandi grafici separati":"Core CPU   ·   Separazione non confermata";
   if(!earlyRequested)return "";
@@ -109,6 +110,7 @@ public class SessionInfo {
  void ReadPresentation(string line){
   if(line==CpuSetClear||line.StartsWith(CpuSetPrefix,StringComparison.Ordinal))commandSets=CpuSets.IsMatch(line);
   else if(line=="NHL27ENV KYTY_HOP_TRACE_MS=0")singleWait=true;
+  else if(line=="NHL27ENV KYTY_SUBMIT_SPLIT_US=1500")shortBatches=true;
   else if(line=="NHL27ENV KYTY_GUEST_OFF_CP_CORES=1")commandRequested=true;
   else if(line=="NHL27ENV KYTY_EARLY_SUBMIT_WRITERS=1")earlyRequested=true;
   else if(line=="NHL27ENV KYTY_READBACK_QUEUE=1")queueRequested=true;
@@ -298,6 +300,7 @@ public class SessionInfo {
  public int SceneMinWindows,SceneBelow30,ChangeOver50,ChangeOver100;
  public sealed class CutStats {
   public int Over50,Over100,WaitBursts;
+  public int ObservedChanges {get;internal set;}
   public int SlowChanges {get;private set;}
   public int LongChanges {get;private set;}
   public double Peak,PeakTime,PeakAge;
@@ -335,6 +338,80 @@ public class SessionInfo {
   }
  }
  public readonly CutStats ToScene=new CutStats(),ToIce=new CutStats();
+ // Count every requested change, even if it produced no HITCHWHY line.
+ // FLIPRATE's clock has a different origin. Check its order only, and use
+ // chg plus the WHYSUM boundaries to delimit the last observed change.
+ sealed class CutCoverage {
+  static readonly Regex FlipRx=new Regex(@"\ANHL27FLIPRATE: handle=1 rate=([01]) -> ([01]) at ([0-9]{1,10}(?:\.[0-9])?) s flips=([0-9]{1,12}) \(flips at rate ([01])\)\z");
+  string rate="0";
+  double flipTime=-1,flipCount=-1,lastEnd=-1,lastWindow=-1;
+  double earliest=-1,latest=-1,stamp=-1;
+  int slow;
+  bool changed,requested,normalPlay,normalMenu,noGeneration;
+  public bool Invalid;
+  public bool Complete(string profile){
+   // Without chg, use the next summary as an upper bound on the change.
+   // Demand a further full second of verified frame coverage.
+   if(Invalid||requested||latest<0||lastWindow-latest<1.011)return false;
+   return profile==null?normalPlay&&normalMenu&&noGeneration:
+    profile.Contains(" 60 FPS ")&&profile.EndsWith(" FG=0",StringComparison.Ordinal);
+  }
+  public void Environment(string line){
+   if(line=="NHL27ENV KYTY_PLAY_VBLANK_HZ=0")normalPlay=true;
+   else if(line=="NHL27ENV KYTY_MENU_VBLANK_HZ=0")normalMenu=true;
+   else if(line=="NHL27ENV KYTY_DLSSG=0")noGeneration=true;
+   else if(line.StartsWith("NHL27ENV KYTY_PLAY_VBLANK_HZ=",StringComparison.Ordinal)||
+           line.StartsWith("NHL27ENV KYTY_MENU_VBLANK_HZ=",StringComparison.Ordinal)||
+           line.StartsWith("NHL27ENV KYTY_DLSSG=",StringComparison.Ordinal)||
+           line.StartsWith("NHL27ENV KYTY_FORCE_FLIP_RATE=",StringComparison.Ordinal))Invalid=true;
+  }
+  public void Flip(string line,SessionInfo info){
+   // Optional verbose requests are followed by a full record on a change.
+   if(Invalid)return;
+   if(line=="NHL27FLIPRATE: handle=1 rate=0"||line=="NHL27FLIPRATE: handle=1 rate=1"){
+    requested|=!line.EndsWith(rate,StringComparison.Ordinal);return;
+   }
+   requested=false;
+   var m=FlipRx.Match(line);
+   if(!m.Success||m.Groups[1].Value!=rate||m.Groups[2].Value==rate||m.Groups[2].Value!=m.Groups[5].Value||
+      Number(m.Groups[3])<flipTime||Number(m.Groups[4])<flipCount){Invalid=true;return;}
+   rate=m.Groups[2].Value;flipTime=Number(m.Groups[3]);flipCount=Number(m.Groups[4]);
+   earliest=lastEnd;latest=stamp=-1;changed=true;
+   if(info.firstPlayEnd>=0)(rate=="1"?info.ToScene:info.ToIce).ObservedChanges++;
+  }
+  public void Hitch(string line,Match m,double ms){
+   if(Invalid)return;
+   double end=Number(m.Groups[1]);
+   if(m.Groups[3].Value!=rate||ms<=0||end<=lastEnd||ms>(end-lastEnd+0.011)*1000){Invalid=true;return;}
+   lastEnd=end;slow++;
+   if(!m.Groups[4].Success){
+    // chg is omitted after five seconds, never during the scored second.
+    if(line.Contains(" chg=")||(flipTime>=0&&end-earliest<4.989))Invalid=true;
+    return;
+   }
+   double age=Number(m.Groups[4]),start=end-age/1000;
+   if(flipTime<0||age>5000||start<earliest-0.011||(latest>=0&&start>latest+0.011)||
+      (stamp>=0&&Math.Abs(start-stamp)>0.012)){Invalid=true;return;}
+   if(stamp<0)stamp=latest=start;
+  }
+  public void Window(Match m,double end,double span){
+   if(Invalid)return;
+   // The engine emits all slow frames before the matching summary.
+   double ms=Number(m.Groups[6]),frames=Number(m.Groups[3]);
+   if(ms<4500||end<lastEnd||end<=lastWindow||Math.Abs(span*1000-ms)>=20||
+      (lastWindow>=0&&Math.Abs(end-lastWindow-ms/1000)>0.020)||
+      m.Groups[4].Value!=rate||(!changed&&m.Groups[5].Value=="1")||
+      frames<=0||frames<slow||Number(m.Groups["slow"])!=slow){Invalid=true;return;}
+   if(changed&&latest<0)latest=end;
+   lastWindow=lastEnd=end;slow=0;changed=false;
+  }
+ }
+ readonly CutCoverage cuts=new CutCoverage();
+ public double? ExcessPerChange(CutStats direction){
+  if(!cuts.Complete(ProfileUsed)||Truncated||HasFault||ExitCode!="0x00000000"||ScenesUnlocked||Resizes!=0||
+     (direction!=ToScene&&direction!=ToIce)||direction.ObservedChanges==0)return null;
+  return direction.Excess100/direction.ObservedChanges;
+ }
  public int SlowChanges {get{return ToScene.SlowChanges+ToIce.SlowChanges;}}
  public int LongChanges {get{return ToScene.LongChanges+ToIce.LongChanges;}}
  // Faceoff reports interval totals for transfers of at least 2 MiB.
@@ -442,7 +519,7 @@ public class SessionInfo {
  static readonly Regex Upscaling=new Regex(@"^NHL27(FSR4|XESS|DLSS) status=(failed|presented|created|dispatched|unsupported|rejected)");
  static readonly Regex Source=new Regex(@" provider=(.{1,120}?) render=\d+x\d+ display=");
  static readonly Regex FG=new Regex(@"^NHL27FG: stats .*?\bmulti=(\d+)");
- static readonly Regex Rate=new Regex(@"^NHL27WHYSUM t=([0-9]{1,10}(?:\.[0-9]{1,3})?) win=([0-9]{1,6}(?:\.[0-9]{1,3})?) frames=([0-9]{1,8}) slow=[0-9]{1,8} rate=([012]) mixed=([01])(?: dt=([0-9]{1,8}))?(?:\s|$)");
+ static readonly Regex Rate=new Regex(@"^NHL27WHYSUM t=([0-9]{1,10}(?:\.[0-9]{1,3})?) win=([0-9]{1,6}(?:\.[0-9]{1,3})?) frames=([0-9]{1,8}) slow=(?<slow>[0-9]{1,8}) rate=([012]) mixed=([01])(?: dt=([0-9]{1,8}))?(?:\s|$)");
  static readonly Regex Tick=new Regex(@"^NHL27FPS t=([0-9]{1,10}) frame=[0-9]{1,12} fps=([0-9]{1,3}(?:\.[0-9]{1,3})?)(?:\s|$)");
  static readonly Regex PeakRx=new Regex(@"^NHL27FRAMETIME t=([\d.]+) .*?max=([\d.]+)ms .*?over50=(\d+)");
  static readonly Regex Pipeline=new Regex(@"^NHL27PIPEFIRST .*? ms=([0-9]{1,8}(?:\.[0-9]{1,4})?)(?:\s|$)");
@@ -471,6 +548,7 @@ public class SessionInfo {
  static readonly Regex WaitField=new Regex(@" (d_pipe|g_read|q_wait)=(\d+(?:\.\d+)?)(?:\+(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)/(\d+)/\d+(?:\.\d+)?)?(?= |$)");
  void ReadHitch(string line,Match header){
   double dt=Number(header.Groups[2]);
+  cuts.Hitch(line,header,dt);
   if(dt<=50&&line.IndexOf(" d_pipe=",StringComparison.Ordinal)<0)return;
   double pipe=0,read=0,queue=0,readHop=0;int readCount=0;bool hasPipe=false;
   foreach(Match field in WaitField.Matches(line)){
@@ -596,6 +674,8 @@ public class SessionInfo {
    capturedEngine=line.Substring("Launcher engine=".Length);
   if(line=="Launcher resolution_scale=game")GameScale=true;
   if(ProfileUsed==null&&ProfileRx.IsMatch(line))ProfileUsed=line.Substring("Launcher profile=".Length);
+  else if(line.StartsWith("Launcher profile=",StringComparison.Ordinal))cuts.Invalid=true;
+  if(line.StartsWith("NHL27ENV KYTY_",StringComparison.Ordinal))cuts.Environment(line);
   if(line.IndexOf("000000000020d044",StringComparison.OrdinalIgnoreCase)>=0)seenLoadingSize=true;
   Match m;
   if(!line.StartsWith("NHL27",StringComparison.Ordinal)){
@@ -607,12 +687,15 @@ public class SessionInfo {
   if((m=ScaleRx.Match(line)).Success)Applied=Number(m.Groups[1]);
   else if((m=RCASRx.Match(line)).Success)RCAS=Number(m.Groups[1]);
   else if(line.StartsWith("NHL27FSR version=1 status=fallback"))RCAS=-1;
-  else if(line.StartsWith("NHL27FLIPRATE:")&&line.Contains("rate=0 -> 1")){
+  else if(line.StartsWith("NHL27FLIPRATE",StringComparison.Ordinal)){
+   cuts.Flip(line,this);
+   if(!line.StartsWith("NHL27FLIPRATE:")||!line.Contains("rate=0 -> 1"))return;
    seenMenu=true;ScenesUnlocked|=line.Contains("(flips at rate 0)");
    if(line=="NHL27FLIPRATE: handle=1 rate=0 -> 1"||line.StartsWith("NHL27FLIPRATE: handle=1 rate=0 -> 1 ",StringComparison.Ordinal))menuBeforePlay=true;
   }
   else if((m=Rate.Match(line)).Success){
    double end=Number(m.Groups[1]),duration=Number(m.Groups[2]);
+   cuts.Window(m,end,duration);
    if(end<=windowTime||duration<=0)return;
    // win is rounded to hundredths of a second. Prefer the matching
    // millisecond clock without dropping long windows containing stalls.
@@ -658,6 +741,8 @@ public class SessionInfo {
    if(Used>Budget){Deficits++;Deficit=Math.Max(Deficit,Used-Budget);}
   }else if((m=Hitch.Match(line)).Success){
    ReadHitch(line,m);
+  }else if(line.StartsWith("NHL27HITCHWHY",StringComparison.Ordinal)||line.StartsWith("NHL27WHYSUM",StringComparison.Ordinal)){
+   cuts.Invalid=true;
   }else if((m=Pipeline.Match(line)).Success){
    double ms=Number(m.Groups[1]);
    Compile=Math.Max(Compile,ms);
@@ -671,7 +756,7 @@ public class SessionInfo {
   }
   else if((m=Swap.Match(line)).Success){
    Mode=m.Groups[1].Value;
-   if(WindowSize!=""&&WindowSize!=m.Groups[2].Value){changeInWindow=true;uhdImage=CenteredUhd=false;FrameSize="";SourceSize="";}
+   if(WindowSize!=""&&WindowSize!=m.Groups[2].Value){cuts.Invalid=true;changeInWindow=true;uhdImage=CenteredUhd=false;FrameSize="";SourceSize="";}
    WindowSize=m.Groups[2].Value;
   }
   else if((m=Present.Match(line)).Success){

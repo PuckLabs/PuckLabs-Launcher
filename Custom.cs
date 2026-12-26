@@ -103,6 +103,7 @@ partial class Launcher {
   T("CSpeedLabel").Visibility=commands?Visibility.Collapsed:Visibility.Visible;
   B("CCommand").Visibility=commands?Visibility.Visible:Visibility.Collapsed;
   B("CCommand").Content=(p.Commands==CommandPolicy.SeparateCores?"Comandi   ·   Core separati":
+   p.Commands==CommandPolicy.ShortBatches?"Comandi   ·   Invii brevi":
    p.Commands==CommandPolicy.SingleWait?"Comandi   ·   Attesa singola":"Comandi   ·   Standard")+"    ▾";
   B("CReads").Visibility=p.CanScheduleReads(c)?Visibility.Visible:Visibility.Collapsed;
   B("CReads").Content=(!p.EarlyReadback.HasValue?"Letture GPU   ·   Auto":
@@ -117,7 +118,7 @@ partial class Launcher {
   On("CCopies",()=>Pop(B("CCopies"),new[]{"Automatico","Standard   ·   Un solo thread","2 thread aggiuntivi"},i=>{
    p.ParallelCopies=i==0?(bool?)null:i==2;Alter();
   },!p.ParallelCopies.HasValue?0:p.ParallelCopies.Value?2:1));
-  On("CCommand",()=>Pop(B("CCommand"),new[]{"Standard","Core separati","Attesa singola"},i=>{
+  On("CCommand",()=>Pop(B("CCommand"),new[]{"Standard","Core separati","Attesa singola","Invii brevi"},i=>{
    p.Commands=(CommandPolicy)i;Alter();
   },Enum.IsDefined(typeof(CommandPolicy),p.Commands)?(int)p.Commands:(int)CommandPolicy.Standard));
   On("CReads",()=>Pop(B("CReads"),new[]{"Automatico","Letture GPU standard","Invio anticipato"},i=>{
