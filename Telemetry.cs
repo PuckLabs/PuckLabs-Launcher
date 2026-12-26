@@ -395,10 +395,13 @@ public class SessionInfo {
  public double PipelinePauseMs {get;private set;}
  double lastPipelinePause=-1;
  bool timedHitch;
+ public double FirstUsePeakAfterPlay {get;private set;}
  public string PipelineSummary {get{
   if(!timedHitch||Truncated||firstPlayEnd<0)return "";
   return "Intervalli con pipeline oltre 100 ms   "+PipelinePauses+
-   (PipelinePauses==0?"":"   ·   "+PipelinePauseMs.ToString("0.#")+" ms\nPrima del primo tratto di azione   "+EarlyPipelinePauses);
+   (PipelinePauses==0?"":"   ·   "+PipelinePauseMs.ToString("0.#")+" ms\nPrima del primo tratto di azione   "+EarlyPipelinePauses)+
+   (FirstUsePeakAfterPlay<=100?"":"\nPrimo uso più lento dopo l’inizio della partita   "+FirstUsePeakAfterPlay.ToString("0.#")+" ms"+
+    (CachedThisRun<0||Stalls.Count!=0?"":"\nNuove pipeline memorizzate    "+CachedThisRun));
  }}
  public int CachedThisRun=-1;
  static readonly Regex StoreProgress=new Regex(@"^NHL27PIPESTORE prebuilt=\d{1,8} used=\d{1,8} rebuilt=\d{1,8} first_use=(\d{1,8}) stored=(\d{1,8})(?:\s|$)");
@@ -428,7 +431,7 @@ public class SessionInfo {
  static readonly Regex Rate=new Regex(@"^NHL27WHYSUM t=([0-9]{1,10}(?:\.[0-9]{1,3})?) win=([0-9]{1,6}(?:\.[0-9]{1,3})?) frames=([0-9]{1,8}) slow=[0-9]{1,8} rate=([012]) mixed=([01])(?: dt=([0-9]{1,8}))?(?:\s|$)");
  static readonly Regex Tick=new Regex(@"^NHL27FPS t=([0-9]{1,10}) frame=[0-9]{1,12} fps=([0-9]{1,3}(?:\.[0-9]{1,3})?)(?:\s|$)");
  static readonly Regex PeakRx=new Regex(@"^NHL27FRAMETIME t=([\d.]+) .*?max=([\d.]+)ms .*?over50=(\d+)");
- static readonly Regex Pipeline=new Regex(@"^NHL27PIPEFIRST .*? ms=([\d.]+)");
+ static readonly Regex Pipeline=new Regex(@"^NHL27PIPEFIRST .*? ms=([0-9]{1,8}(?:\.[0-9]{1,4})?)(?:\s|$)");
  static readonly Regex Hitch=new Regex(@"^NHL27HITCHWHY t=([0-9]{1,10}(?:\.[0-9]{1,3})?) dt=([0-9]{1,9}(?:\.[0-9]{1,3})?)ms(?: rate=([012])(?: chg=([0-9]{1,4}))?)?(?:\s|$)");
  void SceneWindow(Match m){
   if(!m.Groups[6].Success||m.Groups[5].Value!="0"||changeInWindow)return;
@@ -641,7 +644,13 @@ public class SessionInfo {
    if(Used>Budget){Deficits++;Deficit=Math.Max(Deficit,Used-Budget);}
   }else if((m=Hitch.Match(line)).Success){
    ReadHitch(line,m);
-  }else if((m=Pipeline.Match(line)).Success)Compile=Math.Max(Compile,Number(m.Groups[1]));
+  }else if((m=Pipeline.Match(line)).Success){
+   double ms=Number(m.Groups[1]);
+   Compile=Math.Max(Compile,ms);
+   // First-use events carry no frame timestamp. Never infer a specific
+   // menu or add their durations to the overlapping per-frame counters.
+   if(firstPlayEnd>=0)FirstUsePeakAfterPlay=Math.Max(FirstUsePeakAfterPlay,ms);
+  }
   else if(line.StartsWith("NHL27PIPESTORE ",StringComparison.Ordinal)&&(m=StoreProgress.Match(line)).Success){
    int stored=(int)Number(m.Groups[2]);
    if(stored<=Number(m.Groups[1]))CachedThisRun=Math.Max(CachedThisRun,stored);

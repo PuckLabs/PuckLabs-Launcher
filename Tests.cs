@@ -208,6 +208,17 @@ class TestBench{
   pipelines.Line("NHL27HITCHWHY t=17 dt=180ms rate=1 d_pipe=100x");
   Check(pipelines.PipelinePauses==3&&pipelines.EarlyPipelinePauses==2&&pipelines.PipelinePauseMs==1340&&
    pipelines.PipelineSummary.Contains("1340 ms"),"pipeline pauses above 100 ms by session and before first play");
+  var postGame=new SessionInfo();
+  postGame.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1 at 2 s (flips at rate 1)");
+  postGame.Line("NHL27PIPEFIRST kind=graphics ms=995.0 ids=10,20");
+  postGame.Line("NHL27WHYSUM t=15 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+  postGame.Line("NHL27PIPEFIRST kind=graphics ms=912.3 ids=1324,2028 new_programs=1");
+  postGame.Line("NHL27PIPEFIRST kind=graphics ms=1999x");
+  postGame.Line("NHL27HITCHWHY t=1239.80 dt=950.0ms rate=1 d_pipe=913.0+0.0+0.0/4/912.3");
+  postGame.Line("NHL27PIPESTORE prebuilt=1833 used=1229 rebuilt=0 first_use=6 stored=6");
+  Check(postGame.Compile==995&&postGame.FirstUsePeakAfterPlay==912.3&&postGame.PipelinePauseMs==913&&
+   postGame.HitchMs==950&&postGame.PipelinePauses==1&&postGame.EarlyPipelinePauses==0&&postGame.Stalls.Count==0&&
+   postGame.PipelineSummary.Contains("Nuove pipeline memorizzate    6"),"separate a subsecond post-game first use from startup and frame times");
   pipelines.Truncated=true;
   Check(pipelines.PipelineSummary=="","no misleading totals for partial logs");
   var schedule=new SessionInfo();
@@ -317,6 +328,14 @@ class TestBench{
     directOnce.UseEarlyReadback(tested)==directTwice.UseEarlyReadback(tested)&&slot.EarlyReadback==choice,
     "preserve explicit career timing through both direct Apollo setup passes");
   }
+  var lightSlot=Setup.CareerProfile(tested,p.Game,false,true);
+  var lightDirect=Setup.StreamProfile(tested,Setup.StreamProfile(tested,lightSlot,true),true);
+  Check(lightDirect.InternalW==2304&&lightDirect.InternalH==1296&&!lightDirect.UseEarlyReadback(tested)&&
+   lightDirect.Env(tested)["KYTY_READBACK_QUEUE"]=="0","Apollo keeps the light career render load and timing");
+  var otherRadeon=GPU("AMD Radeon RX 7900 XTX|1002|24576|744c");
+  var otherLight=Setup.StreamProfile(otherRadeon,Setup.CareerProfile(otherRadeon,p.Game,false,true),true);
+  Check(otherLight.InternalW==2304&&!otherLight.Env(otherRadeon).ContainsKey("KYTY_EARLY_SUBMIT_WRITERS"),
+   "preserve the lower stream resolution independently of GPU readback support");
   var genericStream=Setup.StreamProfile(tested,Setup.Preset(tested,3),true);
   Check(!genericStream.UseEarlyReadback(tested)&&!Setup.StreamProfile(tested,genericStream,true).UseEarlyReadback(tested),
    "enabling FIFO for streaming alone does not request early submission");

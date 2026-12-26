@@ -172,10 +172,11 @@ public class Setup {
   if(direct)stream.Fifo=card.Radeon;
   // Direct launches normalize the slot twice. Preserve a career override
   // and do not opt a generic slot into the career policy by enabling FIFO.
-  if(!match&&MatchReadback(card)){
-   if(slot.TrackCareer())stream.EarlyReadback=slot.EarlyReadback;
-   else if(direct)stream.EarlyReadback=false;
-  }
+  if(!match&&slot.TrackCareer()){
+   // Preserve the lighter scale on all cards that offer this preset.
+   if(direct&&OffersReplay4K(card))stream.ScalePct=slot.ScalePct;
+   if(MatchReadback(card))stream.EarlyReadback=slot.EarlyReadback;
+  }else if(!match&&direct&&MatchReadback(card))stream.EarlyReadback=false;
   stream.Check(card);return stream;
  }
  public bool NeedsDisplayWarning(Card card){

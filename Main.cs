@@ -728,12 +728,22 @@ partial class Launcher {
         if(title.DesiredSize.Width<=0||buttons.DesiredSize.Width<=0||title.DesiredSize.Width+buttons.DesiredSize.Width+inset+8>width)
          throw new Exception("UHD buttons overlap "+code+" "+title.DesiredSize.Width+" / "+buttons.DesiredSize.Width+" / "+width);
         if(!p.MatchesCareer()||p.MatchesIce(false)||p.MatchesIce(true)||AutoNow||B("Career4K").Visibility!=Visibility.Visible)throw new Exception("UHD Career "+code);
+        if(p.CanScheduleReads(c)){
+         Get<Slider>("CSharp").Value=1;
+         if(B("CReads").Visibility==Visibility.Visible||p.UseEarlyReadback(c))throw new Exception("Stale career timing "+code);
+         Get<Slider>("CSharp").Value=0;
+         if(B("CReads").Visibility!=Visibility.Visible)throw new Exception("Missing career timing "+code);
+        }
         Career4K(true);
         if(!p.MatchesCareer()||p.InternalW!=2304||p.InternalH!=1296||!T("Val3").Text.Contains("60")||AutoNow||!T("Route").Text.Contains("2304"))throw new Exception("UHD Career light "+code);
         Ice4K();
         if(!B("CLate").IsEnabled)throw new Exception("Standard late flip selection "+code);
         if((B("CReads").Visibility==Visibility.Visible)!=p.CanScheduleReads(c))throw new Exception("GPU reads visibility "+code);
         if(p.CanScheduleReads(c)){
+         Get<Slider>("CSharp").Value=14;
+         if(B("CReads").Visibility==Visibility.Visible)throw new Exception("Stale match timing "+code);
+         Get<Slider>("CSharp").Value=15;
+         if(B("CReads").Visibility!=Visibility.Visible)throw new Exception("Missing match timing "+code);
          if(!B("CReads").Content.ToString().Contains("Auto"))throw new Exception("Automatic GPU reads "+code);
          p.EarlyReadback=false;Draw();
          if(!B("CReads").Content.ToString().Contains("Standard")||p.UseEarlyReadback(c))throw new Exception("Standard GPU reads "+code);

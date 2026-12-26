@@ -1124,3 +1124,5 @@ letture GPU	GPU reads	GPU-Lesezugriffe
 Invio anticipato attivo. Per confrontare i cambi di scena, scegli Letture GPU standard.	Early submission is on. Choose Standard GPU reads to compare scene transitions.	Früheres Senden ist aktiv. Zum Vergleich der Szenenwechsel Standard-GPU-Lesezugriffe wählen.
 Letture GPU   ·   Invio anticipato attivo	GPU reads   ·   Early submission active	GPU-Lesen   ·   Früheres Senden aktiv
 Letture GPU   ·   Invio anticipato non confermato	GPU reads   ·   Early submission unconfirmed	GPU-Lesen   ·   Früheres Senden nicht bestätigt
+Primo uso più lento dopo l’inizio della partita	Slowest first use after gameplay began	Längste erste Nutzung nach Spielbeginn
+Conserva la cache e confronta la stessa scena al prossimo avvio.	Keep the cache and compare the same scene on the next launch.	Cache behalten und dieselbe Szene beim nächsten Start vergleichen.

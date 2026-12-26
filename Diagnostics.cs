@@ -127,10 +127,12 @@ partial class Launcher {
   const string stallNote="Le pause possono includere menu e filmati. Il registro non identifica la scena. I tempi delle pipeline possono sovrapporsi.";
   if(stalls!=""){
    detail+="\n\n"+stalls+"\n"+stallNote;
-   if(a.Stalls.LongPipeline>0)detail+="\nConserva la cache e confronta la stessa introduzione al prossimo avvio.";
+   if(a.Stalls.LongPipeline>0&&a.FirstUsePeakAfterPlay<=100)detail+="\nConserva la cache e confronta la stessa introduzione al prossimo avvio.";
   }
   string pipeline=a.PipelineSummary;
-  if(a.EarlyPipelinePauses>0&&pipeline!=""&&a.Stalls.LongPipeline==0)
+  if(a.FirstUsePeakAfterPlay>100&&pipeline!="")
+   pipeline+="\nConserva la cache e confronta la stessa scena al prossimo avvio.";
+  else if(a.EarlyPipelinePauses>0&&pipeline!=""&&a.Stalls.LongPipeline==0)
    pipeline+="\nConserva la cache e confronta la stessa introduzione al prossimo avvio.";
   string cacheTip=String.Join("\n\n",new[]{pipeline,copies,stalls==""?"":detail}.Where(s=>s!=""));
   T("DCache").ToolTip=cacheTip==""?null:cacheTip;

@@ -2,7 +2,7 @@
 
 # PuckLabs 1.3
 
-[Public releases](https://github.com/PuckLabs/PuckLabs-Launcher/releases) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
+[Download for Windows x64](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.3.0/PuckLabs-1.3.0-win-x64.zip) · [Release notes](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.3.0) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
 
 PuckLabs is a Windows launcher for the 2027 hockey game. It detects your GPU, suggests graphics settings and sets up Faceoff 0.70.1. The launcher supports English, Italian and German. Changing the launcher language leaves the game language unchanged.
 
@@ -68,7 +68,7 @@ For the known `0x27` read error, **Diagnostics → Try 1080p** opens a temporary
 
 - The automatic benchmark targets 60 FPS on the ice. It skips warm-up, measures at least one minute of action and applies changes on the next launch. Saving **4K · Match** selects manual settings.
 - **Diagnostics** counts each affected frame rate change once. Hover over the count to see how many frame intervals exceeded 50 and 100 ms in the first second after each change, along with the longest interval and the cumulative time above 100 ms. A 150 ms interval contributes 50 ms to that total. Hover over the pipeline counts to see image copy times and intervals with more than 100 ms of pipeline work. The startup count includes the introduction up to the first full gameplay interval.
-- Faceoff can pause when it first builds shaders for a new arena. Keeping the local pipeline cache lets the engine prepare previously used pipelines at startup.
+- A new graphics pipeline can briefly pause the game, including on the way back to the menu. Diagnostics reports slow first uses after gameplay begins separately from startup. Keep the local cache so Faceoff can prepare saved pipelines before the next game.
 - **Sessions** groups internal FPS into intervals of about five seconds. Gameplay excludes mixed intervals. The full view includes menus, bench scenes and replays.
 - **Temporary 4K** uses a display mode available at the current refresh rate. Some ultrawide desktops show a centered 3840 × 2160 image with bars on either side.
 - The automatic profile uses DLSS on compatible RTX GPUs and FSR on other upscaling profiles. XeSS and supported DLSS frame generation modes are also available. Experimental FSR 4 uses duy64 290 and separate saves.
