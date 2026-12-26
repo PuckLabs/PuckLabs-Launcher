@@ -86,20 +86,34 @@ public class SessionInfo {
  // In Faceoff 0.70.1 bit zero identifies EarlySubmitWriters. Do not
  // infer that the renderer accepted a flag just from its launch arguments.
  static readonly Regex ReadMask=new Regex(@"\ANHL27ENV mask=0x[0-9A-Fa-f]{15}([0-9A-Fa-f]) cpus=\d+\z");
+ const string CpuSetPrefix="Experiments: threads without a CPU of their own avoid CPUs ";
+ // Require the stage and command bits as well as a successful CPU-set
+ // operation. A request alone says nothing about Windows' response.
+ const string CpuSetClear="Experiments: default CPU sets cleared";
+ static readonly Regex CpuMask=new Regex(@"\ANHL27ENV mask=0x[0-9A-Fa-f]{3}[13579bBdDfF][4567c-fC-F][0-9A-Fa-f]{11} cpus=32\z");
+ static readonly Regex CpuSets=new Regex(@"\AExperiments: threads without a CPU of their own avoid CPUs 0x0*[fF][fF]0 \(24 CPU sets, ok\)\z");
+ bool commandRequested,commandMask,commandSets,singleWait;
  bool earlyRequested,queueRequested;
  bool? earlyMask;
  public static bool ReadbackLine(string s){
-  return s=="NHL27ENV KYTY_EARLY_SUBMIT_WRITERS=1"||s=="NHL27ENV KYTY_READBACK_QUEUE=1"||
+  return s=="NHL27ENV KYTY_HOP_TRACE_MS=0"||s=="NHL27ENV KYTY_GUEST_OFF_CP_CORES=1"||s==CpuSetClear||s.StartsWith(CpuSetPrefix,StringComparison.Ordinal)||
+   s=="NHL27ENV KYTY_EARLY_SUBMIT_WRITERS=1"||s=="NHL27ENV KYTY_READBACK_QUEUE=1"||
    s.StartsWith("NHL27ENV mask=",StringComparison.Ordinal);
  }
  public string ReadbackNote {get{
+  if(singleWait)return "Comandi   ·   Attesa singola richiesta";
+  if(commandRequested)return commandMask&&commandSets?"Core CPU   ·   Comandi grafici separati":"Core CPU   ·   Separazione non confermata";
   if(!earlyRequested)return "";
   return earlyMask==true&&queueRequested?"Letture GPU   ·   Invio anticipato attivo":"Letture GPU   ·   Invio anticipato non confermato";
  }}
  void ReadPresentation(string line){
-  if(line=="NHL27ENV KYTY_EARLY_SUBMIT_WRITERS=1")earlyRequested=true;
+  if(line==CpuSetClear||line.StartsWith(CpuSetPrefix,StringComparison.Ordinal))commandSets=CpuSets.IsMatch(line);
+  else if(line=="NHL27ENV KYTY_HOP_TRACE_MS=0")singleWait=true;
+  else if(line=="NHL27ENV KYTY_GUEST_OFF_CP_CORES=1")commandRequested=true;
+  else if(line=="NHL27ENV KYTY_EARLY_SUBMIT_WRITERS=1")earlyRequested=true;
   else if(line=="NHL27ENV KYTY_READBACK_QUEUE=1")queueRequested=true;
   else if(line.StartsWith("NHL27ENV mask=",StringComparison.Ordinal)){
+   commandMask=CpuMask.IsMatch(line);
    var bits=ReadMask.Match(line);
    earlyMask=bits.Success&&"13579bdfBDF".Contains(bits.Groups[1].Value);
   }
@@ -571,7 +585,7 @@ public class SessionInfo {
   if(line.StartsWith("NHL27COPY: helpers=",StringComparison.Ordinal)){ReadCopies(line);return;}
   if(line=="Launcher stop=requested")StopRequested=true;
   ReadFault(line,this);
-  if(line[0]=='L'||line.StartsWith("NHL27ENV ",StringComparison.Ordinal)||line.StartsWith("NHL27LATEFLIP:",StringComparison.Ordinal))ReadPresentation(line);
+  if(line[0]=='L'||line==CpuSetClear||line.StartsWith(CpuSetPrefix,StringComparison.Ordinal)||line.StartsWith("NHL27ENV ",StringComparison.Ordinal)||line.StartsWith("NHL27LATEFLIP:",StringComparison.Ordinal))ReadPresentation(line);
   if(line=="Launcher save_backup=created"||line=="Launcher save_backup=current"||line=="Launcher save_backup=empty"||
      line=="Launcher save_backup=skipped"||line=="Launcher save_backup=failed")BackupState=line.Substring("Launcher save_backup=".Length);
   if(line=="Launcher career=created"||line=="Launcher career=changed"||line=="Launcher career=unchanged"||line=="Launcher career=unknown")

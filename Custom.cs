@@ -33,6 +33,7 @@ partial class Launcher {
    if(p.PrebuildSeconds!=held.PrebuildSeconds)d.Add("pipeline");
    if(p.CopyWorkers(c)!=held.CopyWorkers(c))d.Add("copie immagini");
    if(p.UseEarlyReadback(c)!=held.UseEarlyReadback(c))d.Add("letture GPU");
+   if(p.ActiveCommands(c)!=held.ActiveCommands(c))d.Add("comandi grafici");
    if(p.DeferLateFlip!=held.DeferLateFlip)d.Add("ritardi");
    if(p.TemporaryUhd!=held.TemporaryUhd||p.Full!=held.Full||p.Exact!=held.Exact)d.Add("schermo");
    if(p.Gen!=held.Gen)d.Add("generazione");
@@ -98,6 +99,11 @@ partial class Launcher {
   SliderLabels();
  }
  void RefreshReadControls(){
+  bool commands=p.CanTuneCommands(c);
+  T("CSpeedLabel").Visibility=commands?Visibility.Collapsed:Visibility.Visible;
+  B("CCommand").Visibility=commands?Visibility.Visible:Visibility.Collapsed;
+  B("CCommand").Content=(p.Commands==CommandPolicy.SeparateCores?"Comandi   ·   Core separati":
+   p.Commands==CommandPolicy.SingleWait?"Comandi   ·   Attesa singola":"Comandi   ·   Standard")+"    ▾";
   B("CReads").Visibility=p.CanScheduleReads(c)?Visibility.Visible:Visibility.Collapsed;
   B("CReads").Content=(!p.EarlyReadback.HasValue?"Letture GPU   ·   Auto":
    p.EarlyReadback.Value?"Letture GPU   ·   Anticipo":"Letture GPU   ·   Standard")+"    ▾";
@@ -111,10 +117,13 @@ partial class Launcher {
   On("CCopies",()=>Pop(B("CCopies"),new[]{"Automatico","Standard   ·   Un solo thread","2 thread aggiuntivi"},i=>{
    p.ParallelCopies=i==0?(bool?)null:i==2;Alter();
   },!p.ParallelCopies.HasValue?0:p.ParallelCopies.Value?2:1));
+  On("CCommand",()=>Pop(B("CCommand"),new[]{"Standard","Core separati","Attesa singola"},i=>{
+   p.Commands=(CommandPolicy)i;Alter();
+  },Enum.IsDefined(typeof(CommandPolicy),p.Commands)?(int)p.Commands:(int)CommandPolicy.Standard));
   On("CReads",()=>Pop(B("CReads"),new[]{"Automatico","Letture GPU standard","Invio anticipato"},i=>{
    p.EarlyReadback=i==0?(bool?)null:i==2;Alter();
   },!p.EarlyReadback.HasValue?0:p.EarlyReadback.Value?2:1));
-  On("CDefault",()=>{p.EarlyReadback=null;p.ParallelCopies=null;p.SetQuality(0);p.Sharp=0;p.UnlockScenes=false;p.DeferLateFlip=false;p.PrebuildSeconds=60;Alter();});
+  On("CDefault",()=>{p.EarlyReadback=null;p.ParallelCopies=null;p.Commands=CommandPolicy.Standard;p.SetQuality(0);p.Sharp=0;p.UnlockScenes=false;p.DeferLateFlip=false;p.PrebuildSeconds=60;Alter();});
   On("CPre",()=>Pop(B("CPre"),new[]{"15 secondi","30 secondi","60 secondi   ·   Standard"},i=>{p.PrebuildSeconds=new[]{15,30,60}[i];Alter();},Array.IndexOf(new[]{15,30,60},p.PrebuildSeconds)));
   On("CLate",()=>Pop(B("CLate"),new[]{"Appena pronti   ·   Standard","Attendi il ciclo   ·   Prova"},i=>{p.DeferLateFlip=i==1;Alter();},p.DeferLateFlip?1:0));
   On("CHold",()=>{held=p.Copy();heldDevice=c.Key;heldIsA=true;CompareView();});

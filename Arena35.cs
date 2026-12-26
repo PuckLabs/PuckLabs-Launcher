@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 
 namespace Rink {
  // Compatibility experiment only. No asset hash is available for this region.
@@ -19,7 +18,7 @@ namespace Rink {
   }
   static string Digest(Stream file){
    file.Position=0;
-   using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(file)).Replace("-","").ToLowerInvariant();
+   return BitConverter.ToString(Core.FileDigest(file)).Replace("-","").ToLowerInvariant();
   }
   static bool Eligible(Stream file){
    if(file.Length!=Length)return false;

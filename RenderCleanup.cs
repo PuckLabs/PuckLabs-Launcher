@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Diagnostics;
-using System.Security.Cryptography;
 using System.Text;
 using System.Web.Script.Serialization;
 
@@ -42,9 +41,8 @@ public sealed class RenderCleanup : IDisposable {
  static byte[] VerifiedWindow(string game){
   var f=new FileInfo(Path.Combine(game,Module));
   if(!f.Exists||f.Length!=ModuleBytes||(f.Attributes&FileAttributes.ReparsePoint)!=0)return null;
-  using(var input=new FileStream(f.FullName,FileMode.Open,FileAccess.Read,FileShare.Read))
-  using(var hash=SHA256.Create()){
-   if(input.Length!=ModuleBytes||Hex(hash.ComputeHash(input))!=ModuleHash)return null;
+  using(var input=new FileStream(f.FullName,FileMode.Open,FileAccess.Read,FileShare.Read)){
+   if(input.Length!=ModuleBytes||Hex(Core.FileDigest(input))!=ModuleHash)return null;
    input.Position=0x4000+Anchor;
    var window=new byte[Width];
    int count=0;

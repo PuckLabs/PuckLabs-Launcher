@@ -221,6 +221,24 @@ class TestBench{
    postGame.PipelineSummary.Contains("Nuove pipeline memorizzate    6"),"separate a subsecond post-game first use from startup and frame times");
   pipelines.Truncated=true;
   Check(pipelines.PipelineSummary=="","no misleading totals for partial logs");
+  var allocation=new SessionInfo();
+  const string accepted="Experiments: threads without a CPU of their own avoid CPUs 0xff0 (24 CPU sets, ok)";
+  Check(SessionInfo.ReadbackLine(accepted),"retain Windows CPU sets in long logs");
+  allocation.Line(accepted);
+  allocation.Line("NHL27ENV mask=0x046d483f755ffdf4 cpus=32");
+  Check(allocation.ReadbackNote=="","never infer CPU scheduling from a mask alone");
+  allocation.Line("NHL27ENV KYTY_GUEST_OFF_CP_CORES=1");
+  Check(allocation.ReadbackNote.EndsWith("separati"),"confirm scheduling with the matching mask and CPU sets");
+  foreach(string mask in new[]{"046c483f755ffdf4","046d083f755ffdf4","ff0"}){
+   allocation.Line("NHL27ENV mask=0x"+mask+" cpus=32");
+   Check(allocation.ReadbackNote.EndsWith("non confermata"),"require both CPU flags "+mask);
+  }
+  allocation.Line("NHL27ENV mask=0x046d483f755ffdf4 cpus=32");
+  foreach(string failure in new[]{accepted.Replace("ok","failed"),accepted.Replace("24","28"),accepted.Replace("0xff0","0x0"),accepted.Replace("0xff0","0xcc0"),"Experiments: default CPU sets cleared"}){
+   allocation.Line(accepted);
+   allocation.Line(failure);
+   Check(allocation.ReadbackNote.EndsWith("non confermata"),"do not advertise a failed or partial CPU-set change");
+  }
   var schedule=new SessionInfo();
   schedule.Line("NHL27ENV KYTY_READBACK_QUEUE=1");
   schedule.Line("NHL27ENV mask=0x046c483f755ffdf4 cpus=32");
@@ -312,14 +330,16 @@ class TestBench{
   Check(match.SeparateReadback&&matchEnv["KYTY_READBACK_QUEUE"]=="1"&&matchEnv["KYTY_FSR2_CAPTURE"]=="0"&&matchEnv["KYTY_FSR3_CAPTURE"]=="0","use the alternate queue without active shader probes");
   var tested=GPU("AMD Radeon RX 7900 XT|1002|20420|744c");
   tested.Cpu="Intel Core i9-14900K";
+  tested.LogicalProcessors=32;
   var accelerated=Setup.MatchProfile(tested,p.Game,true);
   var tuned=accelerated.Env(tested);
   Check(!accelerated.TrackCareer(),"do not label a match as career");
   Check(!accelerated.UseEarlyReadback(tested)&&!tuned.ContainsKey("KYTY_EARLY_SUBMIT_WRITERS")&&
    !tuned.ContainsKey("KYTY_READBACK_WINDOW_KIB")&&tuned["KYTY_READBACK_QUEUE"]=="1",
-   "keep automatic match scheduling unchanged after the readback trials");
+   "keep the original GPU submission timing in automatic Match mode");
   var earlyCareer=Setup.CareerProfile(tested,p.Game,false);
   var earlyMatch=accelerated.Copy();
+  earlyMatch.Commands=CommandPolicy.Standard; // Isolate submission timing from CPU scheduling.
   foreach(bool? choice in new bool?[]{null,false,true}){
    var slot=earlyCareer.Copy();slot.EarlyReadback=choice;
    var directOnce=Setup.StreamProfile(tested,slot,true);
@@ -392,9 +412,58 @@ class TestBench{
    Check(automaticReads.UseEarlyReadback(tested)==(processor=="i9-14900K"||processor=="Core i9-14900KF"),"only the tested desktop CPU family uses automatic scheduling");
   }
   tested.Cpu="Intel Core i9-14900K";
-  var single=accelerated.Copy();single.ParallelCopies=false;
+  const string commandKey="KYTY_GUEST_OFF_CP_CORES";
+  var separate=accelerated.Copy();separate.Commands=CommandPolicy.SeparateCores;
+  var dedicated=separate.Env(tested);
+  Check(!tuned.ContainsKey(commandKey)&&!streamCopies.Env(tested).ContainsKey(commandKey)&&
+   dedicated[commandKey]=="1"&&Setup.StreamProfile(tested,separate,true).Env(tested)[commandKey]=="1"&&
+   !tuned.ContainsKey("KYTY_DIRECT_GPU_READS")&&tuned["KYTY_PERF_STATS"]=="0",
+   "scope CPU scheduling to 4K Match without experimental mapped reads");
+  var classic=accelerated.Copy();classic.Commands=CommandPolicy.Standard;
+  Check(BenchPlan.PreferManual(classic,tested,later,earlier),"preserve the manual CPU preference across benchmark results");
+  var baseline=classic.Env(tested);
+  var quieter=accelerated.Copy();quieter.Commands=CommandPolicy.SingleWait;
+  var quietEnv=quieter.Env(tested);
+  const string traceKey="KYTY_HOP_TRACE_MS";
+  var trace=new SessionInfo();
+  trace.Line("NHL27ENV KYTY_HOP_TRACE_MS=0");
+  Check(trace.ReadbackNote.Contains("Attesa singola"),"show the requested single wait in diagnostics");
+  Check(!baseline.ContainsKey(traceKey)&&!dedicated.ContainsKey(traceKey)&&quietEnv[traceKey]=="0"&&
+   quietEnv.Count==baseline.Count+1&&baseline.All(k=>quietEnv[k.Key]==k.Value)&&
+   !quietEnv.ContainsKey(commandKey),"remove only the hop trace, retain frame diagnostics");
+  Check(accelerated.ActiveCommands(tested)==CommandPolicy.Standard&&
+   Setup.StreamProfile(tested,quieter,true).ActiveCommands(tested)==CommandPolicy.SingleWait,"default and explicit command policies");
+  var invalidPolicy=accelerated.Copy();invalidPolicy.Commands=(CommandPolicy)99;
+  Check(invalidPolicy.ActiveCommands(tested)==CommandPolicy.Standard,"fall back safely on unknown profile settings");
+  Check(!baseline.ContainsKey(commandKey)&&dedicated.Count==baseline.Count+1&&baseline.All(k=>k.Value==dedicated[k.Key]),
+   "restore the previous profile with one switch, including the two image copy workers");
+  var savedCore=new System.Web.Script.Serialization.JavaScriptSerializer();
+  Check(savedCore.Deserialize<Setup>(savedCore.Serialize(classic)).Commands==CommandPolicy.Standard&&
+   !Setup.StreamProfile(tested,classic,true).Env(tested).ContainsKey(commandKey),"preserve the manual CPU choice on reload and direct streaming");
+  foreach(string cpu in new[]{"i9-14900KF","Intel Core i9-14900K","i9-14900HX","i9-14900KS",""}){
+   tested.Cpu=cpu;
+   Check(separate.UseCommandCores(tested)==(cpu=="i9-14900KF"||cpu=="Intel Core i9-14900K"),"CPU allowlist "+cpu);
+  }
+  tested.Cpu="Intel Core i9-14900K";
+  tested.LogicalProcessors=24;
+  Check(!separate.Env(tested).ContainsKey(commandKey),"skip alternate topologies");
+  tested.LogicalProcessors=32;
+  var untuned=accelerated.Copy();untuned.Commands=CommandPolicy.SeparateCores;
+  untuned.EarlyReadback=true;
+  Check(!untuned.Env(tested).ContainsKey(commandKey),"avoid combining other scheduling experiments");
+  untuned.EarlyReadback=null;untuned.Sharp=14;
+  Check(!untuned.Env(tested).ContainsKey(commandKey)&&!automaticReads.Env(tested).ContainsKey(commandKey),
+   "leave edited graphics settings and Career alone");
+  untuned.Sharp=15;untuned.SeparateReadback=false;
+  Check(!untuned.Env(tested).ContainsKey(commandKey),"require the tested queue");
+  var otherModel=GPU("AMD Radeon RX 7900 XTX|1002|24400|744c");
+  otherModel.Cpu=tested.Cpu;otherModel.LogicalProcessors=32;
+  Check(!separate.UseCommandCores(otherModel),"do not infer the XT from the PCI ID");
+  var single=separate.Copy();single.ParallelCopies=false;
   var original=single.Env(tested);
-  Check(!original.ContainsKey("KYTY_COPY_THREADS")&&original.All(k=>k.Value==tuned[k.Key])&&tuned.Count==original.Count+1,"switch off changes only image copies");
+  quieter.SetHeight(1080,tested);
+  Check(!quieter.Env(tested).ContainsKey(traceKey),"do not suppress tracing outside the target profile");
+  Check(!original.ContainsKey("KYTY_COPY_THREADS")&&original.All(k=>k.Value==baseline[k.Key])&&baseline.Count==original.Count+1,"single thread also returns to standard CPU placement");
   var copiesJson=new System.Web.Script.Serialization.JavaScriptSerializer();
   Check(copiesJson.Deserialize<Setup>(copiesJson.Serialize(single)).ParallelCopies==false,"manual off survives a restart");
   var explicitMode=Setup.CareerProfile(tested,p.Game,false);
@@ -646,8 +715,34 @@ class TestBench{
    Check(File.ReadAllText(keep)=="untouched","unrelated configuration preserved");
   }
  }
+ sealed class ShortInput : MemoryStream {
+  readonly int failAt;
+  public ShortInput(byte[] data,int failAt=-1):base(data,false){this.failAt=failAt;}
+  public override int Read(byte[] buffer,int offset,int count){
+   if(failAt>=0&&Position>=failAt)throw new IOException("read failed");
+   return base.Read(buffer,offset,Math.Min(3017,count));
+  }
+ }
+ static void DigestTests(){
+  var random=new Random(31);
+  foreach(int size in new[]{0,1,4095,4096,4097,65535,65536,65537,131072,131093}){
+   var bytes=new byte[size+3];random.NextBytes(bytes);
+   using(var expected=System.Security.Cryptography.SHA256.Create())
+   using(var input=new ShortInput(bytes)){
+    input.Position=3;
+    Check(Core.FileDigest(input).SequenceEqual(expected.ComputeHash(bytes,3,size))&&input.Position==bytes.Length,
+     "whole stream from current offset with short reads, "+size);
+   }
+  }
+  using(var input=new ShortInput(new byte[131072],65536)){
+   bool failed=false;
+   try{Core.FileDigest(input);}catch(IOException){failed=true;}
+   Check(failed&&input.CanRead,"propagate read failure and keep caller's handle open");
+  }
+ }
  public static int Main(string[] args){
   try{
+   DigestTests();
    string storage=Path.Combine(Environment.CurrentDirectory,"bench-"+Guid.NewGuid().ToString("N"));
    var c=GPU("AMD Radeon RX 7900 XT|1002|20420|744c");
    var p=Setup.Preset(c,3);p.Game=Core.DefaultGame();p.Auto=false;
@@ -1067,14 +1162,17 @@ class TestBench{
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.9").Version=="1.0.0-rc.10","RC 10 follows RC 9");
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.10")==null,"same or older RC ignored");
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
-    Check(ReleaseFeed.Current=="1.3.0"&&ReleaseFeed.Display=="1.3","display minor release");
+    Check(ReleaseFeed.Current=="1.3.1-rc.1"&&ReleaseFeed.Display==ReleaseFeed.Current,"local performance build");
+    Check(ReleaseFeed.Select("["+feedRow("1.3.1")+"]",ReleaseFeed.Current).Version=="1.3.1","stable patch replaces the local candidate");
+    Check(ReleaseFeed.Select("["+feedRow(ReleaseFeed.Current)+"]","1.3.0")==null,"stable users skip preview builds");
     var stableFeed="["+feedRow("1.3.0")+","+feedRow("1.2.0")+","+feedRow("1.2.2")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";
     // Keep upgrade paths independent of feed ordering and missing intermediate tags.
     var previewClients=Enumerable.Range(1,10).Select(sequence=>"1.0.0-rc."+sequence);
     var maintenanceClients=Enumerable.Range(0,10).Select(sequence=>"1.1."+sequence);
     foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0","1.2.1","1.2.2"}))
-     Check(ReleaseFeed.Select(stableFeed,old).Version==ReleaseFeed.Current,"direct update from "+old);
-    Check(ReleaseFeed.Select(stableFeed,ReleaseFeed.Current)==null,"no update loop");
+     Check(ReleaseFeed.Select(stableFeed,old).Version=="1.3.0","direct update from "+old);
+    Check(ReleaseFeed.Select(stableFeed,"1.3.0")==null,"no stable update loop");
+    Check(ReleaseFeed.Select(stableFeed,ReleaseFeed.Current)==null,"no rollback while testing the preview");
     Check(ReleaseFeed.Select("["+feedRow("1.2.0")+"]",ReleaseFeed.Current)==null,"no rollback while testing locally");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+"]",previewClients.Last()).Version=="1.1.0","first stable upgrade from preview");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+","+feedRow("1.2.0-rc.1")+"]","1.1.0")==null,"stay stable after upgrade");

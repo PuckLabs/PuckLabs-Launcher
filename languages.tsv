@@ -1126,3 +1126,14 @@ Letture GPU   ·   Invio anticipato attivo	GPU reads   ·   Early submission act
 Letture GPU   ·   Invio anticipato non confermato	GPU reads   ·   Early submission unconfirmed	GPU-Lesen   ·   Früheres Senden nicht bestätigt
 Primo uso più lento dopo l’inizio della partita	Slowest first use after gameplay began	Längste erste Nutzung nach Spielbeginn
 Conserva la cache e confronta la stessa scena al prossimo avvio.	Keep the cache and compare the same scene on the next launch.	Cache behalten und dieselbe Szene beim nächsten Start vergleichen.
+Comandi   ·   Core separati	Commands   ·   Separate cores	Befehle   ·   Getrennte Kerne
+Comandi   ·   Standard	Commands   ·   Standard	Befehle   ·   Standard
+Comandi   ·   Attesa singola	Commands   ·   Single wait	Befehle   ·   Einfaches Warten
+Core separati	Separate cores	Getrennte Kerne
+Attesa singola	Single wait	Einfaches Warten
+comandi grafici	graphics commands	Grafikbefehle
+L’attesa singola disattiva la traccia dei comandi lenti. «Core separati» riserva due core in più alla grafica nel processo di gioco.	Single wait disables the slow command trace. Separate cores keeps two additional cores free for graphics within the game process.	Einfaches Warten deaktiviert das Protokoll langsamer Befehle. Getrennte Kerne hält zwei zusätzliche Kerne im Spielprozess für die Grafik frei.
+Comandi   ·   Attesa singola richiesta	Commands   ·   Single wait requested	Befehle   ·   Einfaches Warten angefordert
+Core CPU   ·   Comandi grafici separati	CPU cores   ·   Graphics commands separated	CPU-Kerne   ·   Grafikbefehle getrennt
+Core CPU   ·   Separazione non confermata	CPU cores   ·   Separation unconfirmed	CPU-Kerne   ·   Trennung nicht bestätigt
+Standard	Standard	Standard

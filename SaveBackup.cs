@@ -90,10 +90,9 @@ namespace Rink {
     }else{
      if(tree==null){budget.Use(((FileInfo)entry).Length);continue;}
      using(var handle=Open(entry.FullName,false))
-     using(var input=new FileStream(handle,FileAccess.Read))
-     using(var sha=SHA256.Create()){
+     using(var input=new FileStream(handle,FileAccess.Read)){
       if(budget!=null)budget.Use(input.Length);
-      tree.Add(name,Hex(sha.ComputeHash(input)));tree.Files++;
+      tree.Add(name,Hex(Core.FileDigest(input)));tree.Files++;
      }
     }
    }

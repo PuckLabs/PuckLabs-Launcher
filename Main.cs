@@ -680,6 +680,7 @@ partial class Launcher {
    var lines=new List<string>();
    foreach(string gpu in new[]{"AMD Radeon RX 7900 XT|1002|20420","AMD Radeon RX 9070 XT|1002|16384","NVIDIA GeForce RTX 5080|10de|16384","Intel Arc B580|8086|12288"}){
     c=Card.Parse("SYS|i9|32508|1920|1080|240|1\nGPU|"+gpu+"|2450");p.Game=Core.DefaultGame();c.AF=2;
+    if(Setup.MatchReadback(c)){c.Cpu="Intel Core i9-14900K";c.LogicalProcessors=32;}
     for(int z=0;z<5;z++){
      Preset(z);p.Check(c);
      foreach(var code in new[]{"IT","EN","DE"}){
@@ -739,9 +740,21 @@ partial class Launcher {
         Ice4K();
         if(!B("CLate").IsEnabled)throw new Exception("Standard late flip selection "+code);
         if((B("CReads").Visibility==Visibility.Visible)!=p.CanScheduleReads(c))throw new Exception("GPU reads visibility "+code);
+        if(p.CanTuneCommands(c)){
+         if(B("CCommand").Visibility!=Visibility.Visible||T("CSpeedLabel").Visibility!=Visibility.Collapsed)
+          throw new Exception("CPU option overlap "+code);
+         if(p.UseCommandCores(c))throw new Exception("Opt-in CPU mode "+code);
+         p.Commands=CommandPolicy.SeparateCores;Draw();
+         if(!p.UseCommandCores(c)||B("CCommand").Content.ToString().Contains("Standard"))throw new Exception("Separate CPU mode "+code);
+         p.Commands=CommandPolicy.Standard;Draw();
+         if(!B("CCommand").Content.ToString().Contains("Standard")||p.UseCommandCores(c))throw new Exception("Standard CPU mode "+code);
+         p.Commands=CommandPolicy.SingleWait;Draw();
+         if(B("CCommand").Content.ToString().Contains("Standard")||!p.Env(c).ContainsKey("KYTY_HOP_TRACE_MS"))throw new Exception("Single wait mode "+code);
+         p.Commands=CommandPolicy.Standard;Draw();
+        }
         if(p.CanScheduleReads(c)){
          Get<Slider>("CSharp").Value=14;
-         if(B("CReads").Visibility==Visibility.Visible)throw new Exception("Stale match timing "+code);
+         if(B("CReads").Visibility==Visibility.Visible||B("CCommand").Visibility==Visibility.Visible||T("CSpeedLabel").Visibility!=Visibility.Visible)throw new Exception("Stale match timing "+code);
          Get<Slider>("CSharp").Value=15;
          if(B("CReads").Visibility!=Visibility.Visible)throw new Exception("Missing match timing "+code);
          if(!B("CReads").Content.ToString().Contains("Auto"))throw new Exception("Automatic GPU reads "+code);

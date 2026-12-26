@@ -16,15 +16,16 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.3.0")]
+[assembly: AssemblyInformationalVersion("1.3.1-rc.1")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
  public string Name="GPU non rilevata", Id="", Vendor="", Arch="Compatibile", Cpu="CPU non rilevata";
+ public int LogicalProcessors=Environment.ProcessorCount;
  public int VRAM,RAM,W=1920,H=1080,Hz,AF=-1;
  public bool AVX,Known;
  public bool Radeon { get {return Vendor=="1002";} }
@@ -119,6 +120,7 @@ public class RemoteInfo {
   return report;
  }
 }
+public enum CommandPolicy { Standard, SeparateCores, SingleWait }
 public class Setup {
  public int Height=1080,Fps=60,Sharp=0,Gen=0,Quality=0;
  public bool Full=true, Auto=true, Exact=false, TemporaryUhd=false, Fifo=false;
@@ -128,6 +130,21 @@ public class Setup {
  // null follows the hardware profile. Preserve a manual off setting across launches.
  public bool? ParallelCopies;
  public bool? EarlyReadback;
+ // Keep the command experiments mutually exclusive and process-local.
+ public CommandPolicy Commands;
+ public bool CanTuneCommands(Card card){
+  return !Duy&&MatchesPlayNow()&&SeparateReadback&&MatchReadback(card)&&TestedCpu(card)&&
+   card.LogicalProcessors==32&&CopyWorkers(card)==2&&!UseEarlyReadback(card);
+ }
+ public CommandPolicy ActiveCommands(Card card){
+  if(!CanTuneCommands(card))return CommandPolicy.Standard;
+  switch(Commands){
+   case CommandPolicy.SeparateCores:
+   case CommandPolicy.SingleWait:return Commands;
+   default:return CommandPolicy.Standard;
+  }
+ }
+ public bool UseCommandCores(Card card){return ActiveCommands(card)==CommandPolicy.SeparateCores;}
  static bool TestedCpu(Card card){
   return Regex.IsMatch(card.Cpu??"",@"\bi9[- ]14900KF?\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
  }
@@ -321,6 +338,11 @@ public class Setup {
    e["KYTY_READBACK_QUEUE"]="1";
    e["KYTY_EARLY_SUBMIT_WRITERS"]="1";
   }
+  var policy=ActiveCommands(c);
+  if(policy==CommandPolicy.SeparateCores)e["KYTY_GUEST_OFF_CP_CORES"]="1";
+  // With tracing off rc16 still acquires the completion semaphore once.
+  // Frame timings, queue waits and crash events use independent counters.
+  if(policy==CommandPolicy.SingleWait)e["KYTY_HOP_TRACE_MS"]="0";
   int workers=CopyWorkers(c);
   if(workers>0)e["KYTY_COPY_THREADS"]=workers.ToString(CultureInfo.InvariantCulture);
   if(!Duy&&DeferLateFlip)e["KYTY_LATE_FLIP_NOW"]="0";
@@ -440,7 +462,24 @@ public static class Core {
  static readonly string EngineFaceoff=Location("Faceoff",Path.Combine(Here,@"Motori\Faceoff"));
  static readonly string EngineDuy=Location("Duy",Path.Combine(Here,@"Motori\duy290"));
  public static string Resource(string name){using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var reader=new StreamReader(input))return reader.ReadToEnd();}
- public static string Hash(string path){using(var f=File.OpenRead(path))using(var algo=SHA256.Create())return BitConverter.ToString(algo.ComputeHash(f)).Replace("-","").ToLowerInvariant();}
+ // The desktop Framework stream overload reads in 4 KiB chunks. Use a
+ // larger block for files, keeping the same provider and reading to EOF
+ // on the caller's open handle. Small files keep the smaller allocation.
+ internal static byte[] FileDigest(Stream input){
+  const int block=64*1024;
+  using(var hash=SHA256.Create()){
+   if(input.CanSeek&&input.Length-input.Position<block)return hash.ComputeHash(input);
+   byte[] buffer=new byte[block];
+   int count;
+   while((count=input.Read(buffer,0,buffer.Length))>0)
+    hash.TransformBlock(buffer,0,count,null,0);
+   hash.TransformFinalBlock(buffer,0,0);
+   return hash.Hash;
+  }
+ }
+ public static string Hash(string path){
+  using(var f=File.OpenRead(path))return BitConverter.ToString(FileDigest(f)).Replace("-","").ToLowerInvariant();
+ }
  public static IEnumerable<string> GameLocations(){
   return new[]{Standard,Path.Combine(Here,"app0"),Path.Combine(Output,"Arena 1.6","Gioco"),Path.Combine(Output,"Arena 1.5","Gioco"),Path.Combine(Output,"Gioco"),Trial,Location("Donor","")};
  }
