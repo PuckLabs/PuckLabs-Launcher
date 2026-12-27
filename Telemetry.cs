@@ -8,6 +8,16 @@ namespace Rink {
 internal sealed class ActionGaps {
  readonly List<KeyValuePair<double,double>> events=new List<KeyValuePair<double,double>>();
  int reported,observed;
+ // FRAMETIME and WHYSUM use independent five-second windows. A cut
+ // inside the former can land just outside the latter. Keep the action
+ // FPS and use only time-stamped action gaps for such a pair.
+ bool changed;
+ public bool MixedTiming {get;private set;}
+ public bool HasActionTiming {get{return !MixedTiming||Count>0;}}
+ public void Flip(string line){
+  if(line.StartsWith("NHL27FLIPRATE: handle=1 rate=",StringComparison.Ordinal)&&line.Contains(" -> "))changed=true;
+ }
+ public void FrameBoundary(){MixedTiming=changed;changed=false;}
  double previous=-1;
  public double Peak {get;private set;}
  public int Count {get;private set;}
@@ -608,14 +618,23 @@ public class SessionInfo {
  static readonly Regex Cache=new Regex(@"^Pipeline store: (\d+) stored; built (\d+) in .*?; (\d+) were built already, \d+ without their programs, (\d+) failed");
  static double Number(Group g){double v;return double.TryParse(g.Value,NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&!double.IsInfinity(v)?v:0;}
  void Pair(){
-  // WHYSUM and FRAMETIME describe the same five seconds but may arrive in either order.
+  // The frame report may arrive on either side of the timing summary.
   if(windowTime<0||frameTime<0||Math.Abs(windowTime-frameTime)>1)return;
-  if(action){
-   Paired++;frameMax=Math.Max(frameMax,gaps.Peak);ActionPeak=Math.Max(ActionPeak,frameMax);
-   ActionOver50=gaps.Record(late);
+  if(action&&gaps.HasActionTiming){
+   double actionMax=gaps.MixedTiming?gaps.Peak:Math.Max(frameMax,gaps.Peak);
+   int actionLate=gaps.MixedTiming?0:late;
+   Paired++;ActionPeak=Math.Max(ActionPeak,actionMax);
+   ActionOver50=gaps.Record(actionLate);
+   if(pending!=null){pending.Peak=actionMax;pending.Over50=Math.Max(actionLate,gaps.Count);}
   }
-  if(pending!=null){pending.Peak=frameMax;pending.Over50=Math.Max(late,gaps.Count);pending=null;}
-  if(transition){TransitionPairs++;TransitionPeak=Math.Max(TransitionPeak,frameMax);TransitionOver50+=late;}
+  pending=null;
+  // A rate change can cross the boundary between the two reports.
+  // Keep both frame peaks, but count recovery evidence only in the mixed summary.
+  if(transition)TransitionPairs++;
+  if(transition||action&&gaps.MixedTiming){
+   TransitionPeak=Math.Max(TransitionPeak,frameMax);
+   TransitionOver50+=late;
+  }
   windowTime=frameTime=-100;
  }
  static readonly Regex ExitRx=new Regex(@"^Launcher exit=0[xX]([0-9A-Fa-f]{8})\s*$");
@@ -688,7 +707,7 @@ public class SessionInfo {
   else if((m=RCASRx.Match(line)).Success)RCAS=Number(m.Groups[1]);
   else if(line.StartsWith("NHL27FSR version=1 status=fallback"))RCAS=-1;
   else if(line.StartsWith("NHL27FLIPRATE",StringComparison.Ordinal)){
-   cuts.Flip(line,this);
+   cuts.Flip(line,this);gaps.Flip(line);
    if(!line.StartsWith("NHL27FLIPRATE:")||!line.Contains("rate=0 -> 1"))return;
    seenMenu=true;ScenesUnlocked|=line.Contains("(flips at rate 0)");
    if(line=="NHL27FLIPRATE: handle=1 rate=0 -> 1"||line.StartsWith("NHL27FLIPRATE: handle=1 rate=0 -> 1 ",StringComparison.Ordinal))menuBeforePlay=true;
@@ -733,7 +752,7 @@ public class SessionInfo {
   }else if((m=Tick.Match(line)).Success){
    LastFps=Number(m.Groups[2]);ShortWindow(Number(m.Groups[1]),LastFps);Total+=LastFps;Samples++;Recent.Enqueue(LastFps);if(Recent.Count>60)Recent.Dequeue();
   }else if((m=PeakRx.Match(line)).Success){
-   frameTime=Number(m.Groups[1]);frameMax=Number(m.Groups[2]);late=(int)Number(m.Groups[3]);
+   gaps.FrameBoundary();frameTime=Number(m.Groups[1]);frameMax=Number(m.Groups[2]);late=(int)Number(m.Groups[3]);
    Peak=Math.Max(Peak,frameMax);Over50+=late;Pair();
   }else if((m=Memory.Match(line)).Success){
    double budget=Number(m.Groups[2]);if(budget<=0)return;

@@ -69,12 +69,12 @@ public sealed class BenchRun {
  static double N(Match m,int index){double x;return Double.TryParse(m.Groups[index].Value,NumberStyles.Float,CultureInfo.InvariantCulture,out x)&&!Double.IsInfinity(x)?x:-1;}
  void Pair(){
   if(stamp<0||frame<0||Math.Abs(stamp-frame)>1)return;
-  if(pairedPlay){
-   data.Paired++;data.Peak=Math.Max(data.Peak,Math.Max(peak,gaps.Peak));
-   data.Over50=gaps.Record(slow50);
-   if(slow34>0)reportedLong++;if(gaps.Count>0)observedLong++;
+  if(pairedPlay&&gaps.HasActionTiming){
+   data.Paired++;data.Peak=Math.Max(data.Peak,gaps.MixedTiming?gaps.Peak:Math.Max(peak,gaps.Peak));
+   data.Over50=gaps.Record(gaps.MixedTiming?0:slow50);
+   if(!gaps.MixedTiming&&slow34>0)reportedLong++;if(gaps.Count>0)observedLong++;
    data.WithLongFrame=Math.Max(reportedLong,observedLong);
-   if(slow34>=4)data.Uneven++;
+   if(!gaps.MixedTiming&&slow34>=4)data.Uneven++;
   }
   stamp=frame=-100;
  }
@@ -95,8 +95,9 @@ public sealed class BenchRun {
   }
   Match m;
   if(line.StartsWith("NHL27LOAD ",StringComparison.Ordinal))return Shared(line);
-  if(line.StartsWith("NHL27FLIPRATE:",StringComparison.Ordinal)&&line.Contains("rate=0 -> 1")){
-   menu=true;inPlay=false;busyAt=-1;
+  if(line.StartsWith("NHL27FLIPRATE:",StringComparison.Ordinal)){
+   gaps.Flip(line);
+   if(line.Contains("rate=0 -> 1")){menu=true;inPlay=false;busyAt=-1;}
   }
   else if(line.StartsWith("NHL27VIDEO:",StringComparison.Ordinal)&&(m=Route.Match(line)).Success){
    if(seen!=""&&seen!=m.Groups[1].Value+"x"+m.Groups[2].Value){change=true;format=false;}
@@ -109,7 +110,7 @@ public sealed class BenchRun {
   }else if(line.StartsWith("NHL27HITCHWHY ",StringComparison.Ordinal)&&(m=Hitch.Match(line)).Success){
    gaps.Add(N(m,1),N(m,2));
   }else if(line.StartsWith("NHL27FRAMETIME ",StringComparison.Ordinal)&&(m=Times.Match(line)).Success){
-   frame=N(m,1);peak=N(m,2);slow34=(int)N(m,3);slow50=(int)N(m,4);
+   gaps.FrameBoundary();frame=N(m,1);peak=N(m,2);slow34=(int)N(m,3);slow50=(int)N(m,4);
    if(peak>=0&&slow34>=0&&slow50>=0&&slow50<=slow34&&slow34<2000)Pair();
    else frame=-100;
   }else if(line.StartsWith("NHL27WHYSUM ",StringComparison.Ordinal)&&(m=Window.Match(line)).Success){

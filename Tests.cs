@@ -37,6 +37,45 @@ class TestBench{
  static Card GPU(string gpu,string size="3840|2160|120",int ram=32508){
   return Card.Parse("SYS|i9|"+ram+"|"+size+"|1\nGPU|"+gpu);
  }
+ static void TimingBoundaryTests(){
+  foreach(bool frameFirst in new[]{false,true}){
+   var info=new SessionInfo();
+   var run=new BenchRun(new Setup{Height=2160},0);
+   Action<string> line=s=>{info.Line(s);run.Line(s);};
+   line(screen(3840,2160));
+   line("NHL27FLIPRATE: handle=1 rate=0 -> 1");
+   line("NHL27WHYSUM t=5 win=5.00 frames=150 slow=0 rate=1 mixed=1 dt=5000");
+   line("NHL27FLIPRATE: handle=1 rate=1 -> 0");
+   for(int t=10;t<=20;t+=5){
+    line("NHL27WHYSUM t="+t+" win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+    line("NHL27FRAMETIME t="+t+" frames=300 avg_fps=60.0 max=16.8ms over20=0 over34=0 over50=0");
+   }
+   const string play="NHL27WHYSUM t=25 win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000";
+   if(!frameFirst)line(play);
+   line("NHL27FLIPRATE: handle=1 rate=0 -> 1 at 20.0 s flips=1234 (flips at rate 1)");
+   line("NHL27HITCHWHY t=25.17 dt=50.1ms rate=1 chg=113");
+   line("NHL27FRAMETIME t=25 frames=273 avg_fps=54.2 max=50.1ms over20=28 over34=1 over50=1");
+   if(frameFirst)line(play);
+   Check(run.Sample.Windows==1&&run.Sample.Fps==60&&run.Sample.Paired==0&&run.Sample.Over50==0&&
+    run.Sample.WithLongFrame==0&&run.Sample.Peak==0,"a replay starts inside the pacing report only");
+   Check(info.Turns==4&&info.Paired==2&&info.ActionOver50==0&&info.ActionPeak==16.8&&
+    info.RecentAction.Last().Over50==-1&&info.TransitionOver50==1&&info.Peak==50.1,
+    "preserve raw and mixed frame data without a replay peak on the ice");
+   line("NHL27FLIPRATE: handle=1 rate=1 -> 0");
+   line("NHL27WHYSUM t=30 win=5.00 frames=192 slow=1 rate=0 mixed=1 dt=5000");
+   line("NHL27FRAMETIME t=30 frames=192 avg_fps=38.4 max=33.5ms over20=120 over34=0 over50=0");
+   Check(info.TransitionPairs==1&&info.TransitionOver50==1&&info.TransitionPeak==50.1,
+    "a boundary frame preserves its peak without counting an extra recovery window");
+   line("NHL27HITCHWHY t=32.50 dt=71.2ms rate=0");
+   line("NHL27WHYSUM t=35 win=5.00 frames=296 slow=1 rate=0 mixed=0 dt=5000");
+   line("NHL27FLIPRATE: handle=1 rate=0 -> 1");
+   line("NHL27HITCHWHY t=35.36 dt=200.4ms rate=1 chg=230");
+   line("NHL27FRAMETIME t=35 frames=283 avg_fps=56.6 max=200.4ms over20=18 over34=5 over50=2");
+   Check(run.Sample.Peak==71.2&&run.Sample.Over50==1&&run.Sample.WithLongFrame==1&&
+    run.Sample.Uneven==0&&info.ActionPeak==71.2&&info.ActionOver50==1&&info.RecentAction.Last().Over50==1,
+    "retain stamped action stalls when the frame report extends into a scene");
+  }
+ }
  static void WideTests(){
   int wide=DesktopMode.PreferWidth(0,7680,2160,240,32,240);
   Check(wide==7680,"32:9 desktop at unchanged refresh");
@@ -786,7 +825,7 @@ class TestBench{
    fastBusy.Line(load(185));fastBusy.Line(load(190));
    Check(fastBusy.Sample.Strong&&!plan.Finish(fastBusy.Sample,0),"do not raise quality on a contested run either");
    Check(plan.Matches(p)&&p.Fifo&&p.Upscale=="FSR 2"&&plan.State.Level==0&&!p.Auto&&p.Gen==0&&p.Fps==60&&p.Height==2160,"AMD start");
-   WideTests();
+   WideTests();TimingBoundaryTests();
    var ultra=GPU("AMD Radeon RX 7900 XT|1002|20420|744c","5120|1440|240");
    Func<bool,BenchPlan> warmStart=offered=>new BenchPlan(ultra,p,2,true,storage,offered);
    var prev=warmStart(false);prev.Set(true,true);
@@ -1194,17 +1233,17 @@ class TestBench{
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.9").Version=="1.0.0-rc.10","RC 10 follows RC 9");
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.10")==null,"same or older RC ignored");
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
-    Check(ReleaseFeed.Current=="1.3.1-rc.2"&&ReleaseFeed.Display==ReleaseFeed.Current,"local performance build");
-    Check(ReleaseFeed.Select("["+feedRow("1.3.1")+"]",ReleaseFeed.Current).Version=="1.3.1","stable patch replaces the local candidate");
-    Check(ReleaseFeed.Select("["+feedRow(ReleaseFeed.Current)+"]","1.3.0")==null,"stable users skip preview builds");
-    var stableFeed="["+feedRow("1.3.0")+","+feedRow("1.2.0")+","+feedRow("1.2.2")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";
+    Check(ReleaseFeed.Current=="1.3.1"&&ReleaseFeed.Display==ReleaseFeed.Current,"stable patch release");
+    Check(ReleaseFeed.Select("["+feedRow(ReleaseFeed.Current)+"]","1.3.1-rc.2").Version==ReleaseFeed.Current,"stable patch supersedes preview");
+    Check(ReleaseFeed.Select("["+feedRow("1.3.1-rc.2")+"]","1.3.0")==null,"stable users skip preview builds");
+    var stableFeed="["+feedRow("1.3.0")+","+feedRow("1.2.0")+","+feedRow(ReleaseFeed.Current)+","+feedRow("1.2.2")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";
     // Keep upgrade paths independent of feed ordering and missing intermediate tags.
     var previewClients=Enumerable.Range(1,10).Select(sequence=>"1.0.0-rc."+sequence);
     var maintenanceClients=Enumerable.Range(0,10).Select(sequence=>"1.1."+sequence);
-    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0","1.2.1","1.2.2"}))
-     Check(ReleaseFeed.Select(stableFeed,old).Version=="1.3.0","direct update from "+old);
-    Check(ReleaseFeed.Select(stableFeed,"1.3.0")==null,"no stable update loop");
-    Check(ReleaseFeed.Select(stableFeed,ReleaseFeed.Current)==null,"no rollback while testing the preview");
+    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0","1.2.1","1.2.2","1.3.0","1.3.1-rc.1","1.3.1-rc.2"}))
+     Check(ReleaseFeed.Select(stableFeed,old).Version==ReleaseFeed.Current,"direct update from "+old);
+    Check(ReleaseFeed.Select(stableFeed,ReleaseFeed.Current)==null,"no stable update loop");
+    Check(ReleaseFeed.Select("["+feedRow("1.3.0")+"]",ReleaseFeed.Current)==null,"never roll back to the previous release");
     Check(ReleaseFeed.Select("["+feedRow("1.2.0")+"]",ReleaseFeed.Current)==null,"no rollback while testing locally");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+"]",previewClients.Last()).Version=="1.1.0","first stable upgrade from preview");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+","+feedRow("1.2.0-rc.1")+"]","1.1.0")==null,"stay stable after upgrade");

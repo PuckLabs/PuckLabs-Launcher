@@ -20,7 +20,7 @@ using Microsoft.Win32;
 [assembly: AssemblyFileVersion("1.3.1.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.3.1-rc.2")]
+[assembly: AssemblyInformationalVersion("1.3.1")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {

@@ -91,6 +91,8 @@ class Audit {
     if(report.Complete)Console.WriteLine("Unverified bytes {0} | Zero {1} | Nonzero {2}",report.Pending,report.UnconfirmedZero,report.Pending-report.UnconfirmedZero);
     else Console.WriteLine("The scan is incomplete. The number of unverified bytes is unknown.");
     Console.WriteLine("Ranges {0}/{1} | Bytes examined {2} | Verified {3} | Verified at the boundary {4}",report.Scanned,report.Total,report.Examined,report.Recovered,report.BoundaryBytes);
+    if(report.Complete)Console.WriteLine("Checksum mismatches {0} | Affected bytes in mapped ranges {1} | Ranges without a checksum {2} | Unmapped bytes {3}",
+     report.Mismatches,report.MismatchBytes,report.Unknown,report.UnmappedBytes);
     foreach(var item in report.Details.OrderByDescending(x=>x.Pending)){
      Console.WriteLine("{0}\t{1}\t{2}/{3}\t{4}",item.Path,item.Available?item.Pending.ToString():"?",item.Matches,item.Checked,item.Zeros);
     }
