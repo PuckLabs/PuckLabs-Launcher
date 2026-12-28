@@ -1,6 +1,6 @@
 # Technical notes and dependencies
 
-PuckLabs is an independent launcher. Version 1.3.1 applies to the launcher only. PuckLabs checks local installations of `PPSA34063`, version `01.003.001`. Other versions require their own indexes and validation.
+PuckLabs is an independent launcher. Version 1.3.2 applies to the launcher only. PuckLabs checks local installations of `PPSA34063`, version `01.003.001`. Other versions require their own indexes and validation.
 
 ## Publishing an update
 
@@ -21,7 +21,7 @@ The updater compares the ZIP size and SHA-256 digest with the values from the Gi
 - [pkg-to-anyps5 v0.2.5](https://github.com/awake-devel/pkg-to-anyps5/releases/tag/v0.2.5) is an external tool for unencrypted FIH packages. PuckLabs downloads the Windows x64 build from the original project. `PkgTool.cs` verifies the tool, its license and its guide. PKG selection and validation take place locally. The reader skips unnecessary encrypted entries and rejects protected content it cannot read.
 - [Kyty](https://github.com/InoriRus/Kyty) by InoriRus is the original project from which KytyPS5 derives.
 - [KytyPS5](https://github.com/KytyPS5/KytyPS5) is the upstream project for the engines that PuckLabs runs as separate processes.
-- [Faceoff v0.70.1](https://github.com/MatusRiedl/nhl27-pc-faceoff/releases/tag/v0.70.1) is the engine package for the standard profiles.
+- [Faceoff v0.70.2](https://github.com/MatusRiedl/nhl27-pc-faceoff/releases/tag/v0.70.2) is the engine package for the standard profiles.
 - [duy64, build 290](https://github.com/duy64/KytyPS5-nhl/releases/tag/KytyPS5-2026-12-13-main-290) is the alternative package used by the FSR 4 profile. FSR 4 availability depends on the GPU, driver version and engine support.
 - [AMD ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX) is optional and lets PuckLabs read AMD settings. To build with the ADLX headers, pass the local SDK path to `-AdlxRoot`. The standard build uses DXGI to identify the GPU.
 - External components may require the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/it-it/cpp/windows/latest-supported-vc-redist).

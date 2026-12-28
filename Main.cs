@@ -568,13 +568,14 @@ partial class Launcher {
     if(direct){Post(()=>w.Close());return;}
     w.WindowState=WindowState.Normal;
     bool? sceneWaits=null;
-    if(run!=null&&run.Sample.Enough&&!run.Sample.SharedLoad&&card.Radeon&&cfg.Height==2160&&cfg.Upscale=="FSR 2"&&plan.State.Level==0){
+    if(run!=null&&run.Sample.CanTune&&card.Radeon&&cfg.Height==2160&&cfg.Upscale=="FSR 2"&&plan.State.Level==0){
      // Read the closed file off the UI thread, never while rendering.
      sceneWaits=await Task.Run(()=>Core.SceneWaits(outcome.FileName));
     }
     BenchDone(run,code,sceneWaits);Draw();if(run!=null)Go(7);
     if(outcome.BackupWarning)Tell("Copia automatica non disponibile. Controlla i salvataggi in Sessioni.",true);
     else if(stopped)Tell("Gioco chiuso da PuckLabs.");
+    else if(run!=null&&run.Sample.Rebuilding)Tell("Ricompilazione shader   ·   Profilo invariato");
     else if(run!=null&&run.Sample.SharedLoad)Tell("Carico CPU elevato   ·   Profilo invariato");
     else Tell(run==null?"Sessione terminata":run.Sample.Enough?"Benchmark completato   ·   "+run.Sample.Fps.ToString("0.00")+" FPS interni":"Benchmark incompleto   ·   Profilo invariato");
    }

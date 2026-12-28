@@ -108,7 +108,7 @@ partial class Launcher {
   B("CReads").Visibility=p.CanScheduleReads(c)?Visibility.Visible:Visibility.Collapsed;
   B("CReads").Content=(!p.EarlyReadback.HasValue?"Letture GPU   ·   Auto":
    p.EarlyReadback.Value?"Letture GPU   ·   Anticipo":"Letture GPU   ·   Standard")+"    ▾";
-  T("CTip").Text=p.UseEarlyReadback(c)?"Invio anticipato attivo. Per confrontare i cambi di scena, scegli Letture GPU standard.":p.SeparateReadback?"Coda GPU separata. Per disattivarla, scegli Scala del gioco in Grafica.":p.ReplayUhd()?"In 4K Replay i fotogrammi in ritardo compaiono appena pronti.":p.Duy?"duy64 usa i tempi di preparazione predefiniti.":p.DeferLateFlip?"«Attendi il ciclo» è sperimentale. Se il gioco rallenta, scegli «Appena pronti».":p.PrebuildSeconds<60?"Se il gioco scatta all’ingresso sul ghiaccio, prova 60 secondi.":"La preparazione termina appena la cache è pronta, entro 60 secondi.";
+  T("CTip").Text=p.UseEarlyReadback(c)?"Invio anticipato attivo. Per confrontare i cambi di scena, scegli Letture GPU standard.":p.SeparateReadback?"Coda GPU separata. Per disattivarla, scegli Scala del gioco in Grafica.":p.ReplayUhd()?"In 4K Replay i fotogrammi in ritardo compaiono appena pronti.":p.Duy?"duy64 usa i tempi di preparazione predefiniti.":p.DeferLateFlip?"«Attendi il ciclo» è sperimentale. Se il gioco rallenta, scegli «Appena pronti».":p.PrebuildSeconds<Setup.DefaultPrebuild?"Per preparare più pipeline all’avvio, scegli 120 secondi.":"Il gioco parte appena termina la preparazione delle pipeline note.";
  }
  void BindCustom(){
   On("CResolution",()=>Pick(1,"CResolution"));On("CUpscale",()=>Pick(2,"CUpscale"));
@@ -124,8 +124,8 @@ partial class Launcher {
   On("CReads",()=>Pop(B("CReads"),new[]{"Automatico","Letture GPU standard","Invio anticipato"},i=>{
    p.EarlyReadback=i==0?(bool?)null:i==2;Alter();
   },!p.EarlyReadback.HasValue?0:p.EarlyReadback.Value?2:1));
-  On("CDefault",()=>{p.EarlyReadback=null;p.ParallelCopies=null;p.Commands=CommandPolicy.Standard;p.SetQuality(0);p.Sharp=0;p.UnlockScenes=false;p.DeferLateFlip=false;p.PrebuildSeconds=60;Alter();});
-  On("CPre",()=>Pop(B("CPre"),new[]{"15 secondi","30 secondi","60 secondi   ·   Standard"},i=>{p.PrebuildSeconds=new[]{15,30,60}[i];Alter();},Array.IndexOf(new[]{15,30,60},p.PrebuildSeconds)));
+  On("CDefault",()=>{p.EarlyReadback=null;p.ParallelCopies=null;p.Commands=CommandPolicy.Standard;p.SetQuality(0);p.Sharp=0;p.UnlockScenes=false;p.DeferLateFlip=false;p.PrebuildSeconds=p.Duy?60:Setup.DefaultPrebuild;Alter();});
+  On("CPre",()=>Pop(B("CPre"),new[]{"15 secondi","30 secondi","60 secondi","120 secondi   ·   Standard"},i=>{p.PrebuildSeconds=new[]{15,30,60,Setup.DefaultPrebuild}[i];Alter();},Array.IndexOf(new[]{15,30,60,Setup.DefaultPrebuild},p.PrebuildSeconds)));
   On("CLate",()=>Pop(B("CLate"),new[]{"Appena pronti   ·   Standard","Attendi il ciclo   ·   Prova"},i=>{p.DeferLateFlip=i==1;Alter();},p.DeferLateFlip?1:0));
   On("CHold",()=>{held=p.Copy();heldDevice=c.Key;heldIsA=true;CompareView();});
   On("CClear",()=>{held=null;CompareView();});

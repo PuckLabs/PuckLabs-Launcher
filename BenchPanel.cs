@@ -37,7 +37,7 @@ partial class Launcher {
   if(busy||plan==null)return;
   bool enable=reset||!AutoNow;
   if(enable&&changed&&!AutoNow&&!Confirm("Scartare le modifiche non salvate e passare al profilo automatico?"))return;
-  if(enable&&p.Duy&&!Confirm("Il benchmark usa Faceoff 0.70.1 con salvataggi separati da duy64. Passare a Faceoff?"))return;
+  if(enable&&p.Duy&&!Confirm("Il benchmark usa Faceoff 0.70.2 con salvataggi separati da duy64. Passare a Faceoff?"))return;
   if(enable&&p.Duy){
    var keep=p;p=Setup.Preset(c,1);p.Game=keep.Game;p.Auto=keep.Auto;BeginPlan(false);
   }
@@ -95,7 +95,7 @@ partial class Launcher {
   T("BenchScope").Text=data?BenchPlan.Label(r.Level,r.Native1080,r.TrimUhd)+"    /    "+(testing?"Misura in corso":r.Enough?"Ultima misura":"Misura parziale"):"Andamento sul ghiaccio";
   T("BenchTime").Text=measured==null&&s.Last!=null?s.Stamp:testing?"Sessione attuale":"";
   T("BenchNote").Text=!active?"Attiva il profilo automatico per regolare la qualità in base agli FPS. I profili salvati restano disponibili.":notice!=""?notice:testing?
-   (r==null||!r.Format?"La misura inizia sul ghiaccio alla risoluzione scelta. Menu e replay non contano per la media.":r.Failed?"Test non valido. Profilo invariato.":r.SharedLoad?SharedLoadNotice:r.Warm<3?"Riscaldamento    "+r.Warm+" / 3 campioni esclusi dalla media.":!r.Enough?"Continua a giocare fino a completare un minuto sul ghiaccio.":"Dati sufficienti. Il test termina quando chiudi il gioco. Le modifiche valgono dal prossimo avvio."):Explain(s);
+   (r==null||!r.Format?"La misura inizia sul ghiaccio alla risoluzione scelta. Menu e replay non contano per la media.":r.Failed?"Test non valido. Profilo invariato.":r.Rebuilding?RebuildNotice:r.SharedLoad?SharedLoadNotice:r.Warm<3?"Riscaldamento    "+r.Warm+" / 3 campioni esclusi dalla media.":!r.Enough?"Continua a giocare fino a completare un minuto sul ghiaccio.":"Dati sufficienti. Il test termina quando chiudi il gioco. Le modifiche valgono dal prossimo avvio."):Explain(s);
   Get<Border>("BenchProgress").Width=data?705*Math.Min(1,r.Seconds/60):0;
   var graph=Get<Canvas>("BenchGraph");graph.Children.Clear();
   T("BenchEmpty").Visibility=data?Visibility.Collapsed:Visibility.Visible;
@@ -108,12 +108,14 @@ partial class Launcher {
    Canvas.SetLeft(rect,2+dx*j);Canvas.SetBottom(rect,0);graph.Children.Add(rect);
   }
  }
+ const string RebuildNotice="Il motore sta ricompilando gli shader. Il profilo resta invariato fino alla prossima misurazione.";
  const string SharedLoadNotice="CPU impegnata anche da altre attività. Profilo invariato. Il benchmark riproverà alla prossima partita.";
  void BenchDone(BenchRun run,int code,bool? sceneWaits=null){
   if(run==null)return;
   testing=false;
   var r=run.Sample;r.SceneWaits=sceneWaits;measured=r;
   if(code!=0||r.Failed){notice="Test interrotto o dati incompleti. Profilo invariato.";return;}
+  if(r.Rebuilding){notice=RebuildNotice;return;}
   if(r.SharedLoad){notice=SharedLoadNotice;return;}
   if(!r.Enough){
    notice=!r.Format?"Nessun dato alla risoluzione scelta. Controlla lo schermo in Diagnosi.":"Troppo poco tempo sul ghiaccio. Il test si ripete alla prossima partita con lo stesso profilo.";return;

@@ -1,10 +1,10 @@
 <img src="https://raw.githubusercontent.com/PuckLabs/PuckLabs-Launcher/main/PuckLabs.svg" width="84" height="84" alt="PuckLabs">
 
-# PuckLabs 1.3.1
+# PuckLabs 1.3.2
 
-[Latest stable Windows release](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.3.1/PuckLabs-1.3.1-win-x64.zip) · [Release notes](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.3.1) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
+[Latest stable Windows release](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.3.2/PuckLabs-1.3.2-win-x64.zip) · [Release notes](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.3.2) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
 
-PuckLabs is a Windows launcher for the 2027 hockey game. It detects your GPU, suggests graphics settings and sets up Faceoff 0.70.1. The launcher supports English, Italian and German. Changing the launcher language leaves the game language unchanged.
+PuckLabs is a Windows launcher for the 2027 hockey game. It detects your GPU, suggests graphics settings and sets up Faceoff 0.70.2. The launcher supports English, Italian and German. Changing the launcher language leaves the game language unchanged.
 
 ## Getting started
 
@@ -16,6 +16,10 @@ You need Windows x64, .NET Framework 4.8, an AVX2 CPU, a Vulkan driver and the x
 4. Choose a preset under **Graphics** and select **Start Play**. You can save three profiles per GPU and desktop resolution.
 
 To exit, return to the game menu and wait for saving to finish. Press **Alt+Tab** to switch to PuckLabs, select **Stop Play** and confirm. PuckLabs asks the game to close and waits for it to exit. If the game stops responding, the launcher leaves it open. The session log records the request and the actual exit code separately.
+
+At launch, Faceoff prepares shaders and pipelines recorded on this PC. The pipeline stage can use up to 120 seconds by default. It finishes early when possible. Choose a shorter budget under Custom. New effects and arenas may still require compilation during play.
+
+The first game after the Faceoff 0.70.2 update may stutter while shaders rebuild. If the engine reports that none of the stored pipelines have usable programs, PuckLabs records the frame times and keeps your current quality settings. Leave the cache in place for the next launch.
 
 ## Test system
 
@@ -110,7 +114,7 @@ Install Visual Studio Build Tools with the x64 C++ desktop tools and Windows SDK
 .\build.ps1 -Test -Package
 ```
 
-The build runs the local test suite, checks 20 WPF configurations in all three languages and creates `artifacts\PuckLabs-1.3.1-win-x64.zip` and its SHA-256 file. The optional `.\Test-Downloads.ps1` checks two engine packages and five profiles over the network. Neither test launches the game.
+The build runs the local test suite, checks 20 WPF configurations in all three languages and creates `artifacts\PuckLabs-1.3.2-win-x64.zip` and its SHA-256 file. The optional `.\Test-Downloads.ps1` checks two engine packages and five profiles over the network. Neither test launches the game.
 
 Run the audit tool from the launcher directory.
 

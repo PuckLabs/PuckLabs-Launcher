@@ -295,7 +295,7 @@ public class SessionInfo {
  bool uhdImage;
  static readonly Regex Swap=new Regex(@"^NHL27VIDEO: swapchain present mode (\w+) .*? (\d+x\d+)$");
  public double LastFps,Seconds,Frames,Total,Peak,ActionPeak,Compile,MaxVram,Used,Budget,Deficit,PipeMs,HitchMs,HitchTime;
- public int Stored=-1,Already,Built,Failed;
+ public int Stored=-1,Already,Built,Failed,MissingPrograms,PastLimit;
  public bool StopRequested {get;private set;}
  public bool StoppedNormally {get{return StopRequested&&ExitCode=="0x00000000"&&!HasFault&&!Truncated;}}
  public string Status="",Route="",InitialRoute="",Issue="",Provider="",Generation="",ExitCode="";
@@ -615,7 +615,14 @@ public class SessionInfo {
   if(queue>25)counts.Queue++;
  }
  static readonly Regex Memory=new Regex(@"^NHL27MEM t=[\d.]+ vram_used_mb=(\d+) budget_mb=(\d+)");
- static readonly Regex Cache=new Regex(@"^Pipeline store: (\d+) stored; built (\d+) in .*?; (\d+) were built already, \d+ without their programs, (\d+) failed");
+ static readonly Regex Cache=new Regex(@"^Pipeline store: (\d+) stored; built (\d+) in .*?; (\d+) were built already, (?<missing>\d+) without their programs, (\d+) failed(?:, (?<limit>\d+) past the time limit)?");
+ internal static bool NeedsPipelineRebuild(string line){
+  var m=Cache.Match(line);
+  int stored,missing;
+  return m.Success&&int.TryParse(m.Groups[1].Value,out stored)&&stored>0&&
+   int.TryParse(m.Groups["missing"].Value,out missing)&&missing==stored&&
+   m.Groups[2].Value=="0"&&m.Groups[3].Value=="0";
+ }
  static double Number(Group g){double v;return double.TryParse(g.Value,NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&!double.IsInfinity(v)?v:0;}
  void Pair(){
   // The frame report may arrive on either side of the timing summary.
@@ -689,7 +696,7 @@ public class SessionInfo {
    CareerStatus=line.Substring("Launcher career=".Length);
   if(line=="Launcher career_scale=60")CareerScale="60%";
   if(line=="Launcher career_scale=quality")CareerScale="66.7%";
-  if(capturedEngine==null&&(line=="Launcher engine=Faceoff 0.70.1"||line=="Launcher engine=Faceoff 0.60.1"||line=="Launcher engine=duy64 290"))
+  if(capturedEngine==null&&(line=="Launcher engine="+Core.FaceoffName||line=="Launcher engine=Faceoff 0.70.1"||line=="Launcher engine=Faceoff 0.60.1"||line=="Launcher engine=duy64 290"))
    capturedEngine=line.Substring("Launcher engine=".Length);
   if(line=="Launcher resolution_scale=game")GameScale=true;
   if(ProfileUsed==null&&ProfileRx.IsMatch(line))ProfileUsed=line.Substring("Launcher profile=".Length);
@@ -700,6 +707,7 @@ public class SessionInfo {
   if(!line.StartsWith("NHL27",StringComparison.Ordinal)){
    if((m=DisplayRx.Match(line)).Success){Desktop=m.Groups[1].Value;DesktopHz=m.Groups[2].Value;}else if(line.StartsWith("Pipeline store:")&&(m=Cache.Match(line)).Success){
     Stored=(int)Number(m.Groups[1]);Built=(int)Number(m.Groups[2]);Already=(int)Number(m.Groups[3]);Failed=(int)Number(m.Groups[4]);
+    MissingPrograms=(int)Number(m.Groups["missing"]);PastLimit=(int)Number(m.Groups["limit"]);
    }
    return;
   }

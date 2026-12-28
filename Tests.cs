@@ -366,6 +366,23 @@ class TestBench{
   Check(match.Height==2160&&match.Upscale=="FSR 2"&&match.Fifo&&match.Fps==60&&match.Full&&match.Sharp==15&&match.Gen==0&&match.Auto&&match.Game==p.Game,"4K match output");
   Check(!matchEnv.ContainsKey("KYTY_NHL_RES_SCALE")&&!matchEnv.ContainsKey("KYTY_FORCE_FLIP_RATE")&&matchEnv["KYTY_LATE_FLIP_NOW"]=="0"&&matchEnv["KYTY_OUTPUT_1080P"]=="0","no scale polling or replay override");
   Check(standard.Env(c).All(k=>k.Key=="KYTY_NHL_RES_SCALE"||k.Key=="KYTY_READBACK_QUEUE"||matchEnv[k.Key]==k.Value)&&standard.Env(c).Count==matchEnv.Count,"preserve the rest of the 4K preset");
+  Check(match.StandardPrebuild&&matchEnv["KYTY_PIPELINE_PREBUILD_MS"]=="120000"&&matchEnv["KYTY_SHADER_PREGEN"]=="1","prepare known shaders and pipelines before play");
+  var budget=match.Copy();
+  var budgetJson=new System.Web.Script.Serialization.JavaScriptSerializer();
+  foreach(int seconds in new[]{15,30,60,120}){
+   budget.PrebuildSeconds=seconds;
+   string pref=budgetJson.Serialize(budget);
+   var restored=Core.DecodeProfile(pref);
+   Check(restored.PrebuildSeconds==seconds&&restored.Env(c)["KYTY_PIPELINE_PREBUILD_MS"]==(1000*seconds).ToString(),"persist startup pipeline budget "+seconds);
+   foreach(string oldEngine in new[]{"Faceoff 0.60.1","Faceoff 0.70.1"}){
+    var oldBudget=Core.DecodeProfile(pref.Replace(Core.FaceoffName,oldEngine));
+    Check(oldBudget.PrebuildSeconds==(seconds==60?120:seconds),"migrate only the previous default "+seconds+" on "+oldEngine);
+   }
+  }
+  budget.SetUpscale("FSR 4");
+  Check(budget.StandardPrebuild&&budget.PrebuildSeconds==60,"keep the alternate engine budget");
+  budget.SetUpscale("FSR 2");
+  Check(budget.StandardPrebuild&&budget.PrebuildSeconds==120,"restore Faceoff preparation on engine switch");
   Check(match.SeparateReadback&&matchEnv["KYTY_READBACK_QUEUE"]=="1"&&matchEnv["KYTY_FSR2_CAPTURE"]=="0"&&matchEnv["KYTY_FSR3_CAPTURE"]=="0","use the alternate queue without active shader probes");
   var tested=GPU("AMD Radeon RX 7900 XT|1002|20420|744c");
   tested.Cpu="Intel Core i9-14900K";
@@ -388,6 +405,17 @@ class TestBench{
     "preserve explicit career timing through both direct Apollo setup passes");
   }
   var lightSlot=Setup.CareerProfile(tested,p.Game,false,true);
+  foreach(int seconds in new[]{15,30,60,120}){
+   var savedLight=lightSlot.Copy();savedLight.PrebuildSeconds=seconds;
+   var currentLight=Setup.StreamProfile(tested,Setup.StreamProfile(tested,savedLight,true),true);
+   Check(currentLight.PrebuildSeconds==seconds&&currentLight.TrackCareer()&&currentLight.InternalW==2304,
+    "startup budget preserves light career tracking during streaming "+seconds);
+   var savedMatch=accelerated.Copy();savedMatch.PrebuildSeconds=seconds;
+   Check(savedMatch.CanTuneCommands(tested)&&savedMatch.MatchesPlayNow(),"startup budget leaves match commands available "+seconds);
+   var oldLight=Core.DecodeProfile(budgetJson.Serialize(savedLight).Replace(Core.FaceoffName,"Faceoff 0.60.1"));
+   Check(Setup.StreamProfile(tested,oldLight,true).InternalW==2304&&oldLight.PrebuildSeconds==(seconds==60?120:seconds),
+    "preserve legacy career scale when upgrading from 0.60.1 "+seconds);
+  }
   var lightDirect=Setup.StreamProfile(tested,Setup.StreamProfile(tested,lightSlot,true),true);
   Check(lightDirect.InternalW==2304&&lightDirect.InternalH==1296&&!lightDirect.UseEarlyReadback(tested)&&
    lightDirect.Env(tested)["KYTY_READBACK_QUEUE"]=="0","Apollo keeps the light career render load and timing");
@@ -716,7 +744,7 @@ class TestBench{
   Check(saved.Fifo&&saved.Fps==60&&saved.Upscale=="XeSS"&&saved.Height==2160,"XeSS FIFO profile round trip");
   var env=saved.Env(card);
   Check(saved.Args().EndsWith(" --present-mode Fifo")&&env["KYTY_XESS"]=="1"&&env["KYTY_DLSS"]=="0"&&
-        env["KYTY_DLSSG"]=="0"&&env["KYTY_FSR4"]=="0"&&Core.Pack(saved)=="rc16-xess"&&Core.Files(saved).ContainsKey("libxess.dll"),"Faceoff XeSS FIFO launch");
+        env["KYTY_DLSSG"]=="0"&&env["KYTY_FSR4"]=="0"&&Core.Pack(saved)=="rc17-xess"&&Core.Files(saved).ContainsKey("libxess.dll"),"Faceoff XeSS FIFO launch");
   var report=new SessionInfo();
   report.Line(SessionInfo.ProfileLine(saved));
   Check(report.SessionSummary.Contains("Faceoff 2160p XeSS 60 FPS FIFO=True"),"XeSS FIFO diagnostics");
@@ -809,6 +837,23 @@ class TestBench{
     Check(cmd.StartsWith("--game \""+namedProfile.Game+"\" "),"preserve game argument "+renderer);
    }
    var plan=new BenchPlan(c,p,3,true,storage);p=plan.Target(p);
+   const string emptyCache="Pipeline store: 2319 stored; built 0 in 0.0s after 0.0s for the programs; 0 were built already, 2319 without their programs, 0 failed, 0 past the time limit, 1 threads";
+   var cacheStats=new SessionInfo();
+   cacheStats.Line(emptyCache.Replace("2319 without","2314 without").Replace("0 failed","2 failed").Replace("0 past","3 past"));
+   Check(cacheStats.Stored==2319&&cacheStats.MissingPrograms==2314&&cacheStats.PastLimit==3&&cacheStats.Failed==2,"separate incompatible programs from prebuild timeouts and failures");
+   var cold=Scenario(plan,p,260);
+   Check(cold.Line(emptyCache)&&cold.Sample.Rebuilding&&cold.Sample.Enough&&cold.Sample.Low&&!cold.Sample.CanTune&&
+    !plan.Finish(cold.Sample,0)&&plan.State.Last==null,"shader rebuild preserves slow samples without reducing quality");
+   var fastCold=Scenario(plan,p,300);
+   fastCold.Line(emptyCache);
+   Check(fastCold.Sample.Strong&&!plan.Finish(fastCold.Sample,0),"shader rebuild cannot promote a profile");
+   var warmCache=Scenario(plan,p,300);
+   warmCache.Line(emptyCache.Replace("2319 without","0 without").Replace("built 0 in","built 2319 in"));
+   Check(!warmCache.Sample.Rebuilding&&warmCache.Sample.CanTune&&!SessionInfo.NeedsPipelineRebuild(emptyCache.Replace("2319","0"))&&
+    !SessionInfo.NeedsPipelineRebuild(emptyCache.Replace("2319 without","15 without")),"allow normal tuning for warm, empty and partial caches");
+   var cacheCount=new SessionInfo();
+   cacheCount.Line(emptyCache.Replace("2319 without","3 without").Replace("0 failed","6 failed"));
+   Check(cacheCount.Failed==6&&cacheCount.Stored==2319&&cacheCount.Built==0,"cache misses are separate from failed pipelines");
    var busy=Scenario(plan,p,260);
    Func<int,string> load=t=>"NHL27LOAD t="+t+" card=0 other=0 cpu=27 pc=57 cap=60";
    busy.Line(load(185));busy.Line(load(185));busy.Line(load(198));
@@ -843,6 +888,26 @@ class TestBench{
    var file=File.ReadAllText(plan.FileName);
    var reload=new BenchPlan(c,p,3,false,storage);
    Check(reload.State.Enabled&&reload.State.Last.Frames==sample.Frames&&reload.State.Last.Recent.Length==36,"persistence");
+   {
+    string area=Directory.CreateDirectory(Path.Combine(storage,"engine-upgrade")).FullName;
+    string oldPath=Path.Combine(area,BenchPlan.LegacyIdentity(c,p,3)+".json");
+    var jsUpgrade=new System.Web.Script.Serialization.JavaScriptSerializer();
+    var previousState=new BenchState{Enabled=true,Level=0,TrimUhd=true,TrimForCuts=true,Good=1,Cooldown=2,Last=sample,Stamp="old",Decision="cuts"};
+    string oldData=jsUpgrade.Serialize(previousState);File.WriteAllText(oldPath,oldData);
+    var migrated=new BenchPlan(c,p,3,false,area,true);var ms=migrated.State;
+    Check(ms.Enabled&&ms.Level==0&&ms.TrimUhd&&ms.TrimForCuts&&ms.Last==null&&ms.Good==0&&ms.Cooldown==0&&ms.Stamp==""&&ms.Decision==""&&!File.Exists(migrated.FileName),"inherit Auto and UHD settings without old engine timings or writes");
+    migrated.Set(false,false);
+    Check(!new BenchPlan(c,p,3,true,area,true).State.Enabled&&File.ReadAllText(oldPath)==oldData,"new plan wins and old file stays intact");
+    File.WriteAllText(migrated.FileName,"{");
+    Check(!new BenchPlan(c,p,3,false,area,true).State.Enabled,"bad current plan cannot resurrect the previous Auto choice");
+    var priorFhd=GPU("AMD Radeon RX 7900 XT|1002|20420|744c","1920|1080|60");
+    var oldFhd=Path.Combine(area,BenchPlan.LegacyIdentity(priorFhd,p,2)+".json");
+    File.WriteAllText(oldFhd,jsUpgrade.Serialize(new BenchState{Enabled=false,Level=5,Native1080=true}));
+    var manualFhd=new BenchPlan(priorFhd,p,2,true,area,false).State;
+    Check(!manualFhd.Enabled&&manualFhd.Native1080&&manualFhd.Level==5,"inherit manual native FHD");
+    File.WriteAllText(oldFhd,"{}");
+    Check(!new BenchPlan(priorFhd,p,2,false,area,false).State.Enabled,"skip invalid legacy benchmark");
+   }
    var crash=args.Length>=2?Replay(args[1],p):Scenario(plan,p,270).Sample;
    Check(!plan.Finish(crash,1),"crash");
    var wrong=Scenario(plan,p,210,25,0,false).Sample;
@@ -908,14 +973,18 @@ class TestBench{
    redacted.Line("Launcher exit=0x00000000");
    Check(redacted.CrashJson()==null,"normal exit is not a crash");
    redacted.Line("Launcher profile=Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0");
-   redacted.Line("Launcher engine=Faceoff 0.70.1");
+   var previousEngine=new SessionInfo();
+   previousEngine.Line("Launcher engine=Faceoff 0.70.1");
+   previousEngine.Line("VK_ERROR_DEVICE_LOST");
+   Check(previousEngine.CrashJson().Contains("Faceoff 0.70.1"),"keep the recorded engine for earlier sessions");
+   redacted.Line("Launcher engine=Faceoff 0.70.2");
    redacted.Line("--- Guest fault context ---");redacted.Line("thread: Job8");
    redacted.Line("--- Build ---");redacted.Line("Source build 1420892");redacted.Line(finishLine);
    redacted.Line("Launcher exit=0x00000141");
    redacted.Provider=redacted.Route=redacted.Issue=redacted.FrameSize="private-value";
    var jsonText=redacted.CrashJson();
    var mapReport=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,string>>(jsonText);
-   Check(mapReport.Count==10&&mapReport["kind"]=="render-exit-27"&&mapReport["engine"]=="Faceoff 0.70.1"&&mapReport["exit"]=="0x00000141"&&mapReport["job"]=="Job8"&&mapReport["build"]=="1420892","typed crash fields");
+   Check(mapReport.Count==10&&mapReport["kind"]=="render-exit-27"&&mapReport["engine"]=="Faceoff 0.70.2"&&mapReport["exit"]=="0x00000141"&&mapReport["job"]=="Job8"&&mapReport["build"]=="1420892","typed crash fields");
    Check(!jsonText.Contains("private-value")&&mapReport["image"]=="unknown"&&mapReport["profile"].Contains("FSR 2"),"no free text in exported data");
    var timing=new SessionInfo();timing.Line(finishLine);
    timing.Line("NHL27LATEFLIP: n=1234 private-value");
@@ -929,7 +998,7 @@ class TestBench{
    mode.DeferLateFlip=false;timing=new SessionInfo();timing.Line(SessionInfo.PresentationLine(mode));
    Check(timing.PresentationTiming=="standard"&&timing.LatePresents==0&&timing.CrashJson()==null,"configured mode does not imply fault or late frame");
    var tampered=new SessionInfo();
-   tampered.Line("Launcher engine=Faceoff 0.70.1 private-value");tampered.Line("Launcher profile=private-value");
+   tampered.Line("Launcher engine=Faceoff 0.70.2 private-value");tampered.Line("Launcher profile=private-value");
    tampered.Line("thread: Job2 private-value");tampered.Line("Source build private-value");tampered.Line(finishLine);
    Check(!tampered.CrashJson().Contains("private-value"),"reject untrusted report strings");
    var finishFault=new SessionInfo();finishFault.Line(finishLine);finishFault.Line("Launcher exit=0x00000141");
@@ -1152,7 +1221,7 @@ class TestBench{
      Check(native.Upscale=="Nativo"&&native.InternalW==1920&&native.InternalH==1080&&native.Height==1080&&native.Fps==60&&native.Full&&!native.TemporaryUhd&&!native.Fifo&&native.Gen==0,"native FHD presentation");
      Check(native.Game==skeleton&&!native.Auto&&native.Sharp==0&&source1080.Sharp==23&&source1080.Height==1440,"native FHD base preserved");
      var env1080=native.Env(gpu1080);
-     Check(env1080["KYTY_NHL_RES_SCALE"]=="1.0000"&&env1080["KYTY_OUTPUT_1080P"]=="1"&&env1080["KYTY_FSR1"]=="0"&&env1080["KYTY_XESS"]=="0"&&env1080["KYTY_DLSS"]=="0"&&env1080["KYTY_DLSSG"]=="0"&&Core.Pack(native)=="rc16","native FHD env");
+     Check(env1080["KYTY_NHL_RES_SCALE"]=="1.0000"&&env1080["KYTY_OUTPUT_1080P"]=="1"&&env1080["KYTY_FSR1"]=="0"&&env1080["KYTY_XESS"]=="0"&&env1080["KYTY_DLSS"]=="0"&&env1080["KYTY_DLSSG"]=="0"&&Core.Pack(native)=="rc17","native FHD env");
      var stable1080=Scenario(auto1080,native,300).Sample;
      Check(stable1080.Native1080&&stable1080.Strong&&auto1080.Finish(stable1080,0)&&auto1080.State.Native1080&&auto1080.State.Good==0,"native FHD ceiling");
      string saved1080=File.ReadAllText(auto1080.FileName);
@@ -1164,7 +1233,7 @@ class TestBench{
      var quality1080=auto1080.Target(source1080);
      Check(auto1080.State.Enabled&&!auto1080.State.Native1080&&auto1080.State.Last!=null&&auto1080.State.Last.Native1080&&auto1080.State.Last.Level==5,"native FHD history after restart");
      Check(auto1080.Matches(quality1080)&&!auto1080.Matches(native)&&quality1080.Upscale==(gpu1080.RTX?"DLSS":"FSR 2")&&quality1080.Fifo==gpu1080.Radeon&&quality1080.InternalW==1280&&quality1080.InternalH==720&&quality1080.Height==1080&&quality1080.Quality==0,"native FHD quality fallback");
-     Check(Core.Pack(quality1080)==(gpu1080.RTX?"rc16-dlss":"rc16")&&quality1080.Env(gpu1080)["KYTY_NHL_RES_SCALE"]=="0.6667","native FHD fallback pack and scale");
+     Check(Core.Pack(quality1080)==(gpu1080.RTX?"rc17-dlss":"rc17")&&quality1080.Env(gpu1080)["KYTY_NHL_RES_SCALE"]=="0.6667","native FHD fallback pack and scale");
      Check(!auto1080.Finish(low1080,0),"native FHD stale native sample at level 5");
      var staleQuality=Scenario(auto1080,quality1080,300).Sample;
      Check(!staleQuality.Native1080,"native FHD quality measurement");
@@ -1233,17 +1302,23 @@ class TestBench{
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.9").Version=="1.0.0-rc.10","RC 10 follows RC 9");
     Check(ReleaseFeed.Select(publicFeed,"1.0.0-rc.10")==null,"same or older RC ignored");
     Check(ReleaseFeed.Select("["+stable+","+rc10+"]","1.0.0-rc.9").Version=="1.0.0","final supersedes same-version RC");
-    Check(ReleaseFeed.Current=="1.3.1"&&ReleaseFeed.Display==ReleaseFeed.Current,"stable patch release");
+    var engineProfile=new Setup{Upscale="FSR 2"};
+    var rc17=Core.Files(engineProfile);
+    Check(engineProfile.Engine=="Faceoff 0.70.2"&&Core.Pack(engineProfile)=="rc17"&&rc17.Count==15&&
+     rc17["kyty_emulator.exe"]=="93c87d08cea29973ef9964fecf9462c9dd69bf5b1eb52ccc7d8f3f06b60d8899"&&rc17.ContainsKey("cfgGlobal.json"),"current engine and required payload");
+    Check(Core.ZipBytes(engineProfile)==127944187&&Core.Url(engineProfile).EndsWith("/v0.70.2/Faceoff-v0.70.2.zip")&&
+     Core.ZipHash(engineProfile)=="002ffe709b6b0423cf1563bcf40ee8bd24372ab085035f0039b29ffd52ac3024","pinned archive identity");
+    Check(ReleaseFeed.Current=="1.3.2"&&ReleaseFeed.Display==ReleaseFeed.Current,"stable patch release");
     Check(ReleaseFeed.Select("["+feedRow(ReleaseFeed.Current)+"]","1.3.1-rc.2").Version==ReleaseFeed.Current,"stable patch supersedes preview");
     Check(ReleaseFeed.Select("["+feedRow("1.3.1-rc.2")+"]","1.3.0")==null,"stable users skip preview builds");
     var stableFeed="["+feedRow("1.3.0")+","+feedRow("1.2.0")+","+feedRow(ReleaseFeed.Current)+","+feedRow("1.2.2")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";
     // Keep upgrade paths independent of feed ordering and missing intermediate tags.
     var previewClients=Enumerable.Range(1,10).Select(sequence=>"1.0.0-rc."+sequence);
     var maintenanceClients=Enumerable.Range(0,10).Select(sequence=>"1.1."+sequence);
-    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0","1.2.1","1.2.2","1.3.0","1.3.1-rc.1","1.3.1-rc.2"}))
+    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0","1.2.1","1.2.2","1.3.0","1.3.1-rc.1","1.3.1-rc.2","1.3.1"}))
      Check(ReleaseFeed.Select(stableFeed,old).Version==ReleaseFeed.Current,"direct update from "+old);
     Check(ReleaseFeed.Select(stableFeed,ReleaseFeed.Current)==null,"no stable update loop");
-    Check(ReleaseFeed.Select("["+feedRow("1.3.0")+"]",ReleaseFeed.Current)==null,"never roll back to the previous release");
+    Check(ReleaseFeed.Select("["+feedRow("1.3.1")+","+feedRow("1.3.0")+"]",ReleaseFeed.Current)==null,"never roll back to the previous release");
     Check(ReleaseFeed.Select("["+feedRow("1.2.0")+"]",ReleaseFeed.Current)==null,"no rollback while testing locally");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+"]",previewClients.Last()).Version=="1.1.0","first stable upgrade from preview");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+","+feedRow("1.2.0-rc.1")+"]","1.1.0")==null,"stay stable after upgrade");

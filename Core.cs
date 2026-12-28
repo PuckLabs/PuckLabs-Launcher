@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.3.1.0")]
-[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.3.2.0")]
+[assembly: AssemblyFileVersion("1.3.2.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.3.1")]
+[assembly: AssemblyInformationalVersion("1.3.2")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -125,7 +125,10 @@ public class Setup {
  public int Height=1080,Fps=60,Sharp=0,Gen=0,Quality=0;
  public bool Full=true, Auto=true, Exact=false, TemporaryUhd=false, Fifo=false;
  public string Upscale="Nativo",Game="";
- public int ScalePct=0,PrebuildSeconds=60;
+ // Faceoff caps its pipeline prebuild phase at 120 s. This is a budget, not a delay.
+ public const int DefaultPrebuild=120;
+ public int ScalePct=0,PrebuildSeconds=DefaultPrebuild;
+ internal bool StandardPrebuild {get{return PrebuildSeconds==(Duy?60:DefaultPrebuild);}}
  public bool GameScale,SeparateReadback;
  // null follows the hardware profile. Preserve a manual off setting across launches.
  public bool? ParallelCopies;
@@ -185,6 +188,8 @@ public class Setup {
   // slot 3 without applying that slot's local window or desktop mode.
   bool match=slot.GameScale&&slot.AllowsGameScale()&&OffersReplay4K(card);
   var stream=match?slot.Copy():Preset(card,3);
+  // The startup budget does not change rendering or career save tracking.
+  if(!slot.Duy)stream.PrebuildSeconds=slot.PrebuildSeconds;
   stream.Game=slot.Game;stream.Auto=!direct&&slot.Auto;
   stream.TemporaryUhd=false;stream.Full=true;stream.Exact=false;
   if(direct)stream.Fifo=card.Radeon;
@@ -201,7 +206,7 @@ public class Setup {
   return !TemporaryUhd&&!CanShowUhd60(card)&&(MatchesIce(true)||MatchesCareer()||GameScale&&Full);
  }
  public bool MatchesPlayNow(){
-  return GameScale&&AllowsGameScale()&&Sharp==IceSharp&&DeferLateFlip&&PrebuildSeconds==60;
+  return GameScale&&AllowsGameScale()&&Sharp==IceSharp&&DeferLateFlip;
  }
  public bool DeferLateFlip=false,UnlockScenes=false;
  public const int IceSharp=15;
@@ -237,13 +242,13 @@ public class Setup {
  // A 1:1 window changes presentation, not the career save check.
  public bool MatchesCareer(){return Full&&!Exact&&TrackCareer();}
  public bool TrackCareer(){
-  return !GameScale&&CanUnlock()&&Height==2160&&Quality==0&&(ScalePct==0||ScalePct==CareerLightScale)&&Sharp==0&&!UnlockScenes&&!DeferLateFlip&&PrebuildSeconds==60;
+  return !GameScale&&CanUnlock()&&Height==2160&&Quality==0&&(ScalePct==0||ScalePct==CareerLightScale)&&Sharp==0&&!UnlockScenes&&!DeferLateFlip;
  }
  public bool CanShowUhd60(Card c){
   return c.Known&&c.Hz>=59&&Full&&Height==2160&&((c.W>=3840&&c.H>=2160)||TemporaryUhd);
  }
  public bool MatchesIce(bool replay){
-  return !GameScale&&CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==(replay?1:0)&&ScalePct==0&&Sharp==IceSharp&&UnlockScenes==replay&&!DeferLateFlip&&PrebuildSeconds==60;
+  return !GameScale&&CanUnlock()&&Height==2160&&Full&&!Exact&&Quality==(replay?1:0)&&ScalePct==0&&Sharp==IceSharp&&UnlockScenes==replay&&!DeferLateFlip;
  }
  public bool CanUnlock(){return Upscale=="FSR 2"&&Fps==60&&Fifo&&Gen==0;}
  public bool ReplayUhd(){return Height==2160&&UnlockScenes;}
@@ -264,6 +269,7 @@ public class Setup {
  public string UpscaleLabel(){return Upscale=="FSR 2"?"FSR":Upscale;}
  public bool SupportsFifo(){return Upscale=="FSR 2"||Upscale=="XeSS";}
  public void SetUpscale(string value){
+  if(Duy&&value!="FSR 4")PrebuildSeconds=DefaultPrebuild;
   Upscale=value;if(!AllowsGameScale())GameScale=SeparateReadback=false;
   if(value!="DLSS")Gen=0;
   if(!SupportsFifo())Fifo=false;
@@ -293,7 +299,7 @@ public class Setup {
   return Preset(c,0);
  }
  public bool Duy {get {return Upscale=="FSR 4";}}
- public string Engine {get{return Duy?"duy64 290":"Faceoff 0.70.1";}}
+ public string Engine {get{return Duy?"duy64 290":Core.FaceoffName;}}
  public int Width {get {return Height*16/9;}}
  public double Ratio {get{
   if(GameScale)return 0; // No fixed internal dimensions are known.
@@ -312,7 +318,7 @@ public class Setup {
   if(SeparateReadback&&(!GameScale||!MatchReadback(c)))throw new Exception("Coda GPU non disponibile con questo profilo.");
   if(GameScale&&(!AllowsGameScale()||ScalePct!=0||Quality!=0))throw new Exception("Scala del gioco non disponibile con questo profilo.");
   if(ScalePct!=0&&(ScalePct<50||ScalePct>MaxPct||Upscale=="Nativo"||Duy))throw new Exception("Scala personalizzata fuori intervallo.");
-  if((ReplayUhd()&&DeferLateFlip)||!new[]{15,30,60}.Contains(PrebuildSeconds)||Duy&&(PrebuildSeconds!=60||DeferLateFlip))throw new Exception("Opzioni di presentazione non valide per questa build.");
+  if((ReplayUhd()&&DeferLateFlip)||!new[]{15,30,60,DefaultPrebuild}.Contains(PrebuildSeconds)||Duy&&(PrebuildSeconds!=60||DeferLateFlip))throw new Exception("Opzioni di presentazione non valide per questa build.");
   if(Fifo&&(Fps!=60||!SupportsFifo()||Gen>0))throw new Exception("La sincronizzazione FIFO è disponibile a 60 FPS con FSR o XeSS.");
   if(UnlockScenes&&!CanUnlock())throw new Exception("Le scene sbloccate richiedono FSR e FIFO a 60 FPS.");
   if(TemporaryUhd&&(!Full||Height!=2160||Exact))throw new Exception("Il desktop 4K temporaneo richiede il profilo 4K a schermo intero.");
@@ -341,10 +347,10 @@ public class Setup {
   }
   var policy=ActiveCommands(c);
   if(policy==CommandPolicy.SeparateCores)e["KYTY_GUEST_OFF_CP_CORES"]="1";
-  // With tracing off rc16 still acquires the completion semaphore once.
+  // With tracing off rc17 still acquires the completion semaphore once.
   // Frame timings, queue waits and crash events use independent counters.
   if(policy==CommandPolicy.SingleWait||policy==CommandPolicy.ShortBatches)e["KYTY_HOP_TRACE_MS"]="0";
-  // rc16 checks elapsed recording time after complete work packets.
+  // rc17 checks elapsed recording time after complete work packets.
   // Leave the draw limit, readback policy and synchronization intact.
   if(policy==CommandPolicy.ShortBatches)e["KYTY_SUBMIT_SPLIT_US"]="1500";
   int workers=CopyWorkers(c);
@@ -421,6 +427,9 @@ public sealed class GameSession {
 }
 
 public static class Core {
+ public const string FaceoffName="Faceoff 0.70.2";
+ const string FaceoffBuild="rc17";
+ const string FaceoffPrefix="builds/"+FaceoffBuild+"/";
  [StructLayout(LayoutKind.Sequential)] struct Physical {
   public uint Size,Load;
   public ulong Total,Available,CommitLimit,CommitFree,Virtual,VirtualFree,Extended;
@@ -572,10 +581,22 @@ public static class Core {
   File.WriteAllText(LastFile(c),i.ToString(),Encoding.ASCII);
   GameFolder.Remember(p.Game);
  }
+ internal static Setup DecodeProfile(string json){
+  var js=new JavaScriptSerializer();
+  var p=js.Deserialize<Setup>(json);
+  // 60 was the default on Faceoff 0.60.1 and 0.70.1. Preserve shorter custom budgets
+  // and explicit 60 s choices made with the new launcher.
+  if(!p.Duy&&p.PrebuildSeconds==60){
+   object engine;
+   if(js.Deserialize<Dictionary<string,object>>(json).TryGetValue("Engine",out engine)&&
+      ((engine as string)=="Faceoff 0.60.1"||(engine as string)=="Faceoff 0.70.1"))p.PrebuildSeconds=Setup.DefaultPrebuild;
+  }
+  return p;
+ }
  static Setup TrySettings(string path,Card c){
   try{
    if(!File.Exists(path)||new FileInfo(path).Length>262144)return null;
-   var result=new JavaScriptSerializer().Deserialize<Setup>(File.ReadAllText(path));
+   var result=DecodeProfile(File.ReadAllText(path));
    result.MatchReplayTiming();
    if(c!=null)result.Check(c);
    return result;
@@ -650,16 +671,18 @@ public static class Core {
   var map=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
   foreach(string s in Resource(p.Duy?"duy.tsv":"hashes.tsv").Split('\n')){
    if(String.IsNullOrWhiteSpace(s))continue;
-   var parts=s.Trim().Split('\t');var name=parts[1];if(!p.Duy){if(!name.StartsWith("builds/rc16/"))continue;name=name.Substring("builds/rc16/".Length);}
+   var parts=s.Trim().Split('\t');var name=parts[1];if(!p.Duy){if(!name.StartsWith(FaceoffPrefix,StringComparison.Ordinal))continue;name=name.Substring(FaceoffPrefix.Length);}
    if(Required(p,name)!=null)map.Add(name,parts[0]);
   }
+  if(!map.ContainsKey("kyty_emulator.exe")||!map.ContainsKey("cfgGlobal.json"))
+   throw new InvalidDataException("Incomplete engine manifest.");
   return map;
  }
- public static string Pack(Setup p){return p.Duy?"duy290":p.Upscale=="XeSS"?"rc16-xess":p.Upscale=="DLSS"?(p.Gen>0?"rc16-dlssg":"rc16-dlss"):"rc16";}
+ public static string Pack(Setup p){return p.Duy?"duy290":FaceoffBuild+(p.Upscale=="XeSS"?"-xess":p.Upscale=="DLSS"?(p.Gen>0?"-dlssg":"-dlss"):"");}
  public static string Cache(Setup p){return Path.Combine(User,"Builds",Pack(p));}
  public static string[] Paths(Setup p){
   if(p.Duy)return new[]{EngineDuy,Path.Combine(Output,"KytyPS5 NHL 290"),Cache(p)};
-  const string bundle=@"Faceoff 0.70.1\builds\rc16";
+  var bundle=Path.Combine(FaceoffName,"builds",FaceoffBuild);
   var list=new List<string>{EngineFaceoff,Path.Combine(Here,bundle),Path.Combine(Output,bundle),Cache(p)};
   if(ValidGame(p.Game)){
    var parent=Directory.GetParent(p.Game);
@@ -676,18 +699,18 @@ public static class Core {
    foreach(var f in Files(p)) {
     string path=Path.Combine(dir,f.Key);
     if(!File.Exists(path))return false;
-    // A configured rc15 directory also contains all the right filenames.
+    // A configured rc16 directory also contains all the right filenames.
     // Avoid reporting the old engine as ready. Full checks still hash every file.
-    if(!p.Duy&&f.Key=="kyty_emulator.exe"&&new FileInfo(path).Length!=33505792)return false;
+    if(!p.Duy&&f.Key=="kyty_emulator.exe"&&new FileInfo(path).Length!=33450496)return false;
     if(full){string h=Hash(path);if(h!=f.Value&&!(f.Key=="cfgGlobal.json"&&h==(p.Duy?"749c239e3cd92ae90ac254655909e461192a80c6c4cdefb64e61d9a08cdd6878":"d521fbfc1d5a8647bf8fdafdeb771157ccd8017a0a9318e3e880fafb201d7317")))return false;}
    }
    return true;
   }catch{return false;}
  }
  public static string Find(Setup p,bool full){return Paths(p).FirstOrDefault(d=>Good(d,p,full));}
- public static string ZipHash(Setup p){return p.Duy?"ed2f9e2aac3b264066ac24b8b1e4b4aacad3cee95167d6dbc5a610984a0a7ede":"6c9d2319e496f49977b1585689b91132d3ac83f748c0c7502c475c278f3af398";}
- public static long ZipBytes(Setup p){return p.Duy?190810415:127934391;}
- public static string Url(Setup p){return p.Duy?"https://github.com/duy64/KytyPS5-nhl/releases/download/KytyPS5-2026-12-13-main-290/KytyPS5-2026-12-13-main-290-Windows-x64.zip":"https://github.com/MatusRiedl/nhl27-pc-faceoff/releases/download/v0.70.1/Faceoff-v0.70.1.zip";}
+ public static string ZipHash(Setup p){return p.Duy?"ed2f9e2aac3b264066ac24b8b1e4b4aacad3cee95167d6dbc5a610984a0a7ede":"002ffe709b6b0423cf1563bcf40ee8bd24372ab085035f0039b29ffd52ac3024";}
+ public static long ZipBytes(Setup p){return p.Duy?190810415:127944187;}
+ public static string Url(Setup p){return p.Duy?"https://github.com/duy64/KytyPS5-nhl/releases/download/KytyPS5-2026-12-13-main-290/KytyPS5-2026-12-13-main-290-Windows-x64.zip":"https://github.com/MatusRiedl/nhl27-pc-faceoff/releases/download/v0.70.2/Faceoff-v0.70.2.zip";}
  public static void Extract(string zip,Setup p,string dest) {
   if(new FileInfo(zip).Length!=ZipBytes(p)||Hash(zip)!=ZipHash(p))throw new Exception("Pacchetto con dimensione o SHA-256 errati. Nessun avvio.");
   Directory.CreateDirectory(dest);
@@ -699,7 +722,7 @@ public static class Core {
    }
    foreach(var f in map) {
     var extra=f.Key.StartsWith("documentazione/");var name=extra?f.Key.Substring("documentazione/".Length):f.Key;
-    var entry=ar.GetEntry(extra||p.Duy?name:"builds/rc16/"+name);
+    var entry=ar.GetEntry(extra||p.Duy?name:FaceoffPrefix+name);
     if(entry==null||entry.Length>100000000)throw new IOException("Elemento assente o non valido: "+name);
     var file=Path.GetFullPath(Path.Combine(dest,extra?"documentazione":"",name));
     if(!file.StartsWith(Path.GetFullPath(dest)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new IOException("Percorso non valido.");

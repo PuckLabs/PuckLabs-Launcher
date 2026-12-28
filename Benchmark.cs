@@ -12,7 +12,8 @@ namespace Rink {
 public sealed class BenchResult {
  public int Windows,Warm,Skipped,Slow,Soft,Paired,Uneven,WithLongFrame,Over50,Frames,Level;
  public double Seconds,Worst,Peak;
- public bool Format,Failed,Native1080,TrimUhd,SharedLoad;
+ public bool Format,Failed,Native1080,TrimUhd,SharedLoad,Rebuilding;
+ public bool CanTune {get{return Enough&&!SharedLoad&&!Rebuilding;}}
  public bool? SceneWaits;
  public double[] Recent=new double[0];
  public double Fps {get{return Seconds>0?Frames/Seconds:0;}}
@@ -89,6 +90,13 @@ public sealed class BenchRun {
   }catch{data.Failed=true;return true;}
  }
  bool Accept(string line){
+  // When the engine changes shader formats the old pipeline list can
+  // survive without a single usable program. Keep timing this session,
+  // but do not use first-run compilation stalls to tune the next one.
+  if(line.StartsWith("Pipeline store:",StringComparison.Ordinal)&&SessionInfo.NeedsPipelineRebuild(line)){
+   data.Rebuilding=true;
+   return true;
+  }
   if(!line.StartsWith("NHL27",StringComparison.Ordinal))return false;
   if(line.StartsWith("NHL27DLSS ",StringComparison.Ordinal)&&(line.Contains("status=failed")||line.Contains("status=rejected")||line.Contains("status=unsupported"))){
     data.Failed=true;return true;
@@ -173,8 +181,10 @@ public sealed class BenchPlan {
  public static bool PreferManual(Setup saved,Card card,DateTime savedAt,DateTime planAt){
   return (saved.GameScale||ManualTransfers(saved,card))&&savedAt>planAt;
  }
- public static string Identity(Card c,Setup p,int slot){
-  var s=String.Join("|",new[]{Core.Here,c.Cpu,c.Name,c.Key,c.Hz.ToString(),(c.RAM/1024).ToString(),(c.VRAM/512).ToString(),slot.ToString(),"Faceoff 0.70.1",
+ public static string Identity(Card c,Setup p,int slot){return Identity(c,p,slot,Core.FaceoffName);}
+ internal static string LegacyIdentity(Card c,Setup p,int slot){return Identity(c,p,slot,"Faceoff 0.70.1");}
+ static string Identity(Card c,Setup p,int slot,string engine){
+  var s=String.Join("|",new[]{Core.Here,c.Cpu,c.Name,c.Key,c.Hz.ToString(),(c.RAM/1024).ToString(),(c.VRAM/512).ToString(),slot.ToString(),engine,
    (p.Game??"").TrimEnd('\\').ToUpperInvariant()});
   using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(s))).Replace("-","").Substring(0,32);
  }
@@ -184,12 +194,32 @@ public sealed class BenchPlan {
   // 1080p-only system can try native before dropping to quality upscaling.
   CanNative=Top==5&&c.Known&&c.W==1920&&c.H==1080&&c.Hz>=59&&c.VRAM>=15360&&c.RAM>=22528&&
     (c.RTX||(c.Radeon&&Regex.IsMatch(c.Name??"",@"\bRX\s*[79]\d{3}(?:XTX?|M|S|GRE)?\b",RegexOptions.IgnoreCase)));
-  FileName=Path.Combine(storage??Path.Combine(Core.User,"Benchmark"),Identity(c,p,slot)+".json");
+  string folder=storage??Path.Combine(Core.User,"Benchmark");
+  FileName=Path.Combine(folder,Identity(c,p,slot)+".json");
   State=new BenchState{Level=Top,Enabled=first,Native1080=CanNative};
   try{
-   var f=new FileInfo(FileName);
+   // Only a missing plan can inherit a choice from the previous engine.
+   // A damaged, unreadable or linked current file must never revive an old plan.
+   string source=FileName;
+   try{File.GetAttributes(source);}
+   catch(FileNotFoundException){source=Path.Combine(folder,LegacyIdentity(c,p,slot)+".json");}
+   bool legacy=source!=FileName;
+   var f=new FileInfo(source);
    if(f.Exists&&f.Length<=65536&&(f.Attributes&FileAttributes.ReparsePoint)==0){
-    var d=new JavaScriptSerializer().Deserialize<BenchState>(File.ReadAllText(FileName));
+    var js=new JavaScriptSerializer();
+    string raw=File.ReadAllText(source);
+    BenchState d;
+    if(legacy){
+     // BenchState defaults to enabled. Require an explicit, typed choice before importing.
+     var fields=js.DeserializeObject(raw) as IDictionary<string,object>;
+     object value;
+     if(fields==null||!fields.TryGetValue("Version",out value)||!(value is int)||
+        !fields.TryGetValue("Level",out value)||!(value is int)||
+        !fields.TryGetValue("Enabled",out value)||!(value is bool))return;
+     foreach(string field in new[]{"Native1080","TrimUhd","TrimForCuts"})
+      if(fields.TryGetValue(field,out value)&&!(value is bool))return;
+     d=js.ConvertToType<BenchState>(fields);
+    }else d=js.Deserialize<BenchState>(raw);
     if(d!=null&&d.Version==1&&d.Level>=0&&d.Level<=6&&d.Good>=0&&d.Good<=2&&d.Cooldown>=0&&d.Cooldown<=3&&
        (d.Last==null||(d.Last.Level>=0&&d.Last.Level<=6&&d.Last.Recent!=null&&d.Last.Recent.Length<=36&&d.Last.Enough))){
      // A previous build may have cached QHD before recognising the
@@ -206,7 +236,10 @@ public sealed class BenchPlan {
       if(!File.Exists(profile))profile+=".bak";
       if(File.Exists(profile)&&PreferManual(p,c,File.GetLastWriteTimeUtc(profile),f.LastWriteTimeUtc))d.Enabled=false;
      }
-     State=d;
+     // Do not mix measurements, promotion streaks or cooldowns across engines.
+     // Commit always targets FileName, leaving the previous plan available for rollback.
+     State=legacy?new BenchState{Enabled=d.Enabled,Level=d.Level,Native1080=d.Native1080,
+       TrimUhd=d.TrimUhd,TrimForCuts=d.TrimForCuts}:d;
     }
    }
   }catch{}
@@ -238,7 +271,7 @@ public sealed class BenchPlan {
   if(!State.Enabled||ManualTransfers(p,Card))return false;
   var t=Target(p);
   return t.Height==p.Height&&t.Fps==p.Fps&&t.Quality==p.Quality&&t.Upscale==p.Upscale&&!p.GameScale&&p.ScalePct==t.ScalePct&&p.Sharp==t.Sharp&&!p.UnlockScenes&&
-   t.Fifo==p.Fifo&&t.TemporaryUhd==p.TemporaryUhd&&p.Full&&!p.Exact&&p.Gen==0&&p.PrebuildSeconds==60&&!p.DeferLateFlip;
+   t.Fifo==p.Fifo&&t.TemporaryUhd==p.TemporaryUhd&&p.Full&&!p.Exact&&p.Gen==0&&p.StandardPrebuild&&!p.DeferLateFlip;
  }
  void Commit(BenchState next){
   string parent=Path.GetDirectoryName(FileName);
@@ -255,7 +288,7 @@ public sealed class BenchPlan {
   copy.Enabled=enabled;Commit(copy);
  }
  public bool Finish(BenchResult r,int code){
-  if(!State.Enabled||code!=0||r==null||!r.Enough||r.SharedLoad||r.Level!=State.Level||r.Native1080!=State.Native1080||r.TrimUhd!=State.TrimUhd)return false;
+  if(!State.Enabled||code!=0||r==null||!r.CanTune||r.Level!=State.Level||r.Native1080!=State.Native1080||r.TrimUhd!=State.TrimUhd)return false;
   var d=new BenchState{Level=State.Level,Native1080=State.Native1080,TrimUhd=State.TrimUhd,Last=r.Copy(),Stamp=DateTime.Now.ToString("dd/MM  HH:mm"),
    Cooldown=Math.Max(0,State.Cooldown-1),Good=0};
   // A short hitch at a cut is not gameplay time. Keep it out of the

@@ -471,11 +471,12 @@ Attendi il ciclo ▾	Wait for cycle ▾	Zyklus abwarten ▾
 Appena pronti ▾	As soon as ready ▾	Sobald bereit ▾
 duy64 usa i tempi di preparazione predefiniti.	duy64 uses its default preparation times.	duy64 verwendet die voreingestellten Vorbereitungszeiten.
 «Attendi il ciclo» è sperimentale. Se il gioco rallenta, scegli «Appena pronti».	“Wait for cycle” is experimental. If the game slows down, select “As soon as ready”.	„Zyklus abwarten“ ist experimentell. Bei Rucklern wähle „Sobald bereit“.
-Se il gioco scatta all’ingresso sul ghiaccio, prova 60 secondi.	If the game stutters when players take the ice, try 60 seconds.	Ruckelt das Spiel beim Einlauf, teste 60 Sekunden.
-La preparazione termina appena la cache è pronta, entro 60 secondi.	If the cache is ready in under 60 seconds, the game continues right away.	Ist der Cache vor Ablauf der 60 Sekunden bereit, geht es sofort weiter.
+Per preparare più pipeline all’avvio, scegli 120 secondi.	Select 120 seconds to prepare more pipelines at startup.	Mit 120 Sekunden können beim Start mehr Pipelines vorbereitet werden.
+Il gioco parte appena termina la preparazione delle pipeline note.	The game starts as soon as known pipelines have been prepared.	Das Spiel startet, sobald die bekannten Pipelines vorbereitet sind.
 15 secondi	15 seconds	15 Sekunden
 30 secondi	30 seconds	30 Sekunden
-60 secondi · Standard	60 seconds · Default	60 Sekunden · Standard
+60 secondi	60 seconds	60 Sekunden
+120 secondi · Standard	120 seconds · Default	120 Sekunden · Standard
 Appena pronti · Standard	As soon as ready · Default	Sobald bereit · Standard
 Attendi il ciclo · Prova	Wait for cycle · Test	Zyklus abwarten · Test
 Chiudi NHL prima di confrontare le copie.	Close NHL before comparing copies.	Schließe NHL vor dem Vergleich.
@@ -491,7 +492,7 @@ byte nelle aree sospette	bytes in suspect regions	Byte in auffälligen Bereichen
 byte	bytes	Byte
 · Copia esito per i dettagli	· Copy results for details	· Für Details Ergebnis kopieren
 Scartare le modifiche non salvate e passare al profilo automatico?	Discard unsaved changes and switch to the automatic profile?	Ungespeicherte Änderungen verwerfen und zum automatischen Profil wechseln?
-Il benchmark usa Faceoff 0.70.1 con salvataggi separati da duy64. Passare a Faceoff?	The benchmark uses Faceoff 0.70.1 with separate saves from duy64. Switch to Faceoff?	Der Benchmark nutzt Faceoff 0.70.1 mit eigenen, von duy64 getrennten Spielständen. Zu Faceoff wechseln?
+Il benchmark usa Faceoff 0.70.2 con salvataggi separati da duy64. Passare a Faceoff?	The benchmark uses Faceoff 0.70.2 with separate saves from duy64. Switch to Faceoff?	Der Benchmark nutzt Faceoff 0.70.2 mit eigenen, von duy64 getrennten Spielständen. Zu Faceoff wechseln?
 Il benchmark partirà con la prossima partita.	The benchmark will start with your next match.	Der Benchmark startet mit dem nächsten Spiel.
 Modalità manuale attiva	Manual mode on	Manueller Modus aktiv
 Gli FPS sono calati più volte. La prossima partita userà un profilo più leggero.	FPS dropped several times. The next match will use a lighter profile.	Die FPS sind mehrfach gefallen. Beim nächsten Spiel sinkt die Grafiklast.
@@ -816,7 +817,7 @@ Il display non mantiene il formato 4K. Controlla il profilo di Apollo.	The displ
 4K alla frequenza attuale non disponibile. Scegli Intero senza bordi o Adatta al display.	4K unavailable at the current refresh rate. Select Borderless full screen or Fit to display.	4K ist bei der aktuellen Bildwiederholrate nicht verfügbar. Wähle „Randloses Vollbild“ oder „An Bildschirm anpassen“.
 Controlla il ripristino dello schermo in Windows. Formato iniziale	Check in Windows that the display was restored. Original format	Prüfe in Windows, ob die Anzeige wiederhergestellt wurde. Ursprüngliches Format
 Scarico duy64 290 per	Downloading duy64 290 for	Download von duy64 290 für
-Scarico Faceoff 0.70.1 per	Downloading Faceoff 0.70.1 for	Download von Faceoff 0.70.1 für
+Scarico Faceoff 0.70.2 per	Downloading Faceoff 0.70.2 for	Download von Faceoff 0.70.2 für
 GB su	GB of	GB von
 La cartella degli strumenti non ammette collegamenti o giunzioni.	The tools folder cannot contain links or junctions.	Der Werkzeugordner darf keine Verknüpfungen oder Verzeichnisverbindungen enthalten.
 File o cartella inattesi nella cache del lettore PKG.	Unexpected file or folder in the PKG reader cache.	Unerwartete Datei oder unerwarteter Ordner im Cache des PKG-Lesers.
@@ -1011,9 +1012,15 @@ Shift sx	Left Shift	Umschalt links
 Ctrl sx	Left Ctrl	Strg links
 Backspace / Tab	Backspace / Tab	Rücktaste / Tab
 Preparazione shader…	Compiling shaders…	Shader werden kompiliert…
-Shader pronti	Shaders ready	Shader bereit
+Programmi shader	Shader programs	Shaderprogramme
 Preparazione pipeline…	Preparing pipelines…	Pipelines werden vorbereitet…
+Pipeline senza programma compatibile	Pipelines without a compatible program	Pipelines ohne kompatibles Programm
+Pipeline oltre il limite di tempo	Pipelines over the time limit	Pipelines über dem Zeitlimit
 Pipeline pronte	Pipelines ready	Pipelines bereit
+Cache pipeline vuota	Empty pipeline cache	Pipeline-Cache leer
+Cache pipeline in ricostruzione	Rebuilding pipeline cache	Pipeline-Cache wird neu aufgebaut
+Pipeline preparate in parte	Pipelines partially prepared	Pipelines teilweise vorbereitet
+Preparazione pipeline non riuscita	Pipeline preparation failed	Pipeline-Vorbereitung fehlgeschlagen
 Comando	Control	Steuerung
 Uscita dalla partita · 0xC0000005	Leaving the match · 0xC0000005	Spiel verlassen · 0xC0000005
 Il gioco si è chiuso tornando al menu. In Be a Pro controlla il risultato con Continue.	The game closed while returning to the menu. In Be a Pro, check the result with Continue.	Das Spiel wurde bei der Rückkehr ins Menü beendet. Prüfe das Ergebnis in Be a Pro unter Continue.
@@ -1144,3 +1151,5 @@ Cambi osservati	Observed transitions	Erfasste Wechsel
 Eccesso medio oltre 100 ms per cambio	Mean excess above 100 ms per transition	Mittlere Überschreitung von 100 ms pro Wechsel
 CPU impegnata anche da altre attività. Profilo invariato. Il benchmark riproverà alla prossima partita.	Other tasks are using the CPU. Profile unchanged. The benchmark will try again next game.	Weitere Anwendungen nutzen die CPU. Das Profil bleibt unverändert. Der Benchmark wird beim nächsten Spiel wiederholt.
 Carico CPU elevato · Profilo invariato	High CPU load · Profile unchanged	Hohe CPU-Last · Profil unverändert
+Il motore sta ricompilando gli shader. Il profilo resta invariato fino alla prossima misurazione.	The engine is rebuilding shaders. The profile stays unchanged until the next benchmark.	Die Shader werden neu kompiliert. Das Profil bleibt bis zur nächsten Messung unverändert.
+Ricompilazione shader · Profilo invariato	Rebuilding shaders · Profile unchanged	Shader werden neu kompiliert · Profil unverändert

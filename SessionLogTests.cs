@@ -86,8 +86,8 @@ namespace Rink {
     log.Record("NHL27STARTTIME game load end, shaders ready t=7730 ms (waited 0 ms for the shader start-up)");
     log.Record(lines[1]);log.Record(begin);log.Record(end);
    }
-   check(progress.Count>=2&&progress.Count<=3&&progress.Last()==ready+"  ·  Pipeline pronte  ·  1932 / 1932"&&
-    (progress.Count!=3||progress[1]=="Shader pronti  ·  688  ·  Preparazione pipeline…"),"use real totals, deduplicate progress and restore game state");
+   check(progress.Count==3&&progress.Last()==ready+"  ·  Pipeline pronte  ·  1932 / 1932"&&
+    (progress[1]=="Programmi shader  ·  688  ·  Preparazione pipeline…"),"use real totals, deduplicate progress and restore game state");
    check(ticks.SequenceEqual(new[]{"60.0"}),"first tick still reaches live counter");
    progress.Clear();
    using(var log=new SessionLog(TextWriter.Null,new SessionOutcome(),null,null,progress.Add,ready)){
@@ -95,7 +95,20 @@ namespace Rink {
     log.Record(store.Replace("1932","1935").Replace("0 failed","2 failed").Replace("0 past","1 past").Replace("programs;","programs (not all compiled);"));
     log.Record(lines[1]);log.Record(end);
    }
-   check(progress.Count==2&&progress.Last()==ready+"  ·  Pipeline pronte  ·  1932 / 1935","failures and timeouts excluded from ready count");
+   check(progress.Count==2&&progress.Last()==ready+"  ·  Pipeline preparate in parte  ·  1932 / 1935","failures and timeouts excluded from ready count");
+   string noBuild=store.Replace("1492 in","0 in").Replace("440 were","0 were");
+   foreach(var prepState in new[]{
+    new[]{noBuild.Replace("0 without","1932 without"),"Cache pipeline in ricostruzione"},
+    new[]{noBuild.Replace("0 failed","1932 failed"),"Preparazione pipeline non riuscita"},
+    new[]{noBuild.Replace("1932 stored","2940 stored").Replace("built 0 in","built 606 in").Replace("0 without","2334 without"),"Pipeline preparate in parte  ·  606 / 2940"},
+    new[]{"Pipeline store: 0 pipelines stored, none built at start-up","Cache pipeline vuota"}
+   }){
+    progress.Clear();
+    using(var log=new SessionLog(TextWriter.Null,new SessionOutcome(),null,null,progress.Add,ready)){
+     log.Record(begin);log.Record(prepState[0]);log.Record(end);
+    }
+    check(progress.Count==2&&progress.Last()==ready+"  ·  "+prepState[1],"pipeline status: "+prepState[1]);
+   }
    progress.Clear();
    using(var log=new SessionLog(TextWriter.Null,new SessionOutcome(),null,null,progress.Add,ready)){
     log.Record(store.Replace("1932","102"));
