@@ -42,12 +42,52 @@ Launcher exit=0x00000000";
   foreach(string line in log.Split('\n'))info.Line(line.TrimEnd('\r'));
   return info;
  }
+ // Include the initial menu and return to play. Those mixed reports
+ // alone must not qualify as two observed entries after play started.
+ static SessionInfo RecoveryLog(int entries,bool slow=false,bool complete=true,int entryMs=0,int returnMs=0){
+  var s=new SessionInfo();
+  s.Line("Launcher profile=Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0");
+  s.Line("NHL27PRESENT window=3840x2160 source=3840x2160 image=3840x2160+0+0 mode=keep-aspect-fills");
+  s.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1 at 2.0 s flips=60 (flips at rate 1)");
+  s.Line("NHL27WHYSUM t=5 win=5.00 frames=160 slow=0 rate=1 mixed=1 dt=5000");
+  s.Line("NHL27FRAMETIME t=5 frames=160 max=33.3ms over50=0");
+  s.Line("NHL27FLIPRATE: handle=1 rate=1 -> 0 at 9.0 s flips=230 (flips at rate 0)");
+  s.Line("NHL27WHYSUM t=10 win=5.00 frames=160 slow=0 rate=0 mixed=1 dt=5000");
+  s.Line("NHL27FRAMETIME t=10 frames=160 max=33.3ms over50=0");
+  for(int t=15;t<=110;t+=5){
+   s.Line("NHL27WHYSUM t="+t+" win=5.00 frames=300 slow=0 rate=0 mixed=0 dt=5000");
+   s.Line("NHL27FRAMETIME t="+t+" frames=300 max=16.7ms over50=0");
+  }
+  for(int i=0;i<entries;i++){
+   int t=115+i*10;
+   s.Line("NHL27FLIPRATE: handle=1 rate=0 -> 1 at "+(t-4)+".0 s flips="+(6295+i*450)+" (flips at rate 1)");
+   int entry=slow?170:i==0?entryMs:0;
+   if(entry>0)s.Line("NHL27HITCHWHY t="+(t-4)+".20 dt="+entry+"ms rate=1 chg=200 q_wait=90");
+   s.Line("NHL27WHYSUM t="+t+" win=5.00 frames=180 slow="+(entry>0?1:0)+" rate=1 mixed=1 dt=5000");
+   s.Line("NHL27FRAMETIME t="+t+" frames=180 "+(entry>0?"max="+entry+"ms over50=1":"max=33.3ms over50=0"));
+   if(i+1<entries){
+    s.Line("NHL27FLIPRATE: handle=1 rate=1 -> 0 at "+(t+1)+".0 s flips="+(6445+i*450)+" (flips at rate 0)");
+    int back=i==0?returnMs:0;
+    if(back>0)s.Line("NHL27HITCHWHY t="+(t+1)+".20 dt="+back+"ms rate=0 chg=200 q_wait=90");
+    s.Line("NHL27WHYSUM t="+(t+5)+" win=5.00 frames=270 slow="+(back>0?1:0)+" rate=0 mixed=1 dt=5000");
+    s.Line("NHL27FRAMETIME t="+(t+5)+" frames=270 "+(back>0?"max="+back+"ms over50=1":"max=33.3ms over50=0"));
+   }else if(complete)s.Line("NHL27WHYSUM t="+(t+5)+" win=5.00 frames=150 slow=0 rate=1 mixed=0 dt=5000");
+  }
+  s.Line("Launcher exit=0x00000000");
+  return s;
+ }
  static void CheckCoverage(Action<bool,string> check){
   var s=CoverageLog();
   check(s.ToScene.ObservedChanges==2&&s.ToIce.ObservedChanges==1&&s.ToScene.LongChanges==1&&
    s.ExcessPerChange(s.ToScene)==50&&s.ExcessPerChange(s.ToIce)==0,"include clean changes, sum late frames across windows, ignore age over 1000 ms");
   var edge=CoverageLog("chg=1001","chg=1000");
   check(edge.ExcessPerChange(edge.ToIce)==110,"include age exactly 1000 ms on return");
+  check(s.ToScene.ChangesAt150==1&&s.ToIce.ChangesAt150==0&&edge.ToIce.ChangesAt150==1,
+   "separate 150 ms changes by direction and exclude frames after the first second");
+  check(CoverageLog("dt=160ms","dt=149.9ms").ToScene.ChangesAt150==0&&
+   CoverageLog("dt=160ms","dt=150ms").ToScene.ChangesAt150==1&&
+   CoverageLog("dt=140ms","dt=151ms").ToScene.ChangesAt150==1,
+   "include the 150 ms boundary without double counting across windows");
   s.Truncated=true;
   check(!s.ExcessPerChange(s.ToScene).HasValue&&s.ToScene.Excess100==100,"partial data retains raw totals only");
   foreach(var bad in new[]{CoverageLog("60 FPS","120 FPS"),CoverageLog("FG=0","FG=1"),CoverageLog("chg=421","chg=bad"),
@@ -60,9 +100,11 @@ Launcher exit=0x00000000";
    check(!bad.ExcessPerChange(bad.ToScene).HasValue&&!bad.ExcessPerChange(bad.ToIce).HasValue,"require complete, consistent rate telemetry");
   s=CoverageLog();s.Resizes++;
   check(!s.ExcessPerChange(s.ToScene).HasValue,"hide per-change cost after resize");
-  const string row="Cambi osservati   2   ·   Eccesso medio oltre 100 ms per cambio   50.00 ms";
+  const string row="Cambi osservati   2   ·   Cambi ≥ 150 ms   1\nEccesso medio oltre 100 ms per cambio   50.00 ms";
   check(UiLanguage.Translate(row,"EN").Contains("Mean excess above 100 ms per transition")&&
    UiLanguage.Translate(row,"DE").Contains("Mittlere Überschreitung von 100 ms pro Wechsel"),"localized average per change");
+  check(UiLanguage.Translate(row,"EN").Contains("Transitions ≥ 150 ms")&&
+   UiLanguage.Translate(row,"DE").Contains("Wechsel ≥ 150 ms"),"localized count at 150 ms");
  }
  public static void Run(Action<bool,string> check,string storage){
   CheckCoverage(check);
@@ -102,6 +144,14 @@ Launcher exit=0x00000000";
   check(!stalls.StallSummary.Contains("Prima del primo"),"no early classification for partial data");
   stalls.Line("NHL27HITCHWHY t=244.01 dt=5000.9ms rate=1");
   check(stalls.Stalls.PeakPipelineText=="—"&&stalls.Stalls.LongPipeline==2,"absent pipeline measurement is unknown");
+  foreach(string key in new[]{"d_cwait","d_compile","g_compile"}){
+   var compiled=Log(2);
+   compiled.Line("NHL27HITCHWHY t=205.99 dt=416.9ms rate=1 chg=400 d_pipe=9.7+0.0+0.0/30/2.1 "+key+"=217.7+0.0+0.0/11/169.7 q_wait=0.0+113.3+0.0/3/91.0");
+   check(compiled.ToScene.WaitBursts==2&&!compiled.RepeatedSceneWaits&&compiled.ToScene.ChangesAt150==3&&
+    compiled.ChangePeak==416.9&&compiled.PipeMs==9.7,"keep measured pause without tuning on compilation "+key);
+   compiled.Line("NHL27HITCHWHY t=212.33 dt=152ms rate=1 chg=210 d_cwait=25 g_compile=19 d_compile=22 d_pipe=15 g_read=62");
+   check(compiled.RepeatedSceneWaits&&compiled.ToScene.WaitBursts==3,"do not add overlapping counters "+key);
+  }
   var s=Log(2);
   check(s.ToScene.Over100==2&&s.ToIce.Over50==0&&s.ToScene.WaitBursts==2&&!s.RepeatedSceneWaits,"warmup and duplicate suppression");
   s.Line("NHL27HITCHWHY t=104.28 dt=102ms rate=1 chg=423 q_wait=38");
@@ -143,13 +193,21 @@ Launcher exit=0x00000000";
   check(plan.State.TrimForCuts,"remember scene trim");
   r.SceneWaits=null;
   check(plan.Finish(r,0)&&plan.Finish(r,0)&&plan.State.TrimUhd&&plan.State.Good==0,"missing logs cannot demonstrate recovery");
-  var clean=Log(0);
-  for(int j=1;j<=3;j++){
-   var stamp=(100+5*j).ToString();
-   clean.Line("NHL27WHYSUM t="+stamp+" win=5.00 frames=180 slow=0 rate=1 mixed=1 dt=5000");
-   clean.Line("NHL27FRAMETIME t="+stamp+" frames=180 max=33.3ms over50=0");
+  var one=RecoveryLog(1,true);
+  check(one.TransitionPairs==3&&one.ToScene.ObservedChanges==1&&one.ExcessPerChange(one.ToScene)==70&&
+   one.SceneReview==null,"the initial menu and return to play cannot establish scene recovery");
+  check(RecoveryLog(2).SceneReview==null&&RecoveryLog(3,false,false).SceneReview==null,
+   "require three observed scene entries and coverage of the final change");
+  check(RecoveryLog(3,true).SceneReview==true,"retain the conservative hold after repeated scene waits");
+  foreach(var late in new[]{RecoveryLog(3,entryMs:150),RecoveryLog(3,returnMs:151)}){
+   check(late.ExcessPerChange(late.ToScene).HasValue&&late.ExcessPerChange(late.ToIce).HasValue&&
+    late.SceneReview==null&&!late.RepeatedSceneWaits,"one 150 ms transition neither trims nor restores 4K scale");
+   r.SceneWaits=late.SceneReview;
+   check(plan.Finish(r,0)&&plan.State.TrimForCuts&&plan.State.Good==0,"keep the previous trim after an isolated pause");
   }
-  check(clean.SceneReview==false,"three paired changes");
+  check(RecoveryLog(3,entryMs:149,returnMs:149).SceneReview==false,"sub-threshold isolated changes allow recovery");
+  var clean=RecoveryLog(3);
+  check(clean.ToScene.ObservedChanges==3&&clean.SceneReview==false,"three verified scene entries");
   r.SceneWaits=clean.SceneReview;
   check(plan.Finish(r,0)&&plan.Finish(r,0)&&!plan.State.TrimUhd&&!plan.State.TrimForCuts,"recover quality on stable sessions");
   var nv=Card.Parse("SYS|i9|32508|3840|2160|120|1\nGPU|NVIDIA GeForce RTX 5080|10de|16384|1234");

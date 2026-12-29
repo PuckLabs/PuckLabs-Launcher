@@ -434,7 +434,7 @@ partial class Launcher {
    if(generation!=version)return;
    bool same=card.Key==c.Key&&c.Known;c=card;
    if(!same){profile=streamPreset?3:Core.Last(c);Load();}
-   if(streamPreset){streamPreset=false;p=Setup.StreamProfile(c,p,directRequested);selected=p.GameScale?-1:3;changed=false;}
+   if(streamPreset){streamPreset=false;p=Setup.StreamProfile(c,p,directRequested);selected=p.GameScale||p.MatchesCareer()?-1:3;changed=false;}
    Draw();ShowMemory();Lock(false);RefreshLastGame();if(!directRequested&&!Core.ValidGame(p.Game))Go(8);
    if(directRequested){
     directRequested=false;
@@ -617,7 +617,7 @@ partial class Launcher {
   On("Check",()=>Prepare(false));On("Play",PlayClick);On("Detect",()=>Detect());On("AMD",()=>OpenAMD());
   On("Drivers",()=>OpenUrl(c.Driver));On("VCRedist",()=>OpenUrl("https://learn.microsoft.com/it-it/cpp/windows/latest-supported-vc-redist"));
   On("FitStream",()=>FitDisplay());On("CheckStream",()=>ShowStream());On("StreamLog",()=>Go(3));
-  On("LoadStream",()=>{p=Setup.StreamProfile(c,p,false);selected=p.GameScale?-1:3;changed=true;Draw();Go(0);Tell("Profilo 4K a 60 FPS applicato al gioco. Salva per mantenerlo.");});
+  On("LoadStream",()=>{p=Setup.StreamProfile(c,p,false);selected=p.GameScale||p.MatchesCareer()?-1:3;changed=true;Draw();Go(0);Tell("Profilo 4K a 60 FPS applicato al gioco. Salva per mantenerlo.");});
   On("CopyStream",()=>{Clipboard.SetText("\""+Path.Combine(Core.Here,"PuckLabs.exe")+"\" --apollo-4k");Tell("Comando copiato. In Apollo abilita il display virtuale.");});
   On("SwitchCas",()=>{
    var choices=new List<string>{"Principale   ·   Carriera abituale","Prova CAS 06 + 35   ·   Salvataggi separati"};

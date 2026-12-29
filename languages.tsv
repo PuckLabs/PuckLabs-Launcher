@@ -977,7 +977,7 @@ Il passaggio a 30 FPS scatta ancora. La scala resta al 64% in 4K.	Stutters persi
 Gioca almeno un minuto dopo il riscaldamento. Su Radeon in 4K il test valuta anche i passaggi a 30 FPS.	Play for at least a minute after warm-up. In 4K on Radeon, the test also checks transitions to 30 FPS.	Spiele nach dem Aufwärmen mindestens eine Minute. In 4K auf Radeon prüft der Test auch Wechsel auf 30 FPS.
 Scala richiesta	Requested scale	Angeforderte Skalierung
 Sostituire le modifiche non salvate con il profilo Carriera?	Replace unsaved changes with the Career preset?	Ungespeicherte Änderungen durch das Karriereprofil ersetzen?
-Pochi cambi di scena per un confronto. La scala resta al 64%.	Too few scene changes to compare. The scale stays at 64%.	Zu wenige Szenenwechsel für einen Vergleich. Die Skalierung bleibt bei 64 %.
+Fluidità nei cambi di scena da confermare. La scala resta al 64%.	Scene transitions need another check. The scale stays at 64%.	Szenenwechsel müssen erneut geprüft werden. Die Skalierung bleibt bei 64 %.
 Pause ≥ 1 s a 30 FPS richiesti	Stalls ≥ 1 s at a 30 FPS target	Pausen ≥ 1 s bei 30 Ziel-FPS
 Prima del primo tratto di azione	Before the first gameplay interval	Vor dem ersten Spielabschnitt
 Pipeline durante il picco	Pipeline time during the longest stall	Pipeline-Zeit beim längsten Stillstand
@@ -1148,6 +1148,7 @@ Core CPU   ·   Comandi grafici separati	CPU cores   ·   Graphics commands sepa
 Core CPU   ·   Separazione non confermata	CPU cores   ·   Separation unconfirmed	CPU-Kerne   ·   Trennung nicht bestätigt
 Standard	Standard	Standard
 Cambi osservati	Observed transitions	Erfasste Wechsel
+Cambi ≥ 150 ms	Transitions ≥ 150 ms	Wechsel ≥ 150 ms
 Eccesso medio oltre 100 ms per cambio	Mean excess above 100 ms per transition	Mittlere Überschreitung von 100 ms pro Wechsel
 CPU impegnata anche da altre attività. Profilo invariato. Il benchmark riproverà alla prossima partita.	Other tasks are using the CPU. Profile unchanged. The benchmark will try again next game.	Weitere Anwendungen nutzen die CPU. Das Profil bleibt unverändert. Der Benchmark wird beim nächsten Spiel wiederholt.
 Carico CPU elevato · Profilo invariato	High CPU load · Profile unchanged	Hohe CPU-Last · Profil unverändert

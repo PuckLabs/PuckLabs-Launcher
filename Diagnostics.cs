@@ -93,7 +93,8 @@ partial class Launcher {
    if(!mean.HasValue)continue;
    if(changes==""){changes="Cambi > 50 ms   0";timing="";}
    timing+=(timing==""?"":"\n")+(direction==a.ToScene?"→ 30 FPS":"→ 60 FPS")+"   ·   Cambi osservati   "+direction.ObservedChanges+
-    "   ·   Eccesso medio oltre 100 ms per cambio   "+mean.Value.ToString("0.00")+" ms";
+    "   ·   Cambi ≥ 150 ms   "+direction.ChangesAt150+
+    "\nEccesso medio oltre 100 ms per cambio   "+mean.Value.ToString("0.00")+" ms";
   }
   if(a.ChangeHitches.Any)timing+="\n"+WaitRow(a.ChangeHitches)+"\nOgni voce conta le attese oltre 25 ms. Lo stesso scatto può comparire in più voci.";
   const string shortHelp="Campioni interni di circa 1 s dopo la prima fase di gioco, inclusi cambi, menu e replay. Il minimo su un secondo mobile sullo schermo può essere più basso.";

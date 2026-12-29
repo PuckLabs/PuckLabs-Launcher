@@ -90,9 +90,8 @@ public sealed class BenchRun {
   }catch{data.Failed=true;return true;}
  }
  bool Accept(string line){
-  // When the engine changes shader formats the old pipeline list can
-  // survive without a single usable program. Keep timing this session,
-  // but do not use first-run compilation stalls to tune the next one.
+  // Missing programs, errors and timeouts can leave the entire store
+  // unusable. Keep timing this session without tuning the next one.
   if(line.StartsWith("Pipeline store:",StringComparison.Ordinal)&&SessionInfo.NeedsPipelineRebuild(line)){
    data.Rebuilding=true;
    return true;
@@ -179,7 +178,8 @@ public sealed class BenchPlan {
   return p.ParallelCopies.HasValue&&p.CanShareCopies(card)||p.EarlyReadback.HasValue&&p.CanScheduleReads(card);
  }
  public static bool PreferManual(Setup saved,Card card,DateTime savedAt,DateTime planAt){
-  return (saved.GameScale||ManualTransfers(saved,card))&&savedAt>planAt;
+  return savedAt>planAt&&(saved.GameScale||saved.TrackCareer()||saved.ReplayUhd()||
+   !saved.StandardPrebuild||ManualTransfers(saved,card));
  }
  public static string Identity(Card c,Setup p,int slot){return Identity(c,p,slot,Core.FaceoffName);}
  internal static string LegacyIdentity(Card c,Setup p,int slot){return Identity(c,p,slot,"Faceoff 0.70.1");}

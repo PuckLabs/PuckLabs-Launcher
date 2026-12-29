@@ -313,6 +313,7 @@ public class SessionInfo {
   public int ObservedChanges {get;internal set;}
   public int SlowChanges {get;private set;}
   public int LongChanges {get;private set;}
+  public int ChangesAt150 {get;private set;}
   public double Peak,PeakTime,PeakAge;
   // Sum only the part of each interval that exceeds 100 ms. Unlike the
   // maximum this distinguishes a single late frame from repeated pauses.
@@ -320,14 +321,14 @@ public class SessionInfo {
   public double PeakReadHop {get;private set;}
   public int PeakReadRequests {get;private set;}
   double currentStart=-10;
-  bool currentLong;
+  bool currentLong,current150;
   double lastBurst=-10;
-  internal void Add(double end,double ms,double age,double pipe,double read,double queue,double readHop,int readCount){
+  internal void Add(double end,double ms,double age,double compilation,double read,double queue,double readHop,int readCount){
    // The engine rounds t to 10 ms and chg to 1 ms. Several reports
    // for the same rate change can differ by up to 11 ms after subtraction.
    double start=end-age/1000;
    if(start>currentStart+0.012){
-    currentStart=start;SlowChanges++;currentLong=false;
+    currentStart=start;SlowChanges++;currentLong=current150=false;
    }
    Over50++;
    if(ms>Peak){
@@ -337,8 +338,10 @@ public class SessionInfo {
    if(ms<=100)return;
    Over100++;Excess100+=ms-100;
    if(!currentLong){LongChanges++;currentLong=true;}
+   // Count each direction change once, including a frame exactly on the threshold.
+   if(ms>=150&&!current150){ChangesAt150++;current150=true;}
    // Keep the conservative one-second separation for automatic advice.
-   if(start-lastBurst>=1&&pipe<=25&&(read>25||queue>25)){
+   if(start-lastBurst>=1&&compilation<=25&&(read>25||queue>25)){
     lastBurst=start;WaitBursts++;
    }
   }
@@ -450,8 +453,12 @@ public class SessionInfo {
      ProfileUsed!="Faceoff 2160p FSR 2 60 FPS FIFO=True FG=0"||
      UHDWindows!=Turns||UHDWindows<18||UHDSeconds<90)return null;
   if(ToScene.WaitBursts>=3)return true;
-  // A run without enough timed changes cannot demonstrate recovery.
-  if(TransitionPairs<3)return null;
+  // One hitch cannot trigger a reduction. It also cannot prove that
+  // a previous reduction is safe to undo, in either direction.
+  if(ToScene.ChangesAt150>0||ToIce.ChangesAt150>0)return null;
+  // Mixed reports can include the initial menu and returns to the ice.
+  // Only a complete trace with three entries after play can show recovery.
+  if(TransitionPairs<3||ToScene.ObservedChanges<3||!ExcessPerChange(ToScene).HasValue)return null;
   return false;
  }}
  public bool RepeatedSceneWaits {get{return SceneReview==true;}}
@@ -555,17 +562,20 @@ public class SessionInfo {
  }
  // A timing is a scalar or a+b+c/count/peak. Count each category at most
  // once per frame. The categories can overlap, so they are never added.
- static readonly Regex WaitField=new Regex(@" (d_pipe|g_read|q_wait)=(\d+(?:\.\d+)?)(?:\+(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)/(\d+)/\d+(?:\.\d+)?)?(?= |$)");
+ static readonly Regex WaitField=new Regex(@" (d_pipe|g_read|q_wait|d_cwait|d_compile|g_compile)=(\d+(?:\.\d+)?)(?:\+(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)/(\d+)/\d+(?:\.\d+)?)?(?= |$)");
  void ReadHitch(string line,Match header){
   double dt=Number(header.Groups[2]);
   cuts.Hitch(line,header,dt);
   if(dt<=50&&line.IndexOf(" d_pipe=",StringComparison.Ordinal)<0)return;
-  double pipe=0,read=0,queue=0,readHop=0;int readCount=0;bool hasPipe=false;
+  double pipe=0,compile=0,read=0,queue=0,readHop=0;int readCount=0;bool hasPipe=false;
   foreach(Match field in WaitField.Matches(line)){
    double ms=Number(field.Groups[2])+Number(field.Groups[3])+Number(field.Groups[4]);
    if(double.IsInfinity(ms))continue;
    switch(field.Groups[1].Value){
     case "d_pipe":pipe=ms;hasPipe=true;break;
+    // Compilation and waiting on a worker can overlap. A long wait in
+    // either category excludes this frame from the scale decision only.
+    case "d_cwait":case "d_compile":case "g_compile":compile=Math.Max(compile,ms);break;
     case "g_read":
      read=ms;
      // g_read includes writes. Only the third subfield is the time
@@ -603,7 +613,7 @@ public class SessionInfo {
     lastChangeHitch=end;ChangeOver50++;
     if(dt>100)ChangeOver100++;
     ChangePeak=Math.Max(ChangePeak,dt);
-    (rate=="1"?ToScene:ToIce).Add(end,dt,age,pipe,read,queue,readHop,readCount);
+    (rate=="1"?ToScene:ToIce).Add(end,dt,age,Math.Max(pipe,compile),read,queue,readHop,readCount);
     CountWaits(ChangeHitches,pipe,read,queue);
    }
   }
@@ -616,12 +626,23 @@ public class SessionInfo {
  }
  static readonly Regex Memory=new Regex(@"^NHL27MEM t=[\d.]+ vram_used_mb=(\d+) budget_mb=(\d+)");
  static readonly Regex Cache=new Regex(@"^Pipeline store: (\d+) stored; built (\d+) in .*?; (\d+) were built already, (?<missing>\d+) without their programs, (\d+) failed(?:, (?<limit>\d+) past the time limit)?");
+ internal const string EmptyPipelineStore="Pipeline store: 0 pipelines stored, none built at start-up";
+ // Keep raw counters for older logs. Startup status and automatic tuning
+ // require a complete report whose categories account for every entry.
+ static readonly Regex StartupStore=new Regex(@"^Pipeline store: ([0-9]{1,8}) stored; built ([0-9]{1,8}) in [0-9.]{1,12}s after [0-9.]{1,12}s for the programs(?: \(not all compiled\))?; ([0-9]{1,8}) were built already, ([0-9]{1,8}) without their programs, ([0-9]{1,8}) failed, ([0-9]{1,8}) past the time limit, [0-9]{1,5} threads$");
+ internal static bool PipelineCounts(string line,out int total,out int done,out int missing){
+  total=done=missing=0;
+  if(line.Length>=320)return false;
+  var m=StartupStore.Match(line);
+  if(!m.Success)return false;
+  total=int.Parse(m.Groups[1].Value);
+  done=int.Parse(m.Groups[2].Value)+int.Parse(m.Groups[3].Value);
+  missing=int.Parse(m.Groups[4].Value);
+  return total>0&&done+missing+int.Parse(m.Groups[5].Value)+int.Parse(m.Groups[6].Value)==total;
+ }
  internal static bool NeedsPipelineRebuild(string line){
-  var m=Cache.Match(line);
-  int stored,missing;
-  return m.Success&&int.TryParse(m.Groups[1].Value,out stored)&&stored>0&&
-   int.TryParse(m.Groups["missing"].Value,out missing)&&missing==stored&&
-   m.Groups[2].Value=="0"&&m.Groups[3].Value=="0";
+  int total,done,missing;
+  return PipelineCounts(line,out total,out done,out missing)&&done==0;
  }
  static double Number(Group g){double v;return double.TryParse(g.Value,NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&!double.IsInfinity(v)?v:0;}
  void Pair(){
@@ -699,20 +720,26 @@ public class SessionInfo {
   if(capturedEngine==null&&(line=="Launcher engine="+Core.FaceoffName||line=="Launcher engine=Faceoff 0.70.1"||line=="Launcher engine=Faceoff 0.60.1"||line=="Launcher engine=duy64 290"))
    capturedEngine=line.Substring("Launcher engine=".Length);
   if(line=="Launcher resolution_scale=game")GameScale=true;
-  if(ProfileUsed==null&&ProfileRx.IsMatch(line))ProfileUsed=line.Substring("Launcher profile=".Length);
-  else if(line.StartsWith("Launcher profile=",StringComparison.Ordinal))cuts.Invalid=true;
+  if(line.StartsWith("Launcher profile=",StringComparison.Ordinal)){
+   if(ProfileUsed==null&&ProfileRx.IsMatch(line))ProfileUsed=line.Substring("Launcher profile=".Length);
+   else cuts.Invalid=true;
+  }
   if(line.StartsWith("NHL27ENV KYTY_",StringComparison.Ordinal))cuts.Environment(line);
   if(line.IndexOf("000000000020d044",StringComparison.OrdinalIgnoreCase)>=0)seenLoadingSize=true;
   Match m;
   if(!line.StartsWith("NHL27",StringComparison.Ordinal)){
-   if((m=DisplayRx.Match(line)).Success){Desktop=m.Groups[1].Value;DesktopHz=m.Groups[2].Value;}else if(line.StartsWith("Pipeline store:")&&(m=Cache.Match(line)).Success){
+   if(line.StartsWith("Launcher desktop=",StringComparison.Ordinal)&&(m=DisplayRx.Match(line)).Success){Desktop=m.Groups[1].Value;DesktopHz=m.Groups[2].Value;}
+   else if(line==EmptyPipelineStore)Stored=Built=Already=MissingPrograms=Failed=PastLimit=0;
+   else if(line.StartsWith("Pipeline store:",StringComparison.Ordinal)&&(m=Cache.Match(line)).Success){
     Stored=(int)Number(m.Groups[1]);Built=(int)Number(m.Groups[2]);Already=(int)Number(m.Groups[3]);Failed=(int)Number(m.Groups[4]);
     MissingPrograms=(int)Number(m.Groups["missing"]);PastLimit=(int)Number(m.Groups["limit"]);
    }
    return;
   }
-  if((m=ScaleRx.Match(line)).Success)Applied=Number(m.Groups[1]);
-  else if((m=RCASRx.Match(line)).Success)RCAS=Number(m.Groups[1]);
+  // Most lines are unrelated to these anchored patterns. Keep fault checks
+  // above the fast paths and invalidate malformed timing records below.
+  if(line.StartsWith("NHL27RES: applied scale ",StringComparison.Ordinal)&&(m=ScaleRx.Match(line)).Success)Applied=Number(m.Groups[1]);
+  else if(line.StartsWith("NHL27FSR version=1 status=RCAS ",StringComparison.Ordinal)&&(m=RCASRx.Match(line)).Success)RCAS=Number(m.Groups[1]);
   else if(line.StartsWith("NHL27FSR version=1 status=fallback"))RCAS=-1;
   else if(line.StartsWith("NHL27FLIPRATE",StringComparison.Ordinal)){
    cuts.Flip(line,this);gaps.Flip(line);
@@ -720,7 +747,7 @@ public class SessionInfo {
    seenMenu=true;ScenesUnlocked|=line.Contains("(flips at rate 0)");
    if(line=="NHL27FLIPRATE: handle=1 rate=0 -> 1"||line.StartsWith("NHL27FLIPRATE: handle=1 rate=0 -> 1 ",StringComparison.Ordinal))menuBeforePlay=true;
   }
-  else if((m=Rate.Match(line)).Success){
+  else if(line.StartsWith("NHL27WHYSUM t=",StringComparison.Ordinal)&&(m=Rate.Match(line)).Success){
    double end=Number(m.Groups[1]),duration=Number(m.Groups[2]);
    cuts.Window(m,end,duration);
    if(end<=windowTime||duration<=0)return;
@@ -757,20 +784,20 @@ public class SessionInfo {
     }
    }
    changeInWindow=false;Pair();
-  }else if((m=Tick.Match(line)).Success){
+  }else if(line.StartsWith("NHL27FPS t=",StringComparison.Ordinal)&&(m=Tick.Match(line)).Success){
    LastFps=Number(m.Groups[2]);ShortWindow(Number(m.Groups[1]),LastFps);Total+=LastFps;Samples++;Recent.Enqueue(LastFps);if(Recent.Count>60)Recent.Dequeue();
-  }else if((m=PeakRx.Match(line)).Success){
+  }else if(line.StartsWith("NHL27FRAMETIME t=",StringComparison.Ordinal)&&(m=PeakRx.Match(line)).Success){
    gaps.FrameBoundary();frameTime=Number(m.Groups[1]);frameMax=Number(m.Groups[2]);late=(int)Number(m.Groups[3]);
    Peak=Math.Max(Peak,frameMax);Over50+=late;Pair();
-  }else if((m=Memory.Match(line)).Success){
+  }else if(line.StartsWith("NHL27MEM t=",StringComparison.Ordinal)&&(m=Memory.Match(line)).Success){
    double budget=Number(m.Groups[2]);if(budget<=0)return;
    Used=Number(m.Groups[1]);Budget=budget;MaxVram=Math.Max(MaxVram,Used);MemSamples++;
    if(Used>Budget){Deficits++;Deficit=Math.Max(Deficit,Used-Budget);}
-  }else if((m=Hitch.Match(line)).Success){
+  }else if(line.StartsWith("NHL27HITCHWHY t=",StringComparison.Ordinal)&&(m=Hitch.Match(line)).Success){
    ReadHitch(line,m);
   }else if(line.StartsWith("NHL27HITCHWHY",StringComparison.Ordinal)||line.StartsWith("NHL27WHYSUM",StringComparison.Ordinal)){
    cuts.Invalid=true;
-  }else if((m=Pipeline.Match(line)).Success){
+  }else if(line.StartsWith("NHL27PIPEFIRST ",StringComparison.Ordinal)&&(m=Pipeline.Match(line)).Success){
    double ms=Number(m.Groups[1]);
    Compile=Math.Max(Compile,ms);
    // First-use events carry no frame timestamp. Never infer a specific
@@ -781,12 +808,12 @@ public class SessionInfo {
    int stored=(int)Number(m.Groups[2]);
    if(stored<=Number(m.Groups[1]))CachedThisRun=Math.Max(CachedThisRun,stored);
   }
-  else if((m=Swap.Match(line)).Success){
+  else if(line.StartsWith("NHL27VIDEO: swapchain present mode ",StringComparison.Ordinal)&&(m=Swap.Match(line)).Success){
    Mode=m.Groups[1].Value;
    if(WindowSize!=""&&WindowSize!=m.Groups[2].Value){cuts.Invalid=true;changeInWindow=true;uhdImage=CenteredUhd=false;FrameSize="";SourceSize="";}
    WindowSize=m.Groups[2].Value;
   }
-  else if((m=Present.Match(line)).Success){
+  else if(line.StartsWith("NHL27PRESENT window=",StringComparison.Ordinal)&&(m=Present.Match(line)).Success){
    string next="Sorgente "+m.Groups[2].Value+"  →  immagine "+m.Groups[3].Value+" nella finestra "+m.Groups[1].Value;
    bool uhd=IsUhdImage(line);
    if(InitialRoute==""){
@@ -796,7 +823,9 @@ public class SessionInfo {
    uhdImage=uhd;CenteredUhd=uhd&&m.Groups[1].Value!="3840x2160";
    WindowSize=m.Groups[1].Value;SourceSize=m.Groups[2].Value;FrameSize=m.Groups[3].Value;
    Route=next;Reduced=m.Groups[2].Value!=m.Groups[3].Value;
-  }else if((m=Upscaling.Match(line)).Success){
+  }else if((line.StartsWith("NHL27FSR4 status=",StringComparison.Ordinal)||
+            line.StartsWith("NHL27XESS status=",StringComparison.Ordinal)||
+            line.StartsWith("NHL27DLSS status=",StringComparison.Ordinal))&&(m=Upscaling.Match(line)).Success){
    string name=m.Groups[1].Value.Replace("XESS","XeSS").Replace("FSR4","FSR"),status=m.Groups[2].Value;
    if(name=="XeSS"){
     if(status=="created"){
@@ -812,7 +841,7 @@ public class SessionInfo {
    else if(Status==""||status=="created")Status=name+" inizializzato, uscita da confermare.";
   }else if(line.StartsWith("NHL27FG:")){
    if(line.Contains("frame generation off for this session"))Generation="Generazione disattivata.";
-   else if((m=FG.Match(line)).Success&&Number(m.Groups[1])>0&&Generation=="")Generation="DLSS FG ha presentato più fotogrammi.";
+   else if(line.StartsWith("NHL27FG: stats ",StringComparison.Ordinal)&&(m=FG.Match(line)).Success&&Number(m.Groups[1])>0&&Generation=="")Generation="DLSS FG ha presentato più fotogrammi.";
   }
  }
  public string Surface {get{

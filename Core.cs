@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.3.2.0")]
-[assembly: AssemblyFileVersion("1.3.2.0")]
+[assembly: AssemblyVersion("1.3.3.0")]
+[assembly: AssemblyFileVersion("1.3.3.0")]
 [assembly: AssemblyTitle("PuckLabs")]
 [assembly: AssemblyProduct("PuckLabs")]
-[assembly: AssemblyInformationalVersion("1.3.2")]
+[assembly: AssemblyInformationalVersion("1.3.3")]
 [assembly: AssemblyDescription("Launcher indipendente per Windows x64")]
 namespace Rink {
 public class Card {
@@ -196,8 +196,9 @@ public class Setup {
   // Direct launches normalize the slot twice. Preserve a career override
   // and do not opt a generic slot into the career policy by enabling FIFO.
   if(!match&&slot.TrackCareer()){
-   // Preserve the lighter scale on all cards that offer this preset.
-   if(direct&&OffersReplay4K(card))stream.ScalePct=slot.ScalePct;
+   // The Apollo launcher and direct play must use the same fixed scale.
+   // Losing FIFO here also turns off the saved GPU read timing.
+   if(OffersReplay4K(card)){stream.Fifo=slot.Fifo;stream.ScalePct=slot.ScalePct;}
    if(MatchReadback(card))stream.EarlyReadback=slot.EarlyReadback;
   }else if(!match&&direct&&MatchReadback(card))stream.EarlyReadback=false;
   stream.Check(card);return stream;

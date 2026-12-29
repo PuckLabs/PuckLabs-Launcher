@@ -61,7 +61,7 @@ partial class Launcher {
  }
  string Explain(BenchState state){
   switch(state.Decision){
-   case "no-cuts":return "Pochi cambi di scena per un confronto. La scala resta al 64%.";
+   case "no-cuts":return "Fluidità nei cambi di scena da confermare. La scala resta al 64%.";
    case "cuts":return "Il gioco scatta quando passa a 30 FPS. Al prossimo avvio la scala in 4K scende al 64%.";
    case "hold-cuts":return "Il passaggio a 30 FPS scatta ancora. La scala resta al 64% in 4K.";
    case "down":return "Gli FPS sono calati più volte. La prossima partita userà un profilo più leggero.";

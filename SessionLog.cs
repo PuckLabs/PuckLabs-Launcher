@@ -69,20 +69,16 @@ namespace Rink {
      startup((m.Groups[1].Value=="0"?"":"Programmi shader  ·  "+m.Groups[1].Value+"  ·  ")+"Preparazione pipeline…");
     }
    }else if(ready==""&&line.StartsWith("Pipeline store: ",StringComparison.Ordinal)&&line.Length<320){
-    if(line=="Pipeline store: 0 pipelines stored, none built at start-up"){
+    if(line==SessionInfo.EmptyPipelineStore){
      ready="  ·  Cache pipeline vuota";
      return;
     }
-    var m=Regex.Match(line,@"^Pipeline store: ([0-9]{1,8}) stored; built ([0-9]{1,8}) in [0-9.]{1,12}s after [0-9.]{1,12}s for the programs(?: \(not all compiled\))?; ([0-9]{1,8}) were built already, ([0-9]{1,8}) without their programs, ([0-9]{1,8}) failed, ([0-9]{1,8}) past the time limit, [0-9]{1,5} threads$");
-    if(!m.Success)return;
-    int total=int.Parse(m.Groups[1].Value),done=int.Parse(m.Groups[2].Value)+int.Parse(m.Groups[3].Value);
-    int missing=int.Parse(m.Groups[4].Value);
-    int left=missing+int.Parse(m.Groups[5].Value)+int.Parse(m.Groups[6].Value);
-    if(total==0||done+left!=total)return;
+    int total,done,missing;
+    if(!SessionInfo.PipelineCounts(line,out total,out done,out missing))return;
     // A migrated store can have no usable records even after a successful
     // shader warm-up. Its counts cover only previously stored pipelines.
     if(done==0)ready=missing>0?"  ·  Cache pipeline in ricostruzione":"  ·  Preparazione pipeline non riuscita";
-    else ready=(left==0?"  ·  Pipeline pronte":"  ·  Pipeline preparate in parte")+"  ·  "+done+" / "+total;
+    else ready=(done==total?"  ·  Pipeline pronte":"  ·  Pipeline preparate in parte")+"  ·  "+done+" / "+total;
    }
   }
   // Match the first fps=([0-9.]+) exactly as before. Most ticks repeat

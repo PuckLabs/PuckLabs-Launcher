@@ -1,8 +1,8 @@
 <img src="https://raw.githubusercontent.com/PuckLabs/PuckLabs-Launcher/main/PuckLabs.svg" width="84" height="84" alt="PuckLabs">
 
-# PuckLabs 1.3.2
+# PuckLabs 1.3.3
 
-[Latest stable Windows release](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.3.2/PuckLabs-1.3.2-win-x64.zip) · [Release notes](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.3.2) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
+[Latest stable Windows release](https://github.com/PuckLabs/PuckLabs-Launcher/releases/download/v1.3.3/PuckLabs-1.3.3-win-x64.zip) · [Release notes](https://github.com/PuckLabs/PuckLabs-Launcher/releases/tag/v1.3.3) · [Report an issue](https://github.com/PuckLabs/PuckLabs-Launcher/issues)
 
 PuckLabs is a Windows launcher for the 2027 hockey game. It detects your GPU, suggests graphics settings and sets up Faceoff 0.70.2. The launcher supports English, Italian and German. Changing the launcher language leaves the game language unchanged.
 
@@ -19,7 +19,7 @@ To exit, return to the game menu and wait for saving to finish. Press **Alt+Tab*
 
 At launch, Faceoff prepares shaders and pipelines recorded on this PC. The pipeline stage can use up to 120 seconds by default. It finishes early when possible. Choose a shorter budget under Custom. New effects and arenas may still require compilation during play.
 
-The first game after the Faceoff 0.70.2 update may stutter while shaders rebuild. If the engine reports that none of the stored pipelines have usable programs, PuckLabs records the frame times and keeps your current quality settings. Leave the cache in place for the next launch.
+The first game after the Faceoff 0.70.2 update may stutter while shaders rebuild. If the engine cannot prepare any entries in a populated cache because of missing programs, errors or timeouts, PuckLabs records frame times and keeps your quality settings for the next run. Leave the cache in place for the next launch.
 
 ## Test system
 
@@ -54,7 +54,7 @@ On our test PC, we completed a full Be a Pro game in 4K, returned to the career 
 - **Short batches** combines Single wait with a 1.5 ms submission threshold. Faceoff checks the time after a complete work packet. This setting does not cap frame time. Select Standard to restore the original settings.
 - **Separate cores** keeps two additional cores free for graphics commands within Faceoff. Results varied across games. Diagnostics checks whether Windows applied the selection.
 
-Diagnostics shows the average time over 100 ms per transition in each direction. A 140 ms frame contributes 40 ms. A smooth transition contributes zero. This comparison requires a complete 60 FPS log with consistent timing and no display changes. The live benchmark reuses the fault checks performed by the session logger. If two consecutive CPU samples during play show at least 50% total load and a gap of 25 percentage points or more above the game process, Auto keeps the current settings and retries next game. The measurements remain visible. At a replay boundary, Auto keeps the on-ice FPS sample and excludes frame timing that also covers a different frame rate. Individual on-ice gaps above 50 ms still count when their timestamps place them inside the sample.
+Diagnostics counts transitions with at least one frame interval of 150 ms or more. It reports entries into scenes and returns to gameplay separately, alongside the average time over 100 ms per transition. A 140 ms frame contributes 40 ms. A smooth transition contributes zero. This comparison requires a complete 60 FPS log with consistent timing and no display changes. The live benchmark reuses the fault checks performed by the session logger. If two consecutive CPU samples during play show at least 50% total load and a gap of 25 percentage points or more above the game process, Auto keeps the current settings and retries next game. The measurements remain visible. At a replay boundary, Auto keeps the on-ice FPS sample and excludes frame timing that also covers a different frame rate. Individual on-ice gaps above 50 ms still count when their timestamps place them inside the sample.
 
 File checks use larger read buffers for engine files, renderer modules and save backups. The launcher still checks the full contents with SHA-256.
 
@@ -62,7 +62,7 @@ File checks use larger read buffers for engine files, renderer modules and save 
 
 **Diagnostics** shows how long the engine produced a 3840 × 2160 image during play. It checks both the source and the final image rectangle. The monitor and stream may show a lower resolution.
 
-For 4K streaming, request 3840 × 2160 at 60 FPS in Moonlight and enable Apollo’s virtual display. With that display active, save **4K · Match** in profile 3. **Stream** compares the client request with the Windows desktop. Check Moonlight’s statistics for the frame rate received by the client.
+For 4K streaming, request 3840 × 2160 at 60 FPS in Moonlight and enable Apollo’s virtual display. With that display active, save your 4K settings in profile 3. Both Apollo launch commands preserve fixed-scale profiles, including the 2304 × 1296 option and GPU read timing. **Stream** compares the client request with the Windows desktop. Check Moonlight’s statistics for the frame rate received by the client.
 
 ## Updates
 
@@ -81,8 +81,8 @@ For the known `0x27` read error, **Diagnostics → Try 1080p** opens a temporary
 <details>
 <summary>Performance and backups</summary>
 
-- The automatic benchmark targets 60 FPS on the ice. It skips warm-up, measures at least one minute of action and applies changes on the next launch. Saving **4K · Match** selects manual settings.
-- **Diagnostics** counts each affected frame rate change once. Hover over the count to see how many frame intervals exceeded 50 and 100 ms in the first second after each change, along with the longest interval and the cumulative time above 100 ms. A 150 ms interval contributes 50 ms to that total. Hover over the pipeline counts to see image copy times and intervals with more than 100 ms of pipeline work. The startup count includes the introduction up to the first full gameplay interval.
+- The automatic benchmark targets 60 FPS on the ice. It skips warm-up, measures at least one minute of action and applies changes on the next launch. A newer manual 4K preset or custom preparation time takes priority over an older benchmark result. After reducing the scale for repeated waits, Auto requires a complete log with at least three entries into scenes and no transitions of 150 ms or more in either direction before counting a run toward restoring the original scale. A single hitch does not lower the scale. Frames with more than 25 ms of pipeline work, shader compilation or waiting on a compiler still appear in Diagnostics, but do not count as evidence that the resolution is too high.
+- **Diagnostics** counts each affected frame rate change once. Hover over the count to see how many frame intervals exceeded 50 and 100 ms in the first second after each change, along with the longest interval and the cumulative time above 100 ms. A 150 ms interval contributes 50 ms to that total. The 150 ms counter counts each transition once, even when several frames hit the threshold. Hover over the pipeline counts to see image copy times and intervals with more than 100 ms of pipeline work. The startup count includes the introduction up to the first full gameplay interval.
 - A new graphics pipeline can briefly pause the game, including on the way back to the menu. Diagnostics reports slow first uses after gameplay begins separately from startup. Keep the local cache so Faceoff can prepare saved pipelines before the next game.
 - **Sessions** groups internal FPS into intervals of about five seconds. Gameplay excludes mixed intervals. The full view includes menus, bench scenes and replays.
 - **Temporary 4K** uses a display mode available at the current refresh rate. Some ultrawide desktops show a centered 3840 × 2160 image with bars on either side.
@@ -114,7 +114,7 @@ Install Visual Studio Build Tools with the x64 C++ desktop tools and Windows SDK
 .\build.ps1 -Test -Package
 ```
 
-The build runs the local test suite, checks 20 WPF configurations in all three languages and creates `artifacts\PuckLabs-1.3.2-win-x64.zip` and its SHA-256 file. The optional `.\Test-Downloads.ps1` checks two engine packages and five profiles over the network. Neither test launches the game.
+The build runs the local test suite, checks 20 WPF configurations in all three languages and creates `artifacts\PuckLabs-1.3.3-win-x64.zip` and its SHA-256 file. The optional `.\Test-Downloads.ps1` checks two engine packages and five profiles over the network. Neither test launches the game.
 
 Run the audit tool from the launcher directory.
 

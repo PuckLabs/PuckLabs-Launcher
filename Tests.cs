@@ -362,6 +362,16 @@ class TestBench{
   var matchEnv=match.Env(c);
   DateTime earlier=new DateTime(2026,1,1,12,30,0,DateTimeKind.Utc),later=earlier.AddMinutes(2);
   Check(BenchPlan.PreferManual(match,c,later,earlier)&&!BenchPlan.PreferManual(match,c,earlier,later)&&!BenchPlan.PreferManual(standard,c,later,earlier),"preserve the latest manual match across refresh rates and allow re-enabling auto");
+  foreach(var manualSetup in new[]{Setup.CareerProfile(c,p.Game,false),Setup.CareerProfile(c,p.Game,false,true),replay}){
+   Check(BenchPlan.PreferManual(manualSetup,c,later,earlier)&&!BenchPlan.PreferManual(manualSetup,c,earlier,later)&&
+    !BenchPlan.PreferManual(manualSetup,c,later,later),"honour a newer manual career or replay preset across refresh rates");
+  }
+  var manualBudget=standard.Copy();
+  foreach(int seconds in new[]{15,30,60,120}){
+   manualBudget.PrebuildSeconds=seconds;
+   Check(BenchPlan.PreferManual(manualBudget,c,later,earlier)==(seconds!=120)&&
+    !BenchPlan.PreferManual(manualBudget,c,earlier,later),"preserve the latest custom pipeline budget "+seconds);
+  }
   Check(match.MatchesPlayNow()&&!match.MatchesCareer()&&!match.MatchesIce(true)&&!match.MatchesIce(false)&&!plan.Matches(match),"match scale isolated from fixed presets");
   Check(match.Height==2160&&match.Upscale=="FSR 2"&&match.Fifo&&match.Fps==60&&match.Full&&match.Sharp==15&&match.Gen==0&&match.Auto&&match.Game==p.Game,"4K match output");
   Check(!matchEnv.ContainsKey("KYTY_NHL_RES_SCALE")&&!matchEnv.ContainsKey("KYTY_FORCE_FLIP_RATE")&&matchEnv["KYTY_LATE_FLIP_NOW"]=="0"&&matchEnv["KYTY_OUTPUT_1080P"]=="0","no scale polling or replay override");
@@ -415,6 +425,16 @@ class TestBench{
    var oldLight=Core.DecodeProfile(budgetJson.Serialize(savedLight).Replace(Core.FaceoffName,"Faceoff 0.60.1"));
    Check(Setup.StreamProfile(tested,oldLight,true).InternalW==2304&&oldLight.PrebuildSeconds==(seconds==60?120:seconds),
     "preserve legacy career scale when upgrading from 0.60.1 "+seconds);
+  }
+  foreach(bool lightScale in new[]{false,true})foreach(bool? timing in new bool?[]{null,false,true}){
+   var fixedSource=Setup.CareerProfile(tested,p.Game,true,lightScale);
+   fixedSource.EarlyReadback=timing;
+   var preview=Setup.StreamProfile(tested,fixedSource,false);
+   var directPlay=Setup.StreamProfile(tested,fixedSource,true);
+   Check(preview.MatchesCareer()&&preview.Auto&&!directPlay.Auto&&preview.InternalW==fixedSource.InternalW&&
+    preview.InternalH==fixedSource.InternalH&&preview.EarlyReadback==timing&&preview.UseEarlyReadback(tested)==fixedSource.UseEarlyReadback(tested)&&
+    preview.Env(tested).OrderBy(k=>k.Key).SequenceEqual(directPlay.Env(tested).OrderBy(k=>k.Key)),
+    "Apollo launcher and direct play preserve the same GPU timing and scale "+lightScale+" "+timing);
   }
   var lightDirect=Setup.StreamProfile(tested,Setup.StreamProfile(tested,lightSlot,true),true);
   Check(lightDirect.InternalW==2304&&lightDirect.InternalH==1296&&!lightDirect.UseEarlyReadback(tested)&&
@@ -841,6 +861,16 @@ class TestBench{
    var cacheStats=new SessionInfo();
    cacheStats.Line(emptyCache.Replace("2319 without","2314 without").Replace("0 failed","2 failed").Replace("0 past","3 past"));
    Check(cacheStats.Stored==2319&&cacheStats.MissingPrograms==2314&&cacheStats.PastLimit==3&&cacheStats.Failed==2,"separate incompatible programs from prebuild timeouts and failures");
+   cacheStats.Line("Pipeline store: 0 pipelines stored, none built at start-up");
+   Check(cacheStats.Stored==0&&cacheStats.Built==0&&cacheStats.Already==0&&cacheStats.MissingPrograms==0&&cacheStats.PastLimit==0&&cacheStats.Failed==0,"report an explicitly empty store instead of missing telemetry");
+   var mixedStore=emptyCache.Replace("2319 stored","3545 stored").Replace("0 past","1226 past").Replace("programs;","programs (not all compiled);");
+   var mixedCold=Scenario(plan,p,260);
+   Check(mixedCold.Line(mixedStore)&&mixedCold.Sample.Rebuilding&&mixedCold.Sample.Enough&&!mixedCold.Sample.CanTune&&
+    !plan.Finish(mixedCold.Sample,0)&&plan.State.Last==null,"skip tuning when incompatible programs and timeouts leave no usable pipelines");
+   Check(SessionInfo.NeedsPipelineRebuild(mixedStore.Replace("1226 past","1224 past").Replace("0 failed","2 failed"))&&
+    !SessionInfo.NeedsPipelineRebuild(mixedStore.Replace("1226 past","1225 past"))&&
+    !SessionInfo.NeedsPipelineRebuild(mixedStore.Replace("1226 past","1225 past").Replace("0 were","1 were")),
+    "require a complete startup report with zero usable pipelines before suspending tuning");
    var cold=Scenario(plan,p,260);
    Check(cold.Line(emptyCache)&&cold.Sample.Rebuilding&&cold.Sample.Enough&&cold.Sample.Low&&!cold.Sample.CanTune&&
     !plan.Finish(cold.Sample,0)&&plan.State.Last==null,"shader rebuild preserves slow samples without reducing quality");
@@ -1308,17 +1338,17 @@ class TestBench{
      rc17["kyty_emulator.exe"]=="93c87d08cea29973ef9964fecf9462c9dd69bf5b1eb52ccc7d8f3f06b60d8899"&&rc17.ContainsKey("cfgGlobal.json"),"current engine and required payload");
     Check(Core.ZipBytes(engineProfile)==127944187&&Core.Url(engineProfile).EndsWith("/v0.70.2/Faceoff-v0.70.2.zip")&&
      Core.ZipHash(engineProfile)=="002ffe709b6b0423cf1563bcf40ee8bd24372ab085035f0039b29ffd52ac3024","pinned archive identity");
-    Check(ReleaseFeed.Current=="1.3.2"&&ReleaseFeed.Display==ReleaseFeed.Current,"stable patch release");
+    Check(ReleaseFeed.Current=="1.3.3"&&ReleaseFeed.Display==ReleaseFeed.Current,"stable patch release");
     Check(ReleaseFeed.Select("["+feedRow(ReleaseFeed.Current)+"]","1.3.1-rc.2").Version==ReleaseFeed.Current,"stable patch supersedes preview");
     Check(ReleaseFeed.Select("["+feedRow("1.3.1-rc.2")+"]","1.3.0")==null,"stable users skip preview builds");
     var stableFeed="["+feedRow("1.3.0")+","+feedRow("1.2.0")+","+feedRow(ReleaseFeed.Current)+","+feedRow("1.2.2")+","+feedRow("1.2.1")+","+feedRow("1.1.0")+"]";
     // Keep upgrade paths independent of feed ordering and missing intermediate tags.
     var previewClients=Enumerable.Range(1,10).Select(sequence=>"1.0.0-rc."+sequence);
     var maintenanceClients=Enumerable.Range(0,10).Select(sequence=>"1.1."+sequence);
-    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0","1.2.1","1.2.2","1.3.0","1.3.1-rc.1","1.3.1-rc.2","1.3.1"}))
+    foreach(string old in previewClients.Concat(maintenanceClients).Concat(new[]{"1.2.0","1.2.1","1.2.2","1.3.0","1.3.1-rc.1","1.3.1-rc.2","1.3.1","1.3.2"}))
      Check(ReleaseFeed.Select(stableFeed,old).Version==ReleaseFeed.Current,"direct update from "+old);
     Check(ReleaseFeed.Select(stableFeed,ReleaseFeed.Current)==null,"no stable update loop");
-    Check(ReleaseFeed.Select("["+feedRow("1.3.1")+","+feedRow("1.3.0")+"]",ReleaseFeed.Current)==null,"never roll back to the previous release");
+    Check(ReleaseFeed.Select("["+feedRow("1.3.2")+","+feedRow("1.3.0")+"]",ReleaseFeed.Current)==null,"never roll back to the previous release");
     Check(ReleaseFeed.Select("["+feedRow("1.2.0")+"]",ReleaseFeed.Current)==null,"no rollback while testing locally");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+"]",previewClients.Last()).Version=="1.1.0","first stable upgrade from preview");
     Check(ReleaseFeed.Select("["+feedRow("1.1.0")+","+feedRow("1.2.0-rc.1")+"]","1.1.0")==null,"stay stable after upgrade");
